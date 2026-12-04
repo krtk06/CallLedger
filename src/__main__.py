@@ -37,8 +37,10 @@ def main(argv=None) -> int:
     selection.add_argument("--call", help="completed call ID to review")
     parser.add_argument("--recording", type=Path, help="16 kHz PCM16 WAV for --call")
     parser.add_argument("--channels", choices=("agent,borrower", "borrower,agent", "unknown"))
-    parser.add_argument("--retry-audio", action="store_true", help="retry a failed audio review")
-    parser.add_argument("--model-dir", type=Path, default=Path(".audit/models/whisper-tiny"))
+    audio_retry = parser.add_mutually_exclusive_group()
+    audio_retry.add_argument("--retry-audio", action="store_true", help="retry a failed audio review")
+    audio_retry.add_argument("--retranscribe-audio", action="store_true", help="reprocess the recording for --call")
+    parser.add_argument("--model-dir", type=Path, help="override the pinned model selected for the call's language")
     parser.add_argument("--handoff", choices=BRANCHES, help="handoff outcome to open or step through")
     parser.add_argument("--conversation", help="live language replay (default: mixed-request)")
     parser.add_argument("--scenario", choices=SCENARIOS, help="versioned repayment scenario for the demo")
@@ -59,8 +61,11 @@ def main(argv=None) -> int:
         parser.error("--profile and --drain-seconds require traffic mode")
     if args.mode == "qualify" and args.seed is not None:
         parser.error("The held-out set uses its fixed manifest seed")
-    if args.mode != "review" and any((args.example, args.call, args.recording, args.channels, args.retry_audio)):
+    if args.mode != "review" and any((args.example, args.call, args.recording, args.channels,
+                                      args.retry_audio, args.retranscribe_audio)):
         parser.error("recording and report options require review mode")
+    if args.retranscribe_audio and not args.call:
+        parser.error("--retranscribe-audio requires --call")
     if bool(args.recording) != bool(args.channels) or (args.recording and not args.call):
         parser.error("--recording and --channels must be supplied together for --call")
     if args.handoff and (args.mode not in {"live", "handoff"} or args.scenario or args.conversation):
@@ -147,6 +152,8 @@ def main(argv=None) -> int:
                     attach_recording(db, call_id, args.recording, tuple(args.channels.split(",")))
                 if args.retry_audio and not retry_recording(db, call_id):
                     raise ValueError("No failed audio processing to retry")
+                if args.retranscribe_audio and not retry_recording(db, call_id, allow_success=True):
+                    raise ValueError("No existing recording transcription to reprocess")
         elif args.mode == "workspace":
             with journal(path) as db:
                 seed_workspace(db, args.seed)

@@ -209,6 +209,27 @@ class FinalTests(unittest.TestCase):
                     release.set()
             transcribe.assert_called_once()
 
+    def test_retranscription_publishes_a_new_revision(self):
+        with journal(self.path) as db:
+            key = review_example(db, "clean", 31)
+            old = {"status": "transcribed", "settings": {"revision": "old"}, "segments": [], "digital_gaps": []}
+            new = {**old, "settings": {"revision": "new"}}
+            with patch("src.final_worker.transcribe_recording", side_effect=[old, new]) as transcribe:
+                self.assertEqual(review_due(db, self.model, now=self.now), 1)
+                original = final_document(db, key, 1)
+                self.assertFalse(retry_recording(db, key))
+                self.assertTrue(retry_recording(db, key, allow_success=True))
+                self.assertFalse(retry_recording(db, key, allow_success=True))
+                self.assertTrue(final_document(db, key)["reassessment_pending"])
+                self.assertEqual(review_due(db, self.model, now=self.now), 1)
+                self.assertEqual(review_due(db, self.model, now=self.now), 0)
+                self.assertEqual(transcribe.call_count, 2)
+            self.assertEqual(final_document(db, key, 1), original)
+            current = final_document(db, key)
+            self.assertEqual(current["revisions"], [1, 2])
+            self.assertEqual(current["audio"]["digest"], original["audio"]["digest"])
+            self.assertEqual(current["audio"]["settings"]["revision"], "new")
+
     def test_unattributed_recording_cannot_establish_speaker(self):
         with journal(self.path) as db:
             key = review_example(db, "clean", 12)

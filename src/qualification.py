@@ -115,7 +115,7 @@ def summarize(rows: list[dict]) -> dict:
             "recording_groups": by_group, "by_language_policy_turn": by_policy_turn}
 
 
-def qualify(path: Path, model_dir: Path, fixture: str | None = None, condition: str | None = None) -> dict:
+def qualify(path: Path, model_dir: Path | None, fixture: str | None = None, condition: str | None = None) -> dict:
     inputs, labels, layouts, hashes = qualification_manifests()
     if fixture and fixture not in inputs["bases"]:
         raise ValueError(f"Unknown held-out conversation {fixture}")
@@ -123,6 +123,7 @@ def qualify(path: Path, model_dir: Path, fixture: str | None = None, condition: 
         raise ValueError(f"Unknown qualification condition: {condition}")
     results, inventory, errors = [], [], []
     settings = None
+    recognizers = {}
     with journal(path) as db, TemporaryDirectory() as temp:
         for n, (identity, base) in enumerate(inputs["bases"].items()):
             if fixture and fixture != identity:
@@ -152,6 +153,7 @@ def qualify(path: Path, model_dir: Path, fixture: str | None = None, condition: 
                     settings = dict(recognized["settings"])
                     settings.pop("channels", None)
                     details["recognition_language"] = settings.pop("language", None)
+                    recognizers[base["language"]] = settings
                     facts = tuple(event for event in timeline(db, key) if event.kind in ("loan", "verification"))
                     heard, potential = recorded_findings(db, key, facts, recognized)
                     outcomes = reconcile([], heard, potential, recognized, [])
@@ -168,7 +170,7 @@ def qualify(path: Path, model_dir: Path, fixture: str | None = None, condition: 
                         condition=variant, policy=policy, truth=truth, supported=support, turn=turn, trigger=trigger,
                         actual=actual, final_outcome=report["policies"][policy]["outcome"]))
     return {"version": 1, "seed": inputs["seed"], "audit_rules": RULE_VERSION,
-            "recognizer": settings, "environment": {"python": platform.python_version(),
+            "recognizer": settings, "recognizers_by_language": recognizers, "environment": {"python": platform.python_version(),
              "platform": platform.platform(), "numpy": version("numpy") if settings else None},
             "manifest_sha256": hashes, "fixture_inventory": inventory, "summary": summarize(results),
             "findings": results, "processing_errors": errors}

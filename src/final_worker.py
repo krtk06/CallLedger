@@ -18,7 +18,7 @@ from .storage import journal
 LOG = logging.getLogger(__name__)
 
 
-def recording_result(db, call_id: str, model_dir: Path) -> dict | None:
+def recording_result(db, call_id: str, model_dir: Path | None) -> dict | None:
     row = db.execute("SELECT digest,source,channels,wav FROM recordings WHERE call_id=?", (call_id,)).fetchone()
     if row is None:
         return None
@@ -39,7 +39,7 @@ def recording_result(db, call_id: str, model_dir: Path) -> dict | None:
     return json.loads(saved[0])
 
 
-def review_due(db, model_dir: Path, *, call_id: str | None = None, now: int | None = None,
+def review_due(db, model_dir: Path | None, *, call_id: str | None = None, now: int | None = None,
                recorded: bool | None = None, stop: Event | None = None) -> int:
     eligible = wall_ms() if now is None else now
     jobs = db.execute("""SELECT j.call_id FROM final_jobs j LEFT JOIN recordings r USING(call_id)
@@ -92,17 +92,17 @@ def review_due(db, model_dir: Path, *, call_id: str | None = None, now: int | No
     return published
 
 
-def retry_recording(db, call_id: str) -> bool:
+def retry_recording(db, call_id: str, *, allow_success: bool = False) -> bool:
     with write_transaction(db):
         row = db.execute("SELECT body FROM recording_results WHERE call_id=?", (call_id,)).fetchone()
-        if not row or json.loads(row[0])["status"] != "failed":
+        if not row or (not allow_success and json.loads(row[0])["status"] != "failed"):
             return False
         db.execute("DELETE FROM recording_results WHERE call_id=?", (call_id,))
         db.execute("UPDATE final_jobs SET requested=requested+1 WHERE call_id=?", (call_id,))
     return True
 
 
-def worker_loop(path: Path, model_dir: Path, stop: Event, recorded: bool | None = None) -> None:
+def worker_loop(path: Path, model_dir: Path | None, stop: Event, recorded: bool | None = None) -> None:
     with journal(path) as db:
         while not stop.is_set():
             try:
@@ -114,7 +114,7 @@ def worker_loop(path: Path, model_dir: Path, stop: Event, recorded: bool | None 
 
 
 @contextmanager
-def review_worker(path: Path, model_dir: Path):
+def review_worker(path: Path, model_dir: Path | None):
     stop = Event()
     # Recognition can block on CPU for many seconds. Transcript reviews use an independent lane.
     threads = [Thread(target=worker_loop, args=(path, model_dir, stop, recorded), daemon=True)

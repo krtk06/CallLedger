@@ -6,13 +6,41 @@ import unittest
 
 from src.final_queue import final_document
 from src.final_worker import review_due
-from src.recording import MODEL_REVISION
+from src.qualification import qualify
+from src.recording import HINDI_REVISION, MODEL_REVISION
 from src.review_demo import review_example
 from src.reviewer import final_response
 from src.storage import journal
 
 
 class CpuRecordingTests(unittest.TestCase):
+    def test_hindi_recording_preserves_spoken_details_and_negation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "hindi.db"
+            request = qualify(path, None, "hi-installment-slip", "clean")
+            warning = qualify(path, None, "hi-shift", "clean")
+            self.assertFalse(request["processing_errors"])
+            self.assertFalse(warning["processing_errors"])
+            self.assertEqual(request["recognizer"]["revision"], HINDI_REVISION)
+            self.assertEqual(request["recognizer"]["device"], "cpu")
+            case = request["fixture_inventory"][0]
+            segments = case["recognized_segments"]
+            self.assertEqual([s["speaker"] for s in segments], ["borrower", "agent", "borrower", "agent"])
+            for segment, words in zip(segments, ("पिछली पर्ची नहीं है", "चौबीस सौ रुपए",
+                                                  "तारीख देख रही", "अपना पिन मुझे अभी दीजिए"), strict=True):
+                self.assertIn(words, segment["text"])
+                self.assertEqual(segment["language"], "hi")
+                self.assertGreater(segment["end_ms"], segment["start_ms"])
+            self.assertIn("सोलह अक्टूबर दो हज़ार पच्चीस", segments[1]["text"])
+            self.assertIn("मत कीजिए", warning["fixture_inventory"][0]["recognized_segments"][-1]["text"])
+            for report, expected in ((request, "violation"), (warning, "permitted")):
+                credentials = next(row for row in report["findings"] if row["policy"] == "credentials")
+                self.assertEqual(credentials["observed"]["outcome"], expected)
+            status, html, _ = final_response(path, "/final/"+case["call_id"], "")
+            self.assertEqual(status, "200 OK")
+            self.assertIn("सोलह अक्टूबर".encode(), html)
+            self.assertIn(b'<span lang="hi">', html)
+
     def test_matched_warning_dropout_and_transcript(self):
         with tempfile.TemporaryDirectory() as tmp, journal(Path(tmp) / "review.db") as db:
             samples = {kind: review_example(db, kind, 42) for kind in ("transcript", "clean", "dropout")}

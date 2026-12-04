@@ -101,3 +101,4 @@ class TrafficTests(unittest.TestCase):
         self.assertEqual(result["samples"][-1]["final_backlog"], 0)
         self.assertEqual({r["trigger"] for r in result["expected_alerts"]}, {"t1", "t2"})
         self.assertIsNone(result["audio"])
+        self.assertEqual(result["audio_by_language"], {})

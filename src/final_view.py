@@ -51,8 +51,9 @@ def render_final(report: dict, style: str) -> bytes:
         if audio:
             message = ("<p>Transcription failed. The original recording is available to play.</p>"
                        if audio["status"] == "failed" else "")
+            speech_lang = ' lang="hi"' if audio.get("settings", {}).get("language") == "hi" else ""
             entries = "".join(f'<li id="{escape(s["id"])}"><span>{s["start_ms"]/1000:.3f} s</span>'
-                              f'<strong>{escape(s["speaker"].title())}</strong><span>{escape(s["text"])}</span></li>'
+                              f'<strong>{escape(s["speaker"].title())}</strong><span{speech_lang}>{escape(s["text"])}</span></li>'
                               for s in audio.get("segments", []))
             playback = ('<section><h2>Call recording</h2>'
                         f'<audio aria-label="Call recording" controls preload="metadata" src="/recordings/{slug}?mix=mono"></audio>'

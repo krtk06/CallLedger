@@ -12,7 +12,7 @@ from .final_worker import review_worker
 
 
 def run_live(path: Path, fixture: Replay, port: int, launch_browser: bool,
-             model_dir: Path = Path(".audit/models/whisper-tiny")) -> None:
+             model_dir: Path | None = None) -> None:
     call_id = fixture.call.call_id
     with journal(path) as db:
         deliver(db, fixture.call, fixture.events[0])

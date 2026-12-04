@@ -91,7 +91,7 @@ def reconcile(transcript: list[dict], recorded: list[dict],
                 reasons.append("A relevant recorded segment has uncertain speaker attribution.")
             if not audio["segments"]:
                 reasons.append("No usable speech was transcribed from the recording.")
-            if any(s["avg_logprob"] < -1 for s in involved):
+            if any(s["avg_logprob"] is not None and s["avg_logprob"] < -1 for s in involved):
                 reasons.append("Recognition confidence is low in a relevant segment.")
             spans = [(s["start_ms"], s["end_ms"]) for s in involved]
             spans.extend(tuple(f["audio_span"]) for f in spoken if f["audio_span"][0] is not None)

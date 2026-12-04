@@ -235,7 +235,7 @@ class TrafficRun:
         }
 
 
-def run_traffic(path: Path, model_dir: Path, intervals, seed: int, drain: float) -> dict:
+def run_traffic(path: Path, model_dir: Path | None, intervals, seed: int, drain: float) -> dict:
     if not 0 < drain <= 600:
         raise ValueError("Drain window must be positive and at most 600 seconds")
     calls, hashes = traffic_inputs(intervals, seed)
@@ -293,14 +293,20 @@ def run_traffic(path: Path, model_dir: Path, intervals, seed: int, drain: float)
             "offering_seconds": offering_seconds, "last_completion_planned_s": last_offer,
             "max_drain_seconds": drain, "live_poll_ms": int(POLL_SECONDS*1000),
             "live_client_threads": CLIENT_THREADS, "final_observation_poll_ms": int(SUMMARY_POLL_SECONDS*1000),
-            "evidence_wait_ms": EVIDENCE_WAIT_MS, "audio": audio_info,
+            "evidence_wait_ms": EVIDENCE_WAIT_MS, "audio": next(iter(audio_info.values()), None),
+            "audio_by_language": audio_info,
             "environment": {"platform": platform.platform(), "python": platform.python_version(),
                             "sqlite": sqlite3.sqlite_version, "logical_processors": os.cpu_count(),
                             "observed_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")},
             **result}
 
 
-def reader_settings(path: Path) -> dict | None:
+def reader_settings(path: Path) -> dict:
     with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro", uri=True)) as db:
-        row = db.execute("SELECT body FROM recording_results WHERE json_extract(body,'$.status')='transcribed' LIMIT 1").fetchone()
-    return json.loads(row[0])["settings"] if row else None
+        rows = db.execute("""SELECT c.language, r.body FROM recording_results r JOIN calls c USING(call_id)
+                             WHERE json_extract(r.body,'$.status')='transcribed' ORDER BY r.rowid""")
+        saved = {}
+        for language, body in rows:
+            if language not in saved:
+                saved[language] = json.loads(body)["settings"]
+    return saved
