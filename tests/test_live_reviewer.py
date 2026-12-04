@@ -77,7 +77,10 @@ class ReviewerTests(unittest.TestCase):
                     initial = json.load(response)
                 self.assertFalse(initial["completed"])
                 self.assertEqual([a["outcome"] for a in initial["alerts"]], ["flagged"])
+                # Advance the service receipt, suppressed agent slot and delayed answer before completion.
                 for expected in ("violation", "completed"):
+                    if expected == "completed":
+                        process.stdin.write(b"\n\n\n")
                     process.stdin.write(b"\n")
                     process.stdin.flush()
                     end = time.monotonic() + 5

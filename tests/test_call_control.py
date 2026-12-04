@@ -1,7 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
-import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -131,3 +130,22 @@ class ControlTests(unittest.TestCase):
             state = handoff_record(db, self.call.call_id)
             self.assertEqual((len(state["trace"]), state["transfer_attempts"]), (2, 1))
             self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_pending_handoff_holds_call_and_rejects_impossible_input(self):
+        with journal(self.path) as db:
+            for event in (self.first, self.trigger):
+                deliver(db, self.call, event)
+            self.send(db, 3, "transfer_rejected")
+            offer = "input-3/offer"
+            stale = Receipt("too-early", self.call.call_id, 4, "observation", 9000, 14000,
+                            Observation("callback_accepted", offer))
+            with self.assertRaisesRegex(ValueError, "predates"):
+                deliver(db, self.call, stale)
+            with self.assertRaisesRegex(ValueError, "Unknown operator"):
+                self.send(db, 4, "transfer_started")
+            end = Receipt("script-end", self.call.call_id, 4, "completed", 16000, 16000, None)
+            self.assertFalse(deliver(db, self.call, end))
+            state = handoff_record(db, self.call.call_id)
+            self.assertTrue(state["borrower_connected"])
+            self.assertEqual((state["callbacks"], state["stage"]), (0, "callback_offered"))
+            self.assertNotIn("completed", [e.kind for e in timeline(db, self.call.call_id)])

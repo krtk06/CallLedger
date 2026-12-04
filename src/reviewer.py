@@ -13,6 +13,7 @@ from wsgiref.simple_server import WSGIServer, make_server
 from .final_review import Report, report_for
 from .live import RULE_VERSION, live_feed
 from .live_view import fragment, live_page
+from .handoff_view import navigation
 
 STYLE = """
 :root { color-scheme: light; font: 100%/1.55 'Inter', 'Segoe UI', sans-serif;
@@ -33,12 +34,16 @@ li { display: grid; grid-template-columns: 5rem 6rem 1fr; gap: 1rem; padding: 1r
 li + li { border-top: 1px solid #dce4e2; }
 .time { font-variant-numeric: tabular-nums; }
 .speech { overflow-wrap: anywhere; white-space: pre-wrap; }
+.handoff-trace li { grid-template-columns: 5rem 1fr; }
+nav ul { display: flex; flex-wrap: wrap; gap: .65rem 1rem; padding: 0; }
+nav li { display: block; border: none; padding: 0; }
+nav a { color: #17544d; }
 @media (max-width: 35rem) { main { margin-top: 2rem; } li { grid-template-columns: 4rem 1fr; gap: .3rem; }
   .speech { grid-column: 1 / -1; } }
 """
 
 
-def render(report: Report) -> bytes:
+def render(report: Report, examples=()) -> bytes:
     turns = "".join(
         f'<li><span class="time">{turn.at_ms / 1000:.3f} s</span>'
         f'<strong>{escape(turn.speaker.title())}</strong>'
@@ -53,10 +58,10 @@ def render(report: Report) -> bytes:
 <div><dt>Call status</dt><dd>Completed</dd></div>
 <div><dt>Duration</dt><dd>{report.duration_ms / 1000:.3f} s</dd></div>
 <div><dt>Policy assessment</dt><dd>Unevaluated</dd></div></dl>
-<h2>Transcript</h2><ol>{turns}</ol></main></body></html>""".encode("utf-8")
+<h2>Transcript</h2><ol>{turns}</ol>{navigation(examples)}</main></body></html>""".encode("utf-8")
 
 
-def respond(path: Path, default_id: str, environ, start_response):
+def respond(path: Path, default_id: str, environ, start_response, *, examples=()):
     route = environ["PATH_INFO"]
     headers = []
     content_type = "text/html; charset=utf-8"
@@ -79,7 +84,7 @@ def respond(path: Path, default_id: str, environ, start_response):
         if feed is not None:
             status = "200 OK"
             if not api:
-                body = live_page(feed, STYLE)
+                body = live_page(feed, STYLE, examples)
             elif environ.get("HTTP_ACCEPT") == "text/html":
                 body = fragment(feed).encode("utf-8")
             else:
@@ -98,7 +103,7 @@ def respond(path: Path, default_id: str, environ, start_response):
             status, body = "302 Found", b""
             headers.append(("Location", "/live/" + quote(call_id, safe="")))
         else:
-            status, body = ("200 OK", render(report)) if report else ("404 Not Found", b"Report unavailable")
+            status, body = ("200 OK", render(report, examples)) if report else ("404 Not Found", b"Report unavailable")
     start_response(status, [*headers, ("Content-Type", content_type),
                             ("Content-Length", str(len(body))), ("Cache-Control", "no-store")])
     return [body]
@@ -110,5 +115,5 @@ class ReviewerServer(ThreadingMixIn, WSGIServer):
     daemon_threads = True
 
 
-def server(path: Path, default_id: str, port: int):
-    return make_server("127.0.0.1", port, partial(respond, path, default_id), ReviewerServer)
+def server(path: Path, default_id: str, port: int, examples=()):
+    return make_server("127.0.0.1", port, partial(respond, path, default_id, examples=examples), ReviewerServer)

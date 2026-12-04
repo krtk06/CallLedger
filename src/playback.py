@@ -5,7 +5,7 @@ from threading import Thread
 import webbrowser
 
 from .fixtures import Replay
-from .ingestion import accept
+from .simulator import deliver
 from .reviewer import server
 from .storage import journal
 
@@ -13,8 +13,8 @@ from .storage import journal
 def run_live(path: Path, fixture: Replay, port: int, launch_browser: bool) -> None:
     call_id = fixture.call.call_id
     with journal(path) as db:
-        accept(db, fixture.call, fixture.events[0])
-        count, = db.execute("SELECT count(*) FROM receipts WHERE call_id=?", (call_id,)).fetchone()
+        deliver(db, fixture.call, fixture.events[0])
+        count, = db.execute("SELECT count(*) FROM simulator_inputs WHERE call_id=?", (call_id,)).fetchone()
         with server(path, call_id, port) as http:
             worker = Thread(target=http.serve_forever, daemon=True)
             worker.start()
@@ -24,9 +24,14 @@ def run_live(path: Path, fixture: Replay, port: int, launch_browser: bool) -> No
                 if launch_browser:
                     webbrowser.open(url)
                 for event in fixture.events[count:]:
-                    input(f"Press Enter to deliver {event.kind} at {event.received_ms} ms. ")
-                    accept(db, fixture.call, event)
-                print("Replay complete. Press Ctrl+C to stop the reviewer.", flush=True)
+                    label = event.payload.action if event.kind == "observation" else event.kind
+                    input(f"Press Enter to process {label} at {event.received_ms} ms. ")
+                    if not deliver(db, fixture.call, event):
+                        if event.kind == "turn":
+                            print("Voice agent paused. The scheduled turn was suppressed.", flush=True)
+                        elif event.kind == "completed":
+                            print("Handoff pending. The borrower remains on the call.", flush=True)
+                print("All scripted inputs delivered. Press Ctrl+C to stop the reviewer.", flush=True)
                 worker.join()
             except EOFError:
                 return

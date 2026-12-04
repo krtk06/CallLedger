@@ -35,8 +35,12 @@ def deliver(db: sqlite3.Connection, call: Call, event: Receipt) -> bool:
             if event.sequence != tail[0] + 1 or event.received_ms < tail[1]:
                 raise ValueError("Simulator inputs must follow source delivery order")
             state = handoff_record(db, call.call_id)
-            emitted = not (event.kind == "turn" and event.payload.speaker == "agent"
-                           and state and state["agent_paused"])
+            emitted = True
+            if state and state["agent_paused"]:
+                if event.kind == "turn" and event.payload.speaker == "agent":
+                    emitted = False
+                if event.kind == "completed" and not (state["operator_connected"] or state["callbacks"]):
+                    emitted = False
             if event.kind == "observation":
                 emitted = respond_to_input(db, event, state)
             elif emitted:

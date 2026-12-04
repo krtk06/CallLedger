@@ -23,8 +23,18 @@ def handoff_record(db: sqlite3.Connection, call_id: str) -> dict | None:
         trace.append({"event_id": event_id, "sequence": sequence, "at_ms": at_ms,
                       "command_id": command, **json.loads(body)["payload"]})
     actions = [e["action"] for e in trace]
+    requests = [
+        {"command_id": identity, "kind": kind, "decision_id": decision_id, "issued_ms": at,
+         "acceptance_id": acceptance, "acknowledged": bool(ack)}
+        for identity, kind, decision_id, at, acceptance, ack in db.execute(
+            """SELECT c.command_id,c.kind,c.decision_id,COALESCE(r.received_ms,d.decision_ms),
+                      c.acceptance_id,s.acknowledged
+               FROM commands c JOIN decisions d USING(decision_id)
+               LEFT JOIN receipts r ON r.event_id=c.acceptance_id
+               LEFT JOIN simulator_effects s USING(command_id) WHERE c.call_id=? ORDER BY c.rowid""", (call_id,))
+    ]
     completed = db.execute("SELECT 1 FROM receipts WHERE call_id=? AND kind='completed'", (call_id,)).fetchone()
-    return {"transfer_id": transfer, "decision_id": decision, "cause_event": cause, "trace": trace,
+    return {"transfer_id": transfer, "decision_id": decision, "cause_event": cause, "trace": trace, "requests": requests,
             "stage": actions[-1] if actions else "pause_requested",
             "agent_paused": "agent_paused" in actions, "borrower_connected": not bool(completed),
             "queued": not completed and "queue_entered" in actions and
@@ -87,6 +97,7 @@ TRANSITIONS = {
     "callback_offered": {"callback_accepted", "callback_declined", "no_response"},
     "no_response": {"callback_accepted", "callback_declined"},
 }
+CONTROL_INPUTS = frozenset().union(*TRANSITIONS.values())
 
 
 def respond_to_input(db, event: Receipt, state: dict | None) -> bool:
@@ -95,6 +106,8 @@ def respond_to_input(db, event: Receipt, state: dict | None) -> bool:
     if not isinstance(payload, Observation):
         raise ValueError("Expected a simulator observation")
     action = payload.action
+    if action not in CONTROL_INPUTS:
+        raise ValueError(f"Unknown operator or borrower input {action}")
     if state and any(e["action"] == action and e["request_id"] == payload.request_id for e in state["trace"]):
         return False
     if not state or not state["borrower_connected"] or action not in TRANSITIONS.get(state["stage"], ()):
@@ -104,6 +117,11 @@ def respond_to_input(db, event: Receipt, state: dict | None) -> bool:
     expected_request = state["trace"][-1]["request_id"] if response else transfer
     if payload.request_id != expected_request:
         raise ValueError("Input belongs to a different transfer or callback offer")
+    prerequisite = state["trace"][-1]
+    if response:
+        prerequisite = next(e for e in state["trace"] if e["event_id"] == expected_request)
+    if event.occurred_ms < prerequisite["at_ms"]:
+        raise ValueError("Handoff input predates the action it responds to")
     observe(db, event.call_id, transfer, event.event_id, action, payload.request_id, event.received_ms,
             occurred_ms=event.occurred_ms)
     if action in {"operator_unavailable", "transfer_rejected"}:

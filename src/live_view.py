@@ -2,6 +2,7 @@
 
 from html import escape
 from urllib.parse import quote
+from .handoff_view import navigation, trace_section
 
 
 def fragment(feed: dict) -> str:
@@ -25,7 +26,11 @@ def fragment(feed: dict) -> str:
 <p>Agent · {escape(event['payload']['turn_id'])} · decision at {alert['decision_ms']/1000:.3f} s</p>
 <p>Evidence · {links}</p>{intent}</article>""")
     entries = []
+    handoff = feed.get("handoff")
+    traced = {e["event_id"] for e in handoff["trace"]} if handoff else set()
     for event in receipts.values():
+        if event["event_id"] in traced:
+            continue
         body = event["payload"]
         if event["kind"] == "turn":
             detail = body["speaker"].title() + " · " + body["text"]
@@ -39,10 +44,11 @@ def fragment(feed: dict) -> str:
     return (f'<dl><div><dt>Call ID</dt><dd>{escape(feed["call_id"])}</dd></div><div><dt>Call status</dt>'
             f'<dd>{state}</dd></div></dl><h2>Live alerts</h2>'
             + ("".join(articles) or "<p>No alerts received.</p>")
+            + trace_section(handoff)
             + "<h2>Received evidence</h2><ol>" + "".join(entries) + "</ol>")
 
 
-def live_page(feed: dict, style: str) -> bytes:
+def live_page(feed: dict, style: str, examples=()) -> bytes:
     route = "/api/live/" + quote(feed["call_id"], safe="")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Live call audit · Yubi</title><link rel="icon" href="data:,"><style>{style}
@@ -51,7 +57,7 @@ article p,article h3 {{margin:.4rem 0}} blockquote {{margin:.6rem 0}} mark {{bac
 li:target {{outline:2px solid #33665d;outline-offset:-2px}} a {{color:#17544d}}
 </style></head><body><header><strong>Yubi</strong> Call review</header>
 <main><h1>Live call audit</h1><p role="status" id="connection"></p>
-<div id="feed" data-url="{escape(route)}">{fragment(feed)}</div></main>
+<div id="feed" data-url="{escape(route)}">{fragment(feed)}</div>{navigation(examples)}</main>
 <script>
 const feed = document.getElementById('feed');
 let previous;
