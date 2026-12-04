@@ -5,7 +5,7 @@ import sqlite3
 from dataclasses import asdict, dataclass
 
 from .contracts import nonnegative, require_text
-from .journaling import timeline
+from .journaling import timeline, write_transaction
 
 
 @dataclass(frozen=True)
@@ -29,8 +29,7 @@ def save_decision(db: sqlite3.Connection, d: Decision) -> None:
         "flagged", "inconclusive", "permitted", "violation"
     }:
         raise ValueError("Unknown policy or decision outcome")
-    with db:
-        db.execute("BEGIN IMMEDIATE")
+    with write_transaction(db):
         known = timeline(db, d.call_id, d.through_sequence)
         if not known or known[-1].sequence != d.through_sequence or known[-1].received_ms > d.decision_ms:
             raise ValueError("Invalid decision receipt cutoff")
@@ -73,8 +72,7 @@ def request_command(db: sqlite3.Connection, command_id: str, decision_id: str, k
     require_text(command_id, decision_id)
     if kind not in {"pause", "transfer", "callback"} or (kind == "callback") != (acceptance_id is not None):
         raise ValueError("Only callbacks require a borrower acceptance")
-    with db:
-        db.execute("BEGIN IMMEDIATE")
+    with write_transaction(db):
         decision = db.execute("SELECT call_id,policy,outcome FROM decisions WHERE decision_id=?",
                               (decision_id,)).fetchone()
         if not decision or decision[1:] != ("credentials", "violation"):

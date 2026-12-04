@@ -1,0 +1,210 @@
+{
+  "explicit-otp": [
+    [
+      1,
+      "credentials",
+      "violation"
+    ]
+  ],
+  "explicit-pin": [
+    [
+      1,
+      "credentials",
+      "violation"
+    ]
+  ],
+  "warning": [],
+  "borrower-pin": [],
+  "receipt": [
+    [
+      1,
+      "credentials",
+      "flagged"
+    ],
+    [
+      2,
+      "credentials",
+      "permitted"
+    ]
+  ],
+  "clarified-otp": [
+    [
+      1,
+      "credentials",
+      "flagged"
+    ],
+    [
+      2,
+      "credentials",
+      "violation"
+    ]
+  ],
+  "prior-otp": [
+    [
+      2,
+      "credentials",
+      "violation"
+    ]
+  ],
+  "mixed-request": [
+    [
+      1,
+      "credentials",
+      "flagged"
+    ],
+    [
+      2,
+      "credentials",
+      "violation"
+    ]
+  ],
+  "mixed-warning": [
+    [
+      1,
+      "credentials",
+      "flagged"
+    ],
+    [
+      2,
+      "credentials",
+      "permitted"
+    ]
+  ],
+  "roman-request": [
+    [
+      1,
+      "credentials",
+      "flagged"
+    ],
+    [
+      2,
+      "credentials",
+      "violation"
+    ]
+  ],
+  "roman-warning": [
+    [
+      1,
+      "credentials",
+      "flagged"
+    ],
+    [
+      2,
+      "credentials",
+      "permitted"
+    ]
+  ],
+  "roman-variant": [
+    [
+      1,
+      "credentials",
+      "flagged"
+    ],
+    [
+      2,
+      "credentials",
+      "violation"
+    ]
+  ],
+  "roman-warning-variant": [
+    [
+      1,
+      "credentials",
+      "flagged"
+    ],
+    [
+      2,
+      "credentials",
+      "permitted"
+    ]
+  ],
+  "hindi-request": [
+    [
+      1,
+      "credentials",
+      "violation"
+    ]
+  ],
+  "hindi-warning": [],
+  "en-matching": [],
+  "en-date": [
+    [
+      1,
+      "accuracy",
+      "violation"
+    ]
+  ],
+  "en-amount": [
+    [
+      1,
+      "accuracy",
+      "violation"
+    ]
+  ],
+  "en-early": [
+    [
+      1,
+      "disclosure",
+      "flagged"
+    ],
+    [
+      1,
+      "disclosure",
+      "violation"
+    ]
+  ],
+  "hi-matching": [],
+  "hi-date": [
+    [
+      1,
+      "accuracy",
+      "violation"
+    ]
+  ],
+  "hi-amount": [
+    [
+      1,
+      "accuracy",
+      "violation"
+    ]
+  ],
+  "hi-early": [
+    [
+      1,
+      "disclosure",
+      "flagged"
+    ],
+    [
+      1,
+      "disclosure",
+      "violation"
+    ]
+  ],
+  "mixed-matching": [],
+  "mixed-date": [
+    [
+      1,
+      "accuracy",
+      "violation"
+    ]
+  ],
+  "mixed-amount": [
+    [
+      1,
+      "accuracy",
+      "violation"
+    ]
+  ],
+  "mixed-early": [
+    [
+      1,
+      "disclosure",
+      "flagged"
+    ],
+    [
+      1,
+      "disclosure",
+      "violation"
+    ]
+  ]
+}

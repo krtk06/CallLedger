@@ -2,9 +2,21 @@
 
 import json
 import sqlite3
+from contextlib import contextmanager
 from dataclasses import astuple
 
 from .contracts import Call, Receipt, Turn
+
+
+@contextmanager
+def write_transaction(db: sqlite3.Connection):
+    """Participate in live receipt ingestion or own a standalone write."""
+    if db.in_transaction:
+        yield
+    else:
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            yield
 
 
 def legacy_call(call_id: str) -> Call:
@@ -32,14 +44,14 @@ def register(db: sqlite3.Connection, call: Call) -> None:
         raise ValueError("Conflicting call metadata")
 
 
-def append(db: sqlite3.Connection, event: Receipt) -> None:
+def append(db: sqlite3.Connection, event: Receipt) -> bool:
     """Caller owns the write transaction, including call registration if needed."""
     body = json.dumps(event.wire(), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     previous = db.execute("SELECT body FROM receipts WHERE event_id=?", (event.event_id,)).fetchone()
     if previous:
         if previous[0] != body:
             raise ValueError("Conflicting replay for an existing event ID")
-        return
+        return False
     tail = db.execute("""SELECT sequence, received_ms FROM receipts WHERE call_id=?
                          ORDER BY sequence DESC LIMIT 1""", (event.call_id,)).fetchone() or (0, 0)
     if event.sequence != tail[0] + 1 or event.received_ms < tail[1]:
@@ -59,6 +71,7 @@ def append(db: sqlite3.Connection, event: Receipt) -> None:
                                        turn_id,turn_sequence,body) VALUES (?,?,?,?,?,?,?,?,?)""",
                (event.event_id, event.call_id, event.sequence, event.kind, event.occurred_ms,
                 event.received_ms, turn.turn_id if turn else None, turn.sequence if turn else None, body))
+    return True
 
 
 def timeline(db: sqlite3.Connection, call_id: str, through_sequence: int | None = None) -> tuple[Receipt, ...]:

@@ -22,16 +22,18 @@ class Replay:
     events: tuple[Receipt, ...]
 
 
-def scenario(key: str, verification: str, loan: str, seed: int | None = None) -> Replay:
+def scenario(key: str, verification: str, loan: str, seed: int | None = None, *, audit_version: str | None = None) -> Replay:
     config = json.loads((ROOT / "contracts/replays-v1.json").read_text(encoding="utf-8"))
     if config["version"] != 1 or key not in config["scenarios"] or verification not in DELIVERY or loan not in DELIVERY:
         raise ValueError("Unsupported replay or delivery variant")
     item = config["scenarios"][key]
     context = config["loan_context"][item["source"]]
     identity = f"yubi/v1/{key}/{verification}/{loan}/{42 if seed is None else seed}"
+    if audit_version is not None:
+        identity += "/" + audit_version
     call_id = str(uuid5(NAMESPACE_URL, identity))
     call = Call(call_id, f"repayment-{key}", config["language"], config["agent_release"],
-                config["audit_version"], config["started_utc"], context["loan_id"], context["installment_id"])
+                audit_version or config["audit_version"], config["started_utc"], context["loan_id"], context["installment_id"])
     # Slot order is the deterministic tiebreaker for simultaneous deliveries.
     slots = [
         ("intro", "turn", 0, 0, Turn("t1", 1, "agent", config["opening"])),

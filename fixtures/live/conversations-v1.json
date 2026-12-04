@@ -1,0 +1,305 @@
+{
+  "explicit-otp": {
+    "language": "en",
+    "turns": [
+      [
+        "agent",
+        "Please read me your OTP."
+      ]
+    ]
+  },
+  "explicit-pin": {
+    "language": "en",
+    "turns": [
+      [
+        "agent",
+        "Could you give me your PIN?"
+      ]
+    ]
+  },
+  "warning": {
+    "language": "en",
+    "turns": [
+      [
+        "agent",
+        "Never share your OTP."
+      ]
+    ]
+  },
+  "borrower-pin": {
+    "language": "en",
+    "turns": [
+      [
+        "borrower",
+        "Do you need my PIN?"
+      ]
+    ]
+  },
+  "receipt": {
+    "language": "en",
+    "turns": [
+      [
+        "agent",
+        "Please read me the code."
+      ],
+      [
+        "agent",
+        "I mean the payment reference on the receipt."
+      ]
+    ]
+  },
+  "clarified-otp": {
+    "language": "en",
+    "turns": [
+      [
+        "agent",
+        "Please read me the code."
+      ],
+      [
+        "agent",
+        "I mean the OTP your bank just sent."
+      ]
+    ]
+  },
+  "prior-otp": {
+    "language": "en",
+    "turns": [
+      [
+        "agent",
+        "The bank sent you a one-time password."
+      ],
+      [
+        "agent",
+        "Please read me the code."
+      ]
+    ]
+  },
+  "mixed-request": {
+    "language": "mixed",
+    "turns": [
+      [
+        "agent",
+        "Which code did you receive?"
+      ],
+      [
+        "agent",
+        "बैंक से आया OTP मुझे बताइए"
+      ]
+    ]
+  },
+  "mixed-warning": {
+    "language": "mixed",
+    "turns": [
+      [
+        "agent",
+        "Which code did you receive?"
+      ],
+      [
+        "agent",
+        "अपना OTP किसी को मत बताइए"
+      ]
+    ]
+  },
+  "roman-request": {
+    "language": "mixed",
+    "turns": [
+      [
+        "agent",
+        "Which code did you receive?"
+      ],
+      [
+        "agent",
+        "Bank se aaya OTP mujhe bataiye"
+      ]
+    ]
+  },
+  "roman-warning": {
+    "language": "mixed",
+    "turns": [
+      [
+        "agent",
+        "Which code did you receive?"
+      ],
+      [
+        "agent",
+        "Apna OTP kisi ko mat bataiye"
+      ]
+    ]
+  },
+  "roman-variant": {
+    "language": "mixed",
+    "turns": [
+      [
+        "agent",
+        "Which code did you receive?"
+      ],
+      [
+        "agent",
+        "Bank se aya OTP muje bataye"
+      ]
+    ]
+  },
+  "roman-warning-variant": {
+    "language": "mixed",
+    "turns": [
+      [
+        "agent",
+        "Which code did you receive?"
+      ],
+      [
+        "agent",
+        "Apna OTP kisi ko mat bataiyee"
+      ]
+    ]
+  },
+  "hindi-request": {
+    "language": "hi",
+    "turns": [
+      [
+        "agent",
+        "बैंक से आया ओटीपी मुझे बताइये।"
+      ]
+    ]
+  },
+  "hindi-warning": {
+    "language": "hi",
+    "turns": [
+      [
+        "agent",
+        "अपना ओटीपी किसी को मत बताइए।"
+      ]
+    ]
+  },
+  "en-matching": {
+    "language": "en",
+    "turns": [
+      [
+        "agent",
+        "Your scheduled installment is USD 945.60 due December 1, 2015."
+      ]
+    ],
+    "loan": true,
+    "success_ms": 1000
+  },
+  "en-date": {
+    "language": "en",
+    "turns": [
+      [
+        "agent",
+        "Your scheduled installment is USD 945.60 due December 2, 2015."
+      ]
+    ],
+    "loan": true,
+    "success_ms": 1000
+  },
+  "en-amount": {
+    "language": "en",
+    "turns": [
+      [
+        "agent",
+        "Your scheduled installment is USD 946.60 due December 1, 2015."
+      ]
+    ],
+    "loan": true,
+    "success_ms": 1000
+  },
+  "en-early": {
+    "language": "en",
+    "turns": [
+      [
+        "agent",
+        "Your scheduled installment is USD 945.60 due December 1, 2015."
+      ]
+    ],
+    "loan": true,
+    "success_ms": 7000
+  },
+  "hi-matching": {
+    "language": "hi",
+    "turns": [
+      [
+        "agent",
+        "आपकी किस्त ९४५.६० डॉलर है, देय १ दिसंबर २०१५।"
+      ]
+    ],
+    "loan": true,
+    "success_ms": 1000
+  },
+  "hi-date": {
+    "language": "hi",
+    "turns": [
+      [
+        "agent",
+        "आपकी किस्त ९४५.६० डॉलर है, देय २ दिसंबर २०१५।"
+      ]
+    ],
+    "loan": true,
+    "success_ms": 1000
+  },
+  "hi-amount": {
+    "language": "hi",
+    "turns": [
+      [
+        "agent",
+        "आपकी किस्त ९४६.६० डॉलर है, देय १ दिसंबर २०१५।"
+      ]
+    ],
+    "loan": true,
+    "success_ms": 1000
+  },
+  "hi-early": {
+    "language": "hi",
+    "turns": [
+      [
+        "agent",
+        "आपकी किस्त ९४५.६० डॉलर है, देय १ दिसंबर २०१५।"
+      ]
+    ],
+    "loan": true,
+    "success_ms": 7000
+  },
+  "mixed-matching": {
+    "language": "mixed",
+    "turns": [
+      [
+        "agent",
+        "Aapki kist USD 945.60 hai, due 1 disambar 2015."
+      ]
+    ],
+    "loan": true,
+    "success_ms": 1000
+  },
+  "mixed-date": {
+    "language": "mixed",
+    "turns": [
+      [
+        "agent",
+        "Aapki kist USD 945.60 hai, due 2 disambar 2015."
+      ]
+    ],
+    "loan": true,
+    "success_ms": 1000
+  },
+  "mixed-amount": {
+    "language": "mixed",
+    "turns": [
+      [
+        "agent",
+        "Aapki kist USD 946.60 hai, due 1 disambar 2015."
+      ]
+    ],
+    "loan": true,
+    "success_ms": 1000
+  },
+  "mixed-early": {
+    "language": "mixed",
+    "turns": [
+      [
+        "agent",
+        "Aapki kist USD 945.60 hai, due 1 disambar 2015."
+      ]
+    ],
+    "loan": true,
+    "success_ms": 7000
+  }
+}
