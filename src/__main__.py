@@ -12,11 +12,15 @@ from .contract_replay import persist_fixture, worked_replay
 from .fixtures import DELIVERY, SCENARIOS, scenario
 from .storage import journal
 from .reviewer import server
+from .live import RULE_VERSION
+from .live_samples import conversation
+from .playback import run_live
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Replay and review a synthetic reminder call.")
-    parser.add_argument("mode", nargs="?", default="demo", choices=("demo", "evaluate", "benchmark", "contracts"))
+    parser.add_argument("mode", nargs="?", default="demo", choices=("demo", "live", "evaluate", "benchmark", "contracts"))
+    parser.add_argument("--conversation", help="live language replay (default: mixed-request)")
     parser.add_argument("--scenario", choices=SCENARIOS, help="versioned repayment scenario for the demo")
     parser.add_argument("--verification", choices=DELIVERY, help="verification delivery for a repayment scenario")
     parser.add_argument("--loan", choices=DELIVERY, help="installment delivery for a repayment scenario")
@@ -25,8 +29,10 @@ def main(argv=None) -> int:
     parser.add_argument("--port", type=int, default=8765, help="demo HTTP port (0 selects a free port)")
     parser.add_argument("--no-browser", action="store_true", help="print the demo URL without opening it")
     args = parser.parse_args(argv)
-    if args.scenario and args.mode not in {"demo", "evaluate"}:
-        parser.error("--scenario applies to demo and evaluate")
+    if args.scenario and args.mode not in {"demo", "evaluate", "live"}:
+        parser.error("--scenario applies to demo, live and evaluate")
+    if args.conversation and (args.mode != "live" or args.scenario):
+        parser.error("--conversation requires live mode without --scenario")
     if (args.verification or args.loan) and not args.scenario:
         parser.error("delivery options require --scenario")
     if not 0 <= args.port <= 65535:
@@ -44,15 +50,21 @@ def main(argv=None) -> int:
         if args.mode == "contracts":
             print(json.dumps(worked_replay(path, args.seed), indent=2))
             return 0
-        if args.scenario:
-            fixture = scenario(args.scenario, args.verification or "on-time", args.loan or "on-time", args.seed)
+        if args.mode == "live" or args.scenario:
+            fixture = (scenario(args.scenario, args.verification or "on-time", args.loan or "on-time",
+                                args.seed, audit_version=RULE_VERSION) if args.scenario else
+                       conversation(args.conversation or "mixed-request", args.seed))
+            if args.mode == "live":
+                run_live(path, fixture, args.port, not args.no_browser)
+                return 0
             with journal(path) as db:
                 persist_fixture(db, fixture)
             call_id = fixture.call.call_id
         else:
             call_id = replay(path, args.seed).call_id
         with server(path, call_id, args.port) as http:
-            url = f"http://127.0.0.1:{http.server_port}/reports/{call_id}"
+            section = "live" if args.scenario else "reports"
+            url = f"http://127.0.0.1:{http.server_port}/{section}/{call_id}"
             print(url, flush=True)
             if not args.no_browser:
                 webbrowser.open(url)

@@ -11,6 +11,7 @@ from src.evaluation import check_matrix
 from src.final_review import report_for
 from src.fixtures import scenario
 from src.journaling import timeline
+from src.live import RULE_VERSION
 from src.storage import journal
 
 
@@ -69,7 +70,7 @@ class EvaluationTests(unittest.TestCase):
                 server.return_value.__enter__.return_value.serve_forever.side_effect = KeyboardInterrupt
                 self.assertEqual(main(["demo", "--scenario", "c", "--loan", "absent", "--verification", "delayed",
                                        "--no-browser", "--db", str(path)]), 0)
-            fixture = scenario("c", "delayed", "absent")
+            fixture = scenario("c", "delayed", "absent", audit_version=RULE_VERSION)
             with journal(path) as db:
                 self.assertEqual(timeline(db, fixture.call.call_id), fixture.events)
                 self.assertIn("USD 946.60", report_for(db, fixture.call.call_id).turns[-1].text)

@@ -4,12 +4,15 @@ from contextlib import closing
 from functools import partial
 from html import escape
 from pathlib import Path
+import json
 from socketserver import ThreadingMixIn
 import sqlite3
 from urllib.parse import quote
 from wsgiref.simple_server import WSGIServer, make_server
 
 from .final_review import Report, report_for
+from .live import live_feed
+from .live_view import fragment, live_page
 
 STYLE = """
 :root { color-scheme: light; font: 100%/1.55 'Inter', 'Segoe UI', sans-serif;
@@ -56,19 +59,40 @@ def render(report: Report) -> bytes:
 def respond(path: Path, default_id: str, environ, start_response):
     route = environ["PATH_INFO"]
     headers = []
+    content_type = "text/html; charset=utf-8"
     if environ["REQUEST_METHOD"] != "GET":
         status, body = "405 Method Not Allowed", b"Use GET"
         headers.append(("Allow", "GET"))
     elif route == "/":
         status, body = "302 Found", b""
-        headers.append(("Location", "/reports/" + quote(default_id, safe="")))
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            row = db.execute("SELECT audit_version FROM calls WHERE call_id=?", (default_id,)).fetchone()
+        from .live import RULE_VERSION
+        section = "/live/" if row == (RULE_VERSION,) else "/reports/"
+        headers.append(("Location", section + quote(default_id, safe="")))
+    elif route.startswith(("/api/live/", "/live/")):
+        api = route.startswith("/api/live/")
+        call_id = route.removeprefix("/api/live/" if api else "/live/")
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            db.execute("BEGIN")
+            feed = live_feed(db, call_id)
+        status, body = "404 Not Found", b"Unknown live call"
+        if feed is not None:
+            status = "200 OK"
+            if not api:
+                body = live_page(feed, STYLE)
+            elif environ.get("HTTP_ACCEPT") == "text/html":
+                body = fragment(feed).encode("utf-8")
+            else:
+                content_type = "application/json; charset=utf-8"
+                body = json.dumps(feed, ensure_ascii=False).encode("utf-8")
     else:
         report = None
         if route.startswith("/reports/"):
             with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
                 report = report_for(db, route.removeprefix("/reports/"))
         status, body = ("200 OK", render(report)) if report else ("404 Not Found", b"Report unavailable")
-    start_response(status, [*headers, ("Content-Type", "text/html; charset=utf-8"),
+    start_response(status, [*headers, ("Content-Type", content_type),
                             ("Content-Length", str(len(body))), ("Cache-Control", "no-store")])
     return [body]
 
