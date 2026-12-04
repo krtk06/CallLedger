@@ -25,7 +25,9 @@ def review_queue(db: sqlite3.Connection) -> list[dict]:
 
 def focus_turn(report: dict, policy: str) -> tuple[str | None, int | None]:
     finding = report["policies"][policy]
-    disputed = {turn for item in finding["transcript"] for turn in item["turn_ids"]}
+    unresolved = [item for item in finding["transcript"] if item["outcome"] == "inconclusive"]
+    violations = [item for item in finding["transcript"] if item["outcome"] == "violation"]
+    disputed = {turn for item in (unresolved or violations or finding["transcript"]) for turn in item["turn_ids"]}
     if not disputed:
         disputed = {turn for item in finding["live_reconciliation"] for turn in item["turn_ids"]}
     turns = report["turns"]

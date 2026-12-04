@@ -75,6 +75,9 @@ class ReleaseTests(unittest.TestCase):
         equivalent = replace(event, payload=replace(event.payload, scheduled="0945.6000", source="Other source"))
         self.assertEqual(facts_key((event,), event.payload.loan_id, "1"),
                          facts_key((equivalent, equivalent), event.payload.loan_id, "1"))
+        changed_verification = next(e for e in fixture.events if e.kind == "verification")
+        self.assertNotEqual(facts_key((event,), event.payload.loan_id, "1"),
+                            facts_key((event, changed_verification), event.payload.loan_id, "1"))
 
     def test_trends_count_distinct_calls_and_show_mix_and_zero(self):
         with journal(self.path) as db:

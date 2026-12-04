@@ -41,7 +41,8 @@ def comparison_page(db, params: dict, style: str) -> bytes:
     pairs = comparison(db, baseline, candidate, policy)
     counts = Counter(pair["classification"] for pair in pairs)
     summary = " · ".join(f"{label} ({counts[key]})" for key, label in COMPARE_LABELS.items() if counts[key])
-    rows = "".join(f'<tr><th scope="row">{escape(p["scenario"])}<br><small>{escape(p["rules"])}</small></th>'
+    rows = "".join(f'<tr><th scope="row">{escape(p["scenario"])}<br>'
+                   f'<small>Replay {escape(p["replay"])} · {escape(p["rules"])}</small></th>'
                    f'<td>{report_links(p["baseline"])}</td><td>{report_links(p["candidate"])}</td>'
                    f'<td>{COMPARE_LABELS[p["classification"]]}</td></tr>' for p in pairs)
     table = (f'<div class="table-wrap"><table><thead><tr><th scope="col">Scenario</th>'

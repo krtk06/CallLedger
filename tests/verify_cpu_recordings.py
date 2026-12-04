@@ -8,6 +8,7 @@ from src.final_queue import final_document
 from src.final_worker import review_due
 from src.recording import MODEL_REVISION
 from src.review_demo import review_example
+from src.reviewer import final_response
 from src.storage import journal
 
 
@@ -40,6 +41,12 @@ class CpuRecordingTests(unittest.TestCase):
             self.assertIn("Decisive words", " ".join(dropout["policies"]["credentials"]["reasons"]))
             self.assertEqual(db.execute("SELECT count(*) FROM review_cases").fetchone(), (2,))
             self.assertEqual(review_due(db, Path(".audit/models/whisper-tiny"), now=10**14), 0)
+            status, html, _ = final_response(Path(tmp) / "review.db", "/case/" + samples["dropout"], "policy=credentials")
+            self.assertEqual(status, "200 OK")
+            self.assertIn(b'?mix=mono#t=10.000', html)
+            self.assertIn(b'id="disputed"', html)
+            self.assertIn(b"Human operator connected", html)
+            self.assertIn(b"Original automated finding", html)
 
 
 if __name__ == "__main__":

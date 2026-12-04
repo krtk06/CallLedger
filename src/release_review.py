@@ -17,7 +17,11 @@ COMPARE_LABELS = {
 
 def facts_key(receipts, loan_id, installment_id) -> str:
     records = set()
+    verification = set()
     for event in receipts:
+        if event.kind == "verification":
+            fact = event.payload
+            verification.add((fact.effective_ms, fact.successful, fact.complete_history))
         if event.kind != "loan":
             continue
         fact = event.payload
@@ -30,7 +34,7 @@ def facts_key(receipts, loan_id, installment_id) -> str:
             amounts.append((whole.lstrip("0") or "0") + (f".{digits}" if digits else ""))
         records.add((fact.loan_id, fact.installment_id, fact.valid_from, fact.valid_until,
                      fact.currency, fact.due_date, *amounts))
-    material = json.dumps([loan_id, installment_id, sorted(records)], ensure_ascii=False)
+    material = json.dumps([loan_id, installment_id, sorted(records), sorted(verification)], ensure_ascii=False)
     return sha256(material.encode("utf-8")).hexdigest()
 
 
