@@ -1,9 +1,10 @@
-"""One SQLite event journal. A completed journal is the durable report source."""
+"""Open or atomically upgrade the local SQLite journal."""
 
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from .journaling import append, legacy_call, legacy_receipt, register, timeline
 from .simulation import Event
 
 
@@ -11,23 +12,32 @@ from .simulation import Event
 def journal(path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path)) as db:
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS events (
-                call_id TEXT NOT NULL,
-                sequence INTEGER NOT NULL,
-                kind TEXT NOT NULL,
-                at_ms INTEGER NOT NULL,
-                speaker TEXT NOT NULL,
-                text TEXT NOT NULL,
-                PRIMARY KEY (call_id, sequence)
-            )
-        """)
+        db.execute("PRAGMA foreign_keys=ON")
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            version, = db.execute("PRAGMA user_version").fetchone()
+            if version > 1:
+                raise ValueError("Unsupported journal version")
+            if version == 0:
+                for statement in Path(__file__).with_name("schema.sql").read_text().split(";"):
+                    if statement.strip():
+                        db.execute(statement)
+                legacy = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='events'").fetchone()
+                if legacy:
+                    for row in db.execute("""SELECT call_id,sequence,kind,at_ms,speaker,text
+                                             FROM events ORDER BY call_id,sequence"""):
+                        register(db, legacy_call(row[0]))
+                        append(db, legacy_receipt(*row))
+                db.execute("PRAGMA user_version=1")
         yield db
 
 
 def history(db: sqlite3.Connection, call_id: str) -> tuple[Event, ...]:
-    rows = db.execute("""
-        SELECT kind, at_ms, speaker, text FROM events
-        WHERE call_id = ? ORDER BY sequence
-    """, (call_id,))
-    return tuple(Event(*row) for row in rows)
+    """Phase 0 transcript projection for report readers."""
+    events = []
+    for receipt in timeline(db, call_id):
+        if receipt.kind == "turn":
+            events.append(Event("turn", receipt.occurred_ms, receipt.payload.speaker, receipt.payload.text))
+        elif receipt.kind == "completed":
+            events.append(Event("completed", receipt.occurred_ms))
+    return tuple(events)
