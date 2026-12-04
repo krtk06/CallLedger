@@ -1,6 +1,16 @@
 # Yubi voice agent safety audit
 
-Replay a synthetic repayment reminder call and inspect the completed transcript in a local browser. The runnable skeleton records receipt and completion. Policy assessment is shown as **Unevaluated**.
+Audit synthetic repayment reminder calls as transcript turns and evidence arrive. The local reviewer shows the original words, the reason for each alert, and the evidence available at that point.
+
+## Review a live call
+
+```sh
+python -m src live
+```
+
+The browser opens on “Which code did you receive?” with an ambiguity flag. Press Enter in the terminal to deliver the Hindi clarification. The reviewer shows the linked OTP violation and the requested pause and transfer while the call is open. Press Enter again to deliver completion. Ctrl+C stops the server. Restarting resumes the same call. Choose an unused `--seed` or `--db` path to watch it from the beginning again.
+
+Use `--conversation roman-warning` to run the safe ending in Romanized Hindi. Use `python -m src live --scenario b --verification delayed --loan delayed` to step through a disclosure and a date mismatch while records arrive. Select an evidence link in the browser to inspect its receipt. Phase 2 persists requested actions. The handoff simulator is scheduled for Phase 3. [Live audit verification](docs/verification/live-audit.md)
 
 ## Run the sample
 
@@ -19,11 +29,13 @@ The sample contains three turns and a completion event at 7.2 simulated seconds.
 | Command | Current scope |
 |---|---|
 | `python -m unittest discover -v` | Cumulative regression suite from the repository root. A failure returns a nonzero exit status. |
-| `python -m src evaluate` | Replay the original sample twice and check 36 repayment variants against independent transcript, delivery and installment references. A discrepancy returns a failing exit status. |
+| `python -m src evaluate` | Check the original sample, live decisions across 36 evidence variants, and turn-level outcomes and interventions for 27 labeled English, Hindi and mixed-language calls. A discrepancy returns a failing exit status. |
 | `python -m src contracts` | Inspect two scripted decision revisions, their linked evidence and the exact history available to each. Repeating the command reuses the same journal. |
 | `python -m src benchmark` | Time one fresh sample replay from fixture loading through report assembly with a monotonic clock. |
 
 Evaluation and benchmark modes use disposable databases. Both accept `--seed`. Their scope will expand with the held-out evaluation and traffic benchmarks in the implementation plan.
+
+The cumulative tests use loopback HTTP and a locally installed Chromium-based browser for the refresh and reconnect check. Set `YUBI_CHROMIUM` to the executable if Chrome, Chromium or Edge is installed outside a detected location.
 
 ## Inspect the repayment fixtures
 

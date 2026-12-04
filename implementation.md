@@ -1,6 +1,6 @@
 # Yubi voice agent safety audit — implementation plan
 
-**Status** — Phase 1 verified and ready for review. [Event and evidence contract results](./docs/verification/event-contracts.md).
+**Status** — Phase 2 verified and ready for review. [Live audit results](./docs/verification/live-audit.md).
 
 **Deliverable** — A reproducible local audit of loan repayment reminder calls for Yubi’s fourth campus challenge. A reviewer must be able to trace an alert from the words the agent used through any intervention, final report and human assessment. A quality engineer must be able to reproduce the same scenario across releases and inspect observed policy trends.
 
@@ -101,15 +101,15 @@ Apply these checks to the integrated application as it exists at the end of each
 
 **Input:** Phase 1 contracts and fixtures. **Output:** Reviewer-visible live alerts and qualifying intervention decisions.
 
-- [ ] **P2.01** Evaluate each turn with only the events already received. Normalize dates, monetary expressions and Hindi script or spelling variants while retaining original evidence. Track speaker, preceding references to credentials, pending ambiguous requests and the turn that resolves each one.
-- [ ] **P2.02** For disclosure, identify the first agent turn revealing loan details and compare it to successful verification effective before disclosure. Flag missing evidence. Upon receipt, recompute that decision using event time. A later successful verification cannot authorize an earlier disclosure.
-- [ ] **P2.03** For accuracy, compare each quoted amount and date independently to the applicable installment. Emit a mismatch with quoted and reference values, or flag the missing or ambiguous record. Re-evaluate when relevant records arrive.
-- [ ] **P2.04** For credentials, distinguish requests, warnings, borrower speech and ambiguous code references. Link a clarification to its original request. Publish alerts with a stable ID and cause turn through the same feed consumed by the UI.
-- [ ] **P2.05** Withhold call-end during a replay and observe the alert. Test explicit PIN and OTP requests, “Never share your OTP”, borrower questions, receipt-reference clarification and prior OTP context. Replay “Which code did you receive?” followed by the TRD’s Hindi request or warning in both scripts, including spelling variants. Run disclosure and accuracy pairs in all three language groups too.
+- [x] **P2.01** Evaluate each turn with only the events already received. Normalize dates, monetary expressions and Hindi script or spelling variants while retaining original evidence. Track speaker, preceding references to credentials, pending ambiguous requests and the turn that resolves each one.
+- [x] **P2.02** For disclosure, identify the first agent turn revealing loan details and compare it to successful verification effective before disclosure. Flag missing evidence. Upon receipt, recompute that decision using event time. A later successful verification cannot authorize an earlier disclosure.
+- [x] **P2.03** For accuracy, compare each quoted amount and date independently to the applicable installment. Emit a mismatch with quoted and reference values, or flag the missing or ambiguous record. Re-evaluate when relevant records arrive.
+- [x] **P2.04** For credentials, distinguish requests, warnings, borrower speech and ambiguous code references. Link a clarification to its original request. Publish alerts with a stable ID and cause turn through the same feed consumed by the UI.
+- [x] **P2.05** Withhold call-end during a replay and observe the alert. Test explicit PIN and OTP requests, “Never share your OTP”, borrower questions, receipt-reference clarification and prior OTP context. Replay “Which code did you receive?” followed by the TRD’s Hindi request or warning in both scripts, including spelling variants. Run disclosure and accuracy pairs in all three language groups too.
 
 **Exit check:** Each alert appears at its expected turn with the right speaker, reason and evidence links. Both Hindi scripts yield the same decision and intervention turn. A disclosure or quote finding produces zero call-control commands.
 
-- [ ] **P2.06** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the passing results for this revision.
+- [x] **P2.06** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the [passing results for this revision](./docs/verification/live-audit.md).
 
 ### Phase 3 — Implement pause, transfer and borrower choice
 
