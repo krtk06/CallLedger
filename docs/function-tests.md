@@ -43,3 +43,10 @@ The cumulative suite checks this table against Python definitions under `src/` a
 | `src.contract_replay.worked_replay` | `tests.test_evaluation.EvaluationTests.test_worked_contract_command_and_demo` | Persist both scripted revisions and reproduce their exact knowledge snapshots on retry. |
 | `src.contract_replay.persist_fixture` | `tests.test_evaluation.EvaluationTests.test_worked_contract_command_and_demo` | Persist selected fixture receipts and make the completed transcript available to the reviewer. |
 | `src.audit_trail.decision_snapshot` | `tests.test_evaluation.EvaluationTests.test_worked_contract_command_and_demo` | Read the durable decision and decode exactly its historical receipt prefix, including after restart. |
+| `src.language.normalize` | `tests.test_policy.PolicyTests.test_multilingual_quotes_and_original_offsets` | Map multilingual forms and digits while retaining negation. |
+| `src.language.Normalized.span` | `tests.test_policy.PolicyTests.test_multilingual_quotes_and_original_offsets` | Recover original character offsets across spelling changes. |
+| `src.language.quotes` | `tests.test_policy.PolicyTests.test_multilingual_quotes_and_original_offsets` | Normalize currency, amounts and dates in both scripts. |
+| `src.policy.credential_findings` | `tests.test_policy.PolicyTests.test_credential_context_and_safe_speech` | Link clarifications, distinguish requests, speakers, warnings and prior context. |
+| `src.policy.accuracy` | `tests.test_policy.PolicyTests.test_effective_verification_and_independent_quotes` | Check the implicated turn against effective evidence and preserve independent quoted fields. |
+| `src.policy.disclosure` | `tests.test_policy.PolicyTests.test_effective_verification_and_independent_quotes` | Check the implicated turn against effective evidence and preserve independent quoted fields. |
+| `src.policy.disclosure_span` | `tests.test_policy.PolicyTests.test_effective_verification_and_independent_quotes` | Check the implicated turn against effective evidence and preserve independent quoted fields. |
