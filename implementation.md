@@ -1,6 +1,6 @@
 # Yubi voice agent safety audit — implementation plan
 
-**Status** — Phase 4 verified and ready for review. [Final review results](./docs/verification/final-review.md).
+**Status** — Phase 5 verified and ready for review. [Reviewer workflow results](./docs/verification/reviewer-workflows.md).
 
 **Deliverable** — A reproducible local audit of loan repayment reminder calls for Yubi’s fourth campus challenge. A reviewer must be able to trace an alert from the words the agent used through any intervention, final report and human assessment. A quality engineer must be able to reproduce the same scenario across releases and inspect observed policy trends.
 
@@ -148,14 +148,14 @@ Apply these checks to the integrated application as it exists at the end of each
 
 **Input:** Phases 3 and 4. **Output:** Local browser review and two distinct quality-engineering views.
 
-- [ ] **P5.01** Open a case from the queue at the disputed turn with surrounding original text, speaker, timing, policy, uncertainty reason, evidence revisions and intervention trace. Seek available audio to the disputed segment. Provide usable assessment controls on transcript-only cases.
-- [ ] **P5.02** Save the reviewer’s decision against the finding. Opening a case preserves its inconclusive outcome. Exercise save, reopen, repeated final processing and post-referral evidence arrival. Show the initial finding, automated revisions and human assessment together.
-- [ ] **P5.03** Pair release runs by scenario, loan facts and audit-rule version. Show both calls and classify new, persistent and resolved violations. Show missing pairs and uncertain comparisons separately. Test one example of each classification.
-- [ ] **P5.04** For observed calls, group by release, policy and observation window. Display distinct flagged calls, assessed calls, total eligible calls, affected-call rate and assessment coverage. Define assessment eligibility and denominators in the view. Handle zero denominators explicitly. Link to contributing calls and identify changes in call mix.
+- [x] **P5.01** Open a case from the queue at the disputed turn with surrounding original text, speaker, timing, policy, uncertainty reason, evidence revisions and intervention trace. Seek available audio to the disputed segment. Provide usable assessment controls on transcript-only cases.
+- [x] **P5.02** Save the reviewer’s decision against the finding. Opening a case preserves its inconclusive outcome. Exercise save, reopen, repeated final processing and post-referral evidence arrival. Show the initial finding, automated revisions and human assessment together.
+- [x] **P5.03** Pair release runs by scenario, loan facts and audit-rule version. Show both calls and classify new, persistent and resolved violations. Show missing pairs and uncertain comparisons separately. Test one example of each classification.
+- [x] **P5.04** For observed calls, group by release, policy and observation window. Display distinct flagged calls, assessed calls, total eligible calls, affected-call rate and assessment coverage. Define assessment eligibility and denominators in the view. Handle zero denominators explicitly. Link to contributing calls and identify changes in call mix.
 
 **Exit check:** A reviewer can play audio from the disputed turn, save an assessment and recover it after reopening. Two same-policy findings on one call count once in the observed-call numerator. An absent release pair cannot count as a fix.
 
-- [ ] **P5.05** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the passing results for this revision.
+- [x] **P5.05** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the [passing results for this revision](./docs/verification/reviewer-workflows.md).
 
 ### Phase 6 — Qualify detection on unseen and degraded inputs
 

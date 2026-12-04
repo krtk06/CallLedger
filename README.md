@@ -2,6 +2,16 @@
 
 Audit synthetic repayment reminder calls as transcript turns and evidence arrive. The local reviewer shows the original words, the reason for each alert, and the evidence available at that point.
 
+## Open the reviewer workspace
+
+```sh
+python -m src workspace
+```
+
+The workspace opens the **Review queue** and seeds synthetic cases, matched release replays and observed calls. In the queue, open **Mixed request** to review the recording from its disputed turn or **Pending verification** for a transcript-only case. The audio example uses the provisioned CPU recognizer. Save an assessment and reopen the case to see it alongside the original automated finding.
+
+Use **Release comparison** to select two releases and a policy. Use **Observed trends** to filter completed calls by release and UTC dates. With both dates supplied, the language mix includes the change from the preceding window of the same length. To add a matched fixture yourself, replay each release into the same database using `demo --scenario`, a distinct `--release` and the same `--pair` label and seed. [Browser workflow verification](docs/verification/reviewer-workflows.md)
+
 ## Open a final review
 
 ```sh
