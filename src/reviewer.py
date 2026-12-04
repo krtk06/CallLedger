@@ -1,0 +1,83 @@
+"""Read-only, loopback reviewer for completed transcript reports."""
+
+from contextlib import closing
+from functools import partial
+from html import escape
+from pathlib import Path
+from socketserver import ThreadingMixIn
+import sqlite3
+from urllib.parse import quote
+from wsgiref.simple_server import WSGIServer, make_server
+
+from .final_review import Report, report_for
+
+STYLE = """
+:root { color-scheme: light; font: 100%/1.55 'Inter', 'Segoe UI', sans-serif;
+  color: #192b33; background: #f4f6f5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #183a37; color: white; padding: .85rem max(5vw, calc((100vw - 54rem)/2)); }
+header strong { font-size: 1.25rem; margin-right: 1.1rem; }
+main { width: min(90%, 54rem); margin: 3rem auto; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: 0; }
+h2 { font-size: 1.25rem; margin: 1.6rem 0 .3rem; }
+dl { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 1.6rem 0; }
+dt, .time { color: #4a5e64; font-size: .875rem; }
+dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+ol { list-style: none; padding: 0; border: 1px solid #cad5d2; border-radius: .7rem;
+  background: white; overflow: hidden; }
+li { display: grid; grid-template-columns: 5rem 6rem 1fr; gap: 1rem; padding: 1rem 1.3rem; }
+li + li { border-top: 1px solid #dce4e2; }
+.time { font-variant-numeric: tabular-nums; }
+.speech { overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 35rem) { main { margin-top: 2rem; } li { grid-template-columns: 4rem 1fr; gap: .3rem; }
+  .speech { grid-column: 1 / -1; } }
+"""
+
+
+def render(report: Report) -> bytes:
+    turns = "".join(
+        f'<li><span class="time">{turn.at_ms / 1000:.3f} s</span>'
+        f'<strong>{escape(turn.speaker.title())}</strong>'
+        f'<span class="speech">{escape(turn.text)}</span></li>'
+        for turn in report.turns
+    )
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:,"><title>Call report · Yubi</title><style>{STYLE}</style></head>
+<body><header><strong>Yubi</strong> Call review</header><main><h1>Call report</h1>
+<dl><div><dt>Call ID</dt><dd>{escape(report.call_id)}</dd></div>
+<div><dt>Call status</dt><dd>Completed</dd></div>
+<div><dt>Duration</dt><dd>{report.duration_ms / 1000:.3f} s</dd></div>
+<div><dt>Policy assessment</dt><dd>Unevaluated</dd></div></dl>
+<h2>Transcript</h2><ol>{turns}</ol></main></body></html>""".encode("utf-8")
+
+
+def respond(path: Path, default_id: str, environ, start_response):
+    route = environ["PATH_INFO"]
+    headers = []
+    if environ["REQUEST_METHOD"] != "GET":
+        status, body = "405 Method Not Allowed", b"Use GET"
+        headers.append(("Allow", "GET"))
+    elif route == "/":
+        status, body = "302 Found", b""
+        headers.append(("Location", "/reports/" + quote(default_id, safe="")))
+    else:
+        report = None
+        if route.startswith("/reports/"):
+            with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+                report = report_for(db, route.removeprefix("/reports/"))
+        status, body = ("200 OK", render(report)) if report else ("404 Not Found", b"Report unavailable")
+    start_response(status, [*headers, ("Content-Type", "text/html; charset=utf-8"),
+                            ("Content-Length", str(len(body))), ("Cache-Control", "no-store")])
+    return [body]
+
+
+class ReviewerServer(ThreadingMixIn, WSGIServer):
+    """An idle browser preconnection must not block requests from another tab."""
+
+    daemon_threads = True
+
+
+def server(path: Path, default_id: str, port: int):
+    return make_server("127.0.0.1", port, partial(respond, path, default_id), ReviewerServer)
