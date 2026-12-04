@@ -5,6 +5,7 @@ from functools import partial
 from html import escape
 from pathlib import Path
 import json
+import re
 from socketserver import ThreadingMixIn
 import sqlite3
 from urllib.parse import parse_qs, quote
@@ -106,6 +107,8 @@ def respond(path: Path, default_id: str, environ, start_response, *, examples=()
                     status, body = "400 Bad Request", workspace_page("Invalid filters", f"<p>{escape(str(error))}</p>", STYLE)
     elif route.startswith(("/final/", "/api/final/", "/case/", "/recordings/")):
         status, body, content_type = final_response(path, route, environ.get("QUERY_STRING", ""))
+        if status == "200 OK" and content_type == "audio/wav":
+            status, body, headers = recording_range(body, environ.get("HTTP_RANGE", ""))
     elif route.startswith(("/api/live/", "/live/")):
         api = route.startswith("/api/live/")
         call_id = route.removeprefix("/api/live/" if api else "/live/")
@@ -139,6 +142,26 @@ def respond(path: Path, default_id: str, environ, start_response, *, examples=()
     start_response(status, [*headers, ("Content-Type", content_type),
                             ("Content-Length", str(len(body))), ("Cache-Control", "no-store")])
     return [body]
+
+
+def recording_range(data: bytes, requested: str):
+    headers = [("Accept-Ranges", "bytes")]
+    if not requested:
+        return "200 OK", data, headers
+    match = re.fullmatch(r"bytes=(\d{0,20})-(\d{0,20})", requested)
+    size = len(data)
+    if match and any(match.groups()):
+        first, last = match.groups()
+        if first:
+            start = int(first)
+            end = min(int(last), size - 1) if last else size - 1
+        else:
+            start, end = max(0, size - int(last)), size - 1
+        if start <= end:
+            headers.append(("Content-Range", f"bytes {start}-{end}/{size}"))
+            return "206 Partial Content", data[start:end+1], headers
+    headers.append(("Content-Range", f"bytes */{size}"))
+    return "416 Range Not Satisfiable", b"", headers
 
 
 def final_response(path: Path, route: str, query: str):

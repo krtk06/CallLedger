@@ -5,6 +5,7 @@ The cumulative suite checks the Python function rows against definitions under `
 | Application function | Automated test | Verified behavior |
 |---|---|---|
 | Browser `refresh()` in live_view.py | `tests.test_live_reviewer.ReviewerTests.test_browser_refresh_recovers_and_displays_new_feed` | Chrome requests the HTML feed, retries a 503, displays a later decision and clears the connection message. |
+| Browser `seek()` in workflow_view.py | `tests.test_live_reviewer.ReviewerTests.test_browser_seeks_to_disputed_recording_turn` | Chrome loads the original recording and seeks the media element to the disputed turn. |
 | `src.simulation.sample` | `tests.test_replay.ReplayTests.test_manifest_identity_and_transcript` | Default and explicit seeds identify repeatable calls. The event sequence matches the bundled fixture. |
 | `src.storage.journal` | `tests.test_replay.ReplayTests.test_restart_replay_and_publication`, `tests.test_contracts.ContractTests.test_legacy_migration_and_unknown_version`, `tests.test_call_control.ControlTests.test_migrated_audit_only_intents_are_not_applied_retroactively` | Migrate a populated old journal, reject future versions, and create a nested store, close and reopen it, retain accepted turns and reuse the schema. Upgrade pre-simulator journals while preserving recorded decisions. |
 | `src.storage.history` | `tests.test_replay.ReplayTests.test_restart_replay_and_publication` | Recover the ordered transcript and completion after restart. Isolate call IDs. |
@@ -118,3 +119,4 @@ The cumulative suite checks the Python function rows against definitions under `
 | `src.release_view.trends_page` | `tests.test_release_review.ReleaseTests.test_trends_count_distinct_calls_and_show_mix_and_zero` | Render date filters, observed call counts and language mix changes with explicit zero denominators. |
 | `src.workflow_samples.sample_run` | `tests.test_release_review.ReleaseTests.test_matched_release_changes_and_batch_entry_point` | Create deterministic release and scenario identities with comparable facts. |
 | `src.workflow_samples.seed_workspace` | `tests.test_release_review.ReleaseTests.test_matched_release_changes_and_batch_entry_point` | Seed all comparison states and the observed calls without duplicates. |
+| `src.reviewer.recording_range` | `tests.test_final_review.FinalTests.test_audio_range_boundaries`, `tests.test_live_reviewer.ReviewerTests.test_browser_seeks_to_disputed_recording_turn` | Serve full and partial PCM WAV responses, with bounded byte ranges for browser seeking. |

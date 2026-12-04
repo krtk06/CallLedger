@@ -15,7 +15,7 @@ from src.fixtures import ROOT, scenario
 from src.ingestion import accept
 from src.live import RULE_VERSION
 from src.review_demo import review_example
-from src.reviewer import final_response
+from src.reviewer import final_response, recording_range
 from src.storage import journal
 
 
@@ -63,6 +63,20 @@ class FinalTests(unittest.TestCase):
             self.assertIn(markup, html)
         self.assertEqual(final_response(self.path, "/final/"+key, "revision=999")[0], "404 Not Found")
         self.assertEqual(final_response(self.path, "/final/"+key, "revision=oops")[0], "400 Bad Request")
+
+    def test_audio_range_boundaries(self):
+        audio = b"0123456789"
+        for request, expected, bounds in (("bytes=0-2", b"012", "bytes 0-2/10"),
+                                          ("bytes=7-", b"789", "bytes 7-9/10"),
+                                          ("bytes=-3", b"789", "bytes 7-9/10"),
+                                          ("bytes=8-98", b"89", "bytes 8-9/10")):
+            status, data, headers = recording_range(audio, request)
+            self.assertEqual((status, data, dict(headers)["Content-Range"]), ("206 Partial Content", expected, bounds))
+        for request in ("bytes=10-", "bytes=3-2", "bytes=-0", "bytes=a-b", "bytes=-"):
+            status, data, headers = recording_range(audio, request)
+            self.assertEqual((status, data, dict(headers)["Content-Range"]),
+                             ("416 Range Not Satisfiable", b"", "bytes */10"))
+        self.assertEqual(recording_range(audio, ""), ("200 OK", audio, [("Accept-Ranges", "bytes")]))
 
     def test_full_conversation_adds_linked_violation(self):
         fixture = scenario("a", "absent", "absent", audit_version=RULE_VERSION)

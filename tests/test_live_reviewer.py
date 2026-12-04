@@ -7,7 +7,7 @@ import sys
 import tempfile
 import time
 import unittest
-from threading import Thread
+from threading import Event, Thread
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from unittest.mock import patch
@@ -16,12 +16,39 @@ from wsgiref.simple_server import make_server
 from src.live_samples import conversation
 from src.playback import run_live
 from src.live_view import live_page
+from src.final_worker import review_due
+from src.review_demo import review_example
+from src.reviewer import ReviewerServer, final_response, respond
+from src.storage import journal
 
 
 class ReviewerTests(unittest.TestCase):
+    def chromium(self):
+        windows = [Path(os.environ.get(var, ".")) / suffix
+                   for var in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")
+                   for suffix in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe")]
+        candidates = [os.environ.get("YUBI_CHROMIUM"), shutil.which("chromium"), shutil.which("google-chrome"),
+                      *windows, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+        chrome = next((p for p in candidates if p and Path(p).is_file()), None)
+        self.assertIsNotNone(chrome, "Set YUBI_CHROMIUM to a Chrome, Chromium or Edge executable")
+        return str(chrome)
+
+    def chromium_dom(self, application):
+        with tempfile.TemporaryDirectory() as profile, make_server("127.0.0.1", 0, application) as http:
+            thread = Thread(target=http.serve_forever, daemon=True)
+            thread.start()
+            try:
+                result = subprocess.run([self.chromium(), "--headless", "--disable-gpu", "--no-first-run",
+                                         "--disable-background-networking", "--disable-extensions",
+                                         f"--user-data-dir={profile}", "--virtual-time-budget=2500", "--dump-dom",
+                                         f"http://127.0.0.1:{http.server_port}/"], capture_output=True, timeout=30)
+            finally:
+                http.shutdown()
+                thread.join()
+        self.assertEqual(result.returncode, 0, result.stderr[-800:])
+        return result.stdout
+
     def test_browser_refresh_recovers_and_displays_new_feed(self):
-        # Real browser, deterministic feed: the initial page is empty, first poll
-        # fails, then the endpoint delivers a new fragment on the scheduled retry.
         polls = []
         initial = {"call_id": "browser", "completed": False, "receipts": [], "alerts": [], "commands": []}
 
@@ -33,28 +60,58 @@ class ReviewerTests(unittest.TestCase):
             start("503 Unavailable" if len(polls) == 1 else "200 OK", [("Content-Type", "text/html")])
             return [b"<article>New live decision</article>"]
 
-        windows = [Path(os.environ.get(var, ".")) / suffix
-                   for var in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")
-                   for suffix in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe")]
-        candidates = [os.environ.get("YUBI_CHROMIUM"), shutil.which("chromium"), shutil.which("google-chrome"),
-                      *windows, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
-        chrome = next((p for p in candidates if p and Path(p).is_file()), None)
-        self.assertIsNotNone(chrome, "Set YUBI_CHROMIUM to a Chrome, Chromium or Edge executable")
-        with tempfile.TemporaryDirectory() as profile, make_server("127.0.0.1", 0, application) as http:
-            thread = Thread(target=http.serve_forever, daemon=True)
-            thread.start()
-            try:
-                result = subprocess.run([str(chrome), "--headless", "--disable-gpu", "--no-first-run",
-                                         "--disable-background-networking", "--disable-extensions",
-                                         f"--user-data-dir={profile}", "--virtual-time-budget=2500", "--dump-dom",
-                                         f"http://127.0.0.1:{http.server_port}/"], capture_output=True, timeout=30)
-            finally:
-                http.shutdown()
-                thread.join()
-        self.assertEqual(result.returncode, 0, result.stderr[-800:])
+        page = self.chromium_dom(application)
         self.assertGreaterEqual(polls.count(("/api/live/browser", "text/html")), 2)
-        self.assertIn(b'<article>New live decision</article>', result.stdout)
-        self.assertIn(b'<p role="status" id="connection"></p>', result.stdout)
+        self.assertIn(b'<article>New live decision</article>', page)
+        self.assertIn(b'<p role="status" id="connection"></p>', page)
+
+    def test_browser_seeks_to_disputed_recording_turn(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "review.db"
+            with journal(path) as db:
+                call_id = review_example(db, "dropout", 42)
+                with patch("src.final_worker.transcribe_recording", side_effect=RuntimeError("disabled for browser test")):
+                    review_due(db, Path(folder), now=10**14)
+
+            complete = Event()
+            observed = []
+
+            def application(env, start):
+                route = env["PATH_INFO"]
+                if route == "/":
+                    status, body, mime = final_response(path, "/case/"+call_id, "policy=credentials")
+                    marker = b"""<script>
+const sample = document.querySelector("audio");
+sample.addEventListener("seeked", () => {
+  fetch("/seek-result?at=" + sample.currentTime.toFixed(3));
+});
+</script>"""
+                    body = body.replace(b"</body>", marker + b"</body>")
+                elif route == "/seek-result":
+                    observed.append(env["QUERY_STRING"])
+                    complete.set()
+                    status, body, mime = "200 OK", b"", "text/plain"
+                else:
+                    return respond(path, call_id, env, start)
+                start(status, [("Content-Type", mime), ("Content-Length", str(len(body)))])
+                return [body]
+
+            with make_server("127.0.0.1", 0, application, ReviewerServer) as http:
+                thread = Thread(target=http.serve_forever, daemon=True)
+                thread.start()
+                process = subprocess.Popen([self.chromium(), "--headless", "--disable-gpu", "--no-first-run",
+                                            "--disable-background-networking", "--disable-extensions",
+                                            f"--user-data-dir={Path(folder) / 'chrome'}",
+                                            f"http://127.0.0.1:{http.server_port}/"],
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                try:
+                    self.assertTrue(complete.wait(8), "Chrome did not report a completed seek")
+                    self.assertIn("at=10.000", observed)
+                finally:
+                    process.terminate()
+                    process.wait(timeout=5)
+                    http.shutdown()
+                    thread.join()
 
     def test_open_call_feed_until_completion(self):
         with tempfile.TemporaryDirectory() as temp:

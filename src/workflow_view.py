@@ -34,6 +34,18 @@ mark { background:#fff0ba; color:#192b33; }
 section { margin-bottom:1.4rem; }
 .quiet { color:#4a5e64; }
 """
+RECORDING_SEEK = """
+<script>
+const recording = document.getElementById("case-recording");
+const seek = () => {
+  const start = Number(recording.dataset.start);
+  if (Number.isFinite(recording.duration) && start < recording.duration) {
+    recording.currentTime = start;
+  }
+};
+if (recording.readyState >= HTMLMediaElement.HAVE_METADATA) seek();
+else recording.addEventListener("loadedmetadata", seek, { once: true });
+</script>"""
 
 
 def form_token(call_id: str, policy: str, revision: int, version: int) -> str:
@@ -90,8 +102,9 @@ def case_page(context: dict, style: str, message: str = "") -> bytes:
     recording = ""
     if latest["audio"]:
         seek = context["audio_ms"] / 1000 if context["audio_ms"] is not None else 0
-        recording = (f'<p>Recording starts at {seek:.3f} s.</p><audio aria-label="Call recording"'
-                     f' controls preload="metadata" src="/recordings/{slug}?mix=mono#t={seek:.3f}"></audio>')
+        recording = (f'<p>Disputed turn at {seek:.3f} s.</p><audio id="case-recording" aria-label="Call recording"'
+                     f' data-start="{seek:.3f}" controls preload="metadata" src="/recordings/{slug}?mix=mono"></audio>'
+                     + RECORDING_SEEK)
     turns = latest["turns"]
     at = next((i for i, turn in enumerate(turns) if turn["event_id"] == context["target"]), 0)
     excerpt = turns[max(0, at-2):at+3]
