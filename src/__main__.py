@@ -26,7 +26,10 @@ from .workflow_samples import sample_run, seed_workspace
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Replay and review a synthetic reminder call.")
     parser.add_argument("mode", nargs="?", default="demo",
-                        choices=("demo", "live", "handoff", "review", "workspace", "evaluate", "benchmark", "contracts"))
+                        choices=("demo", "live", "handoff", "review", "workspace", "evaluate", "qualify", "benchmark", "contracts"))
+    parser.add_argument("--fixture", help="one held-out conversation to qualify")
+    parser.add_argument("--condition", choices=("transcript", "clean", "noise", "overlap", "dropout"))
+    parser.add_argument("--output", type=Path, help="write qualification results as JSON")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--example", choices=("transcript", "clean", "dropout"), help="matched final-review sample")
     selection.add_argument("--call", help="completed call ID to review")
@@ -46,6 +49,10 @@ def main(argv=None) -> int:
     parser.add_argument("--port", type=int, default=8765, help="demo HTTP port (0 selects a free port)")
     parser.add_argument("--no-browser", action="store_true", help="print the demo URL without opening it")
     args = parser.parse_args(argv)
+    if args.mode != "qualify" and any((args.fixture, args.condition, args.output)):
+        parser.error("--fixture, --condition and --output require qualify mode")
+    if args.mode == "qualify" and args.seed is not None:
+        parser.error("The held-out set uses its fixed manifest seed")
     if args.mode != "review" and any((args.example, args.call, args.recording, args.channels, args.retry_audio)):
         parser.error("recording and report options require review mode")
     if bool(args.recording) != bool(args.channels) or (args.recording and not args.call):
@@ -65,13 +72,28 @@ def main(argv=None) -> int:
             parser.error("--pair requires a nonempty scenario label")
     if not 0 <= args.port <= 65535:
         parser.error("port must be between 0 and 65535")
-    path = args.db or Path(".audit", "contracts.sqlite3" if args.mode == "contracts" else "demo.sqlite3")
+    default_db = {"contracts": "contracts.sqlite3", "qualify": "qualification.sqlite3"}
+    path = args.db or Path(".audit", default_db.get(args.mode, "demo.sqlite3"))
     try:
         if args.mode == "evaluate":
             focus = (args.scenario, args.verification or "on-time", args.loan or "on-time") if args.scenario else None
             result = evaluate(args.seed, focus)
             print(json.dumps(result))
             return 0 if result["passed"] else 1
+        if args.mode == "qualify":
+            from .qualification import qualify
+
+            result = qualify(path, args.model_dir, args.fixture, args.condition)
+            rendered = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+            if args.output:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(rendered, encoding="utf-8")
+                print(f"{len(result['fixture_inventory'])} replays recorded in {args.output}")
+                if result["processing_errors"]:
+                    print(f"{len(result['processing_errors'])} recording jobs failed", file=sys.stderr)
+            else:
+                print(json.dumps(result, indent=2))
+            return int(bool(result["processing_errors"]))
         if args.mode == "benchmark":
             print(json.dumps(benchmark(args.seed)))
             return 0
