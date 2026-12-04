@@ -21,16 +21,22 @@ class Finding:
 CREDENTIAL = re.compile(r"\b(?:otp|pin|one (?:- )?time (?:password|passcode|code))\b")
 REFERENCE = re.compile(r"\b(?:receipt|payment reference|transaction reference)\b")
 REQUEST = re.compile(r"\b(?:tell|share|give|send|provide|read|repeat|dictate|confirm|what is|what's|which|what code)\b")
-WARNING = re.compile(r"\b(?:never|not|don't|dont|do not|mustn't|shouldn't|नहीं|private|secret|confidential)\b")
-CLARIFY = re.compile(r"\b(?:i mean|i meant|meaning|referring to|मतलब|matlab)\b")
-CLAUSE = re.compile(r"[^.!?;।]+?(?=\s+(?:but|instead|लेकिन|lekin)\s+|[.!?;।]|$)", re.I)
+WARNING = re.compile(r"\b(?:never|not|don't|dont|do not|mustn't|shouldn't|नहीं)\b|\bkeep\b.*\b(?:private|secret|confidential)\b")
+CLARIFY = re.compile(r"\b(?:i mean|i meant|meaning|referring to|it's the|it is the|मतलब|matlab)\b")
+OUTBOUND = re.compile(r"\b(?:i|we|i'll|we'll|bank)\s+(?:(?:will|can|just|have|already|shall)\s+)*(?:send|sent|give|provide)\b")
+RECEIPT_QUESTION = re.compile(r"\b(?:whether|if|that)\b.*\b(?:received|got|receive)\b|\b(?:what is|what's) an? (?:otp|pin)\b")
+CLAUSE = re.compile(r"[^.!?;।]+?(?=\s+(?:but|instead|लेकिन|lekin)\s+|\s*,\s*not the\b|[.!?;।]|$)", re.I)
 
 
 def credential_findings(turns: tuple[Receipt, ...]) -> tuple[Finding, ...]:
     pending = None
     context = None
+    reference_context = False
     results = []
     for turn in turns:
+        if context and turn.payload.sequence - context.payload.sequence > 3:
+            context = None
+            reference_context = False
         norm = normalize(turn.payload.text)
         for clause in CLAUSE.finditer(norm.text):
             words = clause[0]
@@ -38,7 +44,12 @@ def credential_findings(turns: tuple[Receipt, ...]) -> tuple[Finding, ...]:
             reference = REFERENCE.search(words)
             code = re.search(r"\bcode\b", words)
             request = REQUEST.search(words)
+            pronoun = re.search(r"\b(?:read|tell|send|give|share|repeat) (?:it|that|me it|me that)\b", words)
             warning = WARNING.search(words)
+            if re.search(r"\b(?:don't|do not) forget to\b", words):
+                warning = None
+            if OUTBOUND.search(words) or RECEIPT_QUESTION.search(words):
+                request = None
             agent = turn.payload.speaker == "agent"
             # A borrower's speech can name a code, but cannot request it on the agent's behalf.
             current = None
@@ -48,13 +59,13 @@ def credential_findings(turns: tuple[Receipt, ...]) -> tuple[Finding, ...]:
                 pending = None
             elif agent and not warning and not reference:
                 clarification = pending and credential and CLARIFY.search(words)
-                if (request and (credential or code)) or clarification:
-                    if credential or (code and context):
+                if (request and (credential or code or (pronoun and context))) or clarification:
+                    if credential or (context and not reference_context):
                         prior = pending or (context if not credential else None)
                         linked = (prior, turn) if prior and prior != turn else (turn,)
                         current = Finding("credentials", "violation", "Agent requested disclosure of a PIN or OTP.", linked)
                         pending = None
-                    elif pending is None:
+                    elif pending is None and not reference_context:
                         current = Finding("credentials", "flagged", "Agent requested a code whose meaning is unclear.", (turn,))
                         pending = turn
             if current and turn == turns[-1]:
@@ -64,10 +75,15 @@ def credential_findings(turns: tuple[Receipt, ...]) -> tuple[Finding, ...]:
                 if start < end:
                     results.append(Finding(current.policy, current.outcome, current.reason, current.turns,
                                            spans=(norm.span(start, end),)))
-            if reference or warning:
+            if warning:
                 context = None
+                reference_context = False
+            elif reference:
+                context = turn
+                reference_context = True
             elif credential:
                 context = turn
+                reference_context = False
     return tuple(results)
 
 
@@ -81,6 +97,9 @@ def disclosure_span(turn: Receipt) -> tuple[int, int] | None:
         return values[0].span
     if re.search(r"\b(?:your loan|your (?:loan )?payment|आपका loan|aapka loan)\b.*\b(?:overdue|approved|बकाया|balance)\b", norm.text):
         return norm.span(*detail.span())
+    account = re.search(r"\b(?:loan account|loan id|loan number|loan खाता)\b(?: number| is| है| no)* \d+\b", norm.text)
+    if account:
+        return norm.span(*account.span())
     return None
 
 
@@ -103,14 +122,19 @@ def accuracy(turn: Receipt, values: tuple[Quote, ...], records: tuple[Receipt, .
         return Finding("accuracy", "flagged", reason, (turn,), records, spans)
     fact = records[0].payload
     mismatches = []
+    uncertain = []
     for q in values:
         if q.field == "date":
-            if q.value != fact.due_date:
+            if q.value.startswith("ambiguous"):
+                uncertain.append(f"Unresolved {q.value}.")
+            elif q.value != fact.due_date:
                 mismatches.append(f"Due date quoted {q.value}, record {fact.due_date}.")
         else:
             amount = fact.amount_for(q.field)
-            if Decimal(q.value) != amount or q.currency != fact.currency:
-                mismatches.append(f"{q.field.title()} quoted {q.currency} {q.value}, record {fact.currency} {amount}.")
-    return Finding("accuracy", "violation" if mismatches else "permitted",
-                   " ".join(mismatches) or "Quoted fields match the applicable installment.",
+            if Decimal(q.value) != amount or (q.currency and q.currency != fact.currency):
+                quoted = " ".join(filter(None, (q.currency, q.value)))
+                mismatches.append(f"{q.field.title()} quoted {quoted}, record {fact.currency} {amount}.")
+    outcome = "violation" if mismatches else "flagged" if uncertain else "permitted"
+    return Finding("accuracy", outcome,
+                   " ".join(mismatches + uncertain) or "Quoted fields match the applicable installment.",
                    (turn,), records, spans)

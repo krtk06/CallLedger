@@ -1,9 +1,10 @@
 # Application function inventory
 
-The cumulative suite checks this table against Python definitions under `src/` and resolves each named test. Update the behavior column when the contract changes. The policy and call-control modules currently reserve component boundaries and define no functions. Python supplies the dataclass methods for Event and Report.
+The cumulative suite checks the Python function rows against definitions under `src/` and resolves each named test. The browser callback has a separate row. Python supplies the dataclass methods for the immutable records.
 
 | Application function | Automated test | Verified behavior |
 |---|---|---|
+| Browser `refresh()` in live_view.py | `tests.test_live_reviewer.ReviewerTests.test_browser_refresh_recovers_and_displays_new_feed` | Chrome requests the HTML feed, retries a 503, displays a later decision and clears the connection message. |
 | `src.simulation.sample` | `tests.test_replay.ReplayTests.test_manifest_identity_and_transcript` | Default and explicit seeds identify repeatable calls. The event sequence matches the bundled fixture. |
 | `src.storage.journal` | `tests.test_replay.ReplayTests.test_restart_replay_and_publication`, `tests.test_contracts.ContractTests.test_legacy_migration_and_unknown_version` | Migrate a populated old journal, reject future versions, and create a nested store, close and reopen it, retain accepted turns and reuse the schema. |
 | `src.storage.history` | `tests.test_replay.ReplayTests.test_restart_replay_and_publication` | Recover the ordered transcript and completion after restart. Isolate call IDs. |

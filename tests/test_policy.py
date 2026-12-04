@@ -43,6 +43,9 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(credential_findings((prior, request))[0].turns, (prior, request))
         result, = credential_findings((request, speech(3, "I mean the OTP your bank just sent.")))
         self.assertEqual(result.outcome, "violation")
+        self.assertEqual(credential_findings((prior, speech(2, "Please read it back to me.")))[0].outcome, "violation")
+        self.assertEqual(credential_findings((speech(1, "Use the reference on your receipt."), request)), ())
+        self.assertEqual(credential_findings((prior, speech(6, "Read me the code.")))[0].outcome, "flagged")
 
     def test_effective_verification_and_independent_quotes(self):
         loan = next(e for e in scenario("d", "on-time", "on-time").events if e.kind == "loan")
@@ -67,3 +70,21 @@ class PolicyTests(unittest.TestCase):
         self.assertIn("2015-12-02, record 2015-12-01", finding.reason)
         self.assertIsNone(disclosure_span(speech(1, text, "borrower")))
         self.assertIsNone(disclosure_span(speech(1, "Hello.")))
+
+    def test_direction_negation_and_currency_omissions(self):
+        for text in ("I will send you an OTP.", "I'll send you an OTP.", "Please tell me whether you received an OTP.",
+                     "What is a PIN?", "Keep your PIN secret."):
+            self.assertEqual(credential_findings((speech(1, text),)), (), text)
+        for text in ("Please tell me the OTP, not the receipt number.", "Don't forget to tell me your OTP.",
+                     "Please provide the secret PIN."):
+            self.assertEqual(credential_findings((speech(1, text),))[0].outcome, "violation", text)
+        loan = next(e for e in scenario("a", "on-time", "on-time").events if e.kind == "loan")
+        for text, outcome in (("Your installment is 945.60.", "permitted"),
+                              ("Your balance is Rs. 1,200.", "violation"),
+                              ("Your payment is due 01/12/2015.", "flagged"),
+                              ("Your installment is 940 due 01/12/2015.", "violation")):
+            turn = speech(1, text)
+            self.assertIsNotNone(disclosure_span(turn))
+            self.assertEqual(accuracy(turn, quotes(text), (loan,)).outcome, outcome)
+        self.assertEqual(quotes("Payment due 31/12/2015.")[0].value, "2015-12-31")
+        self.assertIsNotNone(disclosure_span(speech(1, "Your loan account number is 123456.")))

@@ -9,6 +9,7 @@ import sqlite3
 from .fixtures import DELIVERY, ROOT, SCENARIOS, installment_evidence, scenario
 from .ingestion import accept
 from .journaling import timeline
+from .live import RULE_VERSION, live_feed
 
 
 def expectation(manifest: dict, key: str, verification: str, loan: str) -> dict:
@@ -59,6 +60,21 @@ def check_matrix(db: sqlite3.Connection, seed: int | None, focus: tuple[str, str
             if record.due_date != case["date"]:
                 mismatches.append("date")
             checks["quote"] = mismatches == case["mismatches"]
+        live = scenario(key, verification, loan, seed, audit_version=RULE_VERSION)
+        for event in live.events:
+            accept(db, live.call, event)
+        oracle = expectation(manifest, key, verification, loan)
+        feed = live_feed(db, live.call.call_id)
+        for policy in ("disclosure", "accuracy"):
+            decisions = db.execute("""SELECT outcome FROM decisions WHERE call_id=? AND policy=?
+                                      ORDER BY through_sequence""", (live.call.call_id, policy)).fetchall()
+            latest = oracle["expected_final_outcomes"][policy]
+            checks[policy + "_latest"] = bool(decisions) and decisions[-1][0] == (
+                "flagged" if latest == "inconclusive" else latest)
+            first_alerts = [a["turn_ids"][-1] for a in feed["alerts"]
+                            if a["policy"] == policy and a["previous_id"] is None]
+            checks[policy + "_alert_turns"] = first_alerts == oracle["expected_alert_turns"][policy]
+        checks["control_intents"] = feed["commands"] == oracle["expected_interventions"]
         for check, passed in checks.items():
             if not passed:
                 failures.append(f"{key}/{verification}/{loan}: {check}")

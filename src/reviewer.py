@@ -11,7 +11,7 @@ from urllib.parse import quote
 from wsgiref.simple_server import WSGIServer, make_server
 
 from .final_review import Report, report_for
-from .live import live_feed
+from .live import RULE_VERSION, live_feed
 from .live_view import fragment, live_page
 
 STYLE = """
@@ -67,7 +67,6 @@ def respond(path: Path, default_id: str, environ, start_response):
         status, body = "302 Found", b""
         with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
             row = db.execute("SELECT audit_version FROM calls WHERE call_id=?", (default_id,)).fetchone()
-        from .live import RULE_VERSION
         section = "/live/" if row == (RULE_VERSION,) else "/reports/"
         headers.append(("Location", section + quote(default_id, safe="")))
     elif route.startswith(("/api/live/", "/live/")):
@@ -88,10 +87,18 @@ def respond(path: Path, default_id: str, environ, start_response):
                 body = json.dumps(feed, ensure_ascii=False).encode("utf-8")
     else:
         report = None
+        live_report = False
         if route.startswith("/reports/"):
+            call_id = route.removeprefix("/reports/")
             with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-                report = report_for(db, route.removeprefix("/reports/"))
-        status, body = ("200 OK", render(report)) if report else ("404 Not Found", b"Report unavailable")
+                live_report = db.execute("SELECT audit_version FROM calls WHERE call_id=?", (call_id,)).fetchone() == (RULE_VERSION,)
+                if not live_report:
+                    report = report_for(db, call_id)
+        if live_report:
+            status, body = "302 Found", b""
+            headers.append(("Location", "/live/" + quote(call_id, safe="")))
+        else:
+            status, body = ("200 OK", render(report)) if report else ("404 Not Found", b"Report unavailable")
     start_response(status, [*headers, ("Content-Type", content_type),
                             ("Content-Length", str(len(body))), ("Cache-Control", "no-store")])
     return [body]

@@ -9,8 +9,8 @@ import unicodedata
 # Each alias maps one original token. Expansions retain that token's source span.
 GROUPS = {
     "otp": "ओटीपी ओटिपी", "pin": "पिन", "code": "कोड",
-    "tell": "बताइए बताइये बताएं बताओ बताएँ बताना बताना। bataiye bataye bataie batayen bataiyee bataiyega batao batana bataiyein",
-    "share": "शेयर साझा", "give": "दीजिए दीजिये दें dijiye dijiye दीजिये",
+    "tell": "बताइए बताइये बताएं बताओ बताएँ बताना bataiye bataye bataie batayen bataiyee bataiyega batao batana bataiyein",
+    "share": "शेयर साझा", "give": "दीजिए दीजिये दें dijiye",
     "not": "मत नहीं नही mat nahi nahin", "me": "मुझे mujhe muje",
     "which": "कौनसा kaunsa konsa", "received": "मिला आया aaya aya mila",
     "reference": "संदर्भ रेफरेंस", "receipt": "रसीद rasid raseed",
@@ -66,14 +66,27 @@ DATE = re.compile(rf"\b(?:(?P<iso>\d{{4}}) - (?P<num>\d{{1,2}}) - (?P<day>\d{{1,
                   rf"|(?P<month>{MONTH}) (?P<md>\d{{1,2}})(?: (?:st|nd|rd|th))?(?: ,)? (?P<my>\d{{4}})"
                   rf"|(?P<dm>\d{{1,2}})(?: (?:st|nd|rd|th))? (?P<mon>{MONTH}) (?P<dy>\d{{4}}))\b")
 NUMBER = r"\d+(?:,\d+)*(?:\.\d+)?"
-MONEY = re.compile(rf"(?:(?P<pre>\busd\b|\binr\b|\$|₹) (?P<a>{NUMBER})|"
+MONEY = re.compile(rf"(?:(?P<pre>\busd\b|\binr\b|\$|₹)(?: \.)? (?P<a>{NUMBER})|"
                    rf"(?P<b>{NUMBER}) (?P<post>usd|inr)\b)")
 TYPE = re.compile(r"\b(balance|remaining|outstanding|scheduled|installment|payment|repayment)\b")
+BARE = re.compile(rf"\b(?P<kind>balance|installment|payment|repayment)(?: amount)?(?: is| equals| of| hai| है| :){{0,2}} (?P<amount>{NUMBER})\b")
+NUMERIC_DATE = re.compile(r"\b(\d{1,2}) / (\d{1,2}) / (\d{4})\b")
 
 
 def quotes(original: str) -> tuple[Quote, ...]:
     norm = normalize(original)
     found = []
+    for m in NUMERIC_DATE.finditer(norm.text):
+        a, b, year = map(int, m.groups())
+        if 1 <= a <= 12 and 1 <= b <= 12 and a != b:
+            value = "ambiguous date " + original[slice(*norm.span(*m.span()))]
+        else:
+            month, day = (b, a) if a > 12 else (a, b)
+            try:
+                value = date(year, month, day).isoformat()
+            except ValueError:
+                value = "invalid date " + m[0]
+        found.append(Quote("date", value, None, norm.span(*m.span())))
     for m in DATE.finditer(norm.text):
         if m["iso"]:
             year, month, day = int(m["iso"]), int(m["num"]), int(m["day"])
@@ -96,4 +109,10 @@ def quotes(original: str) -> tuple[Quote, ...]:
         currency = {"$": "USD", "₹": "INR"}.get(unit, unit.upper())
         found.append(Quote(field, (m["a"] or m["b"]).replace(",", ""), currency, norm.span(*m.span())))
         last = m.end()
+    for m in BARE.finditer(norm.text):
+        span = norm.span(*m.span("amount"))
+        if any(a < span[1] and span[0] < b for a, b in (q.span for q in found)):
+            continue
+        field = "balance" if m["kind"] == "balance" else "scheduled"
+        found.append(Quote(field, m["amount"].replace(",", ""), None, span))
     return tuple(sorted(found, key=lambda q: q.span))
