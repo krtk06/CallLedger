@@ -23,7 +23,7 @@ def navigation(examples) -> str:
     return f'<nav aria-label="Handoff examples"><h2>Handoff examples</h2><ul>{links}</ul></nav>'
 
 
-def trace_section(state: dict | None) -> str:
+def trace_section(state: dict | None, evidence_url: str = "") -> str:
     if not state:
         return ""
     items = "".join(f'<li id="{escape(e["event_id"])}"><span class="time">{e["at_ms"]/1000:.3f} s</span>'
@@ -37,5 +37,5 @@ def trace_section(state: dict | None) -> str:
                ("Transfer attempts", str(state["transfer_attempts"])),
                ("Callbacks requested", str(state["callbacks"])))
     summary = "".join(f"<div><dt>{key}</dt><dd>{value}</dd></div>" for key, value in metrics)
-    return (f'<section><h2>Human handoff</h2><p>Triggered by <a href="#{cause}">agent turn {turn}</a></p>'
+    return (f'<section><h2>Human handoff</h2><p>Triggered by <a href="{escape(evidence_url)}#{cause}">agent turn {turn}</a></p>'
             f'<dl>{summary}</dl><ol class="handoff-trace">{items}</ol></section>')

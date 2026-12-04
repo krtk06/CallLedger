@@ -16,7 +16,7 @@ def journal(path: Path):
         with db:
             db.execute("BEGIN IMMEDIATE")
             version, = db.execute("PRAGMA user_version").fetchone()
-            if version > 6:
+            if version > 7:
                 raise ValueError("Unsupported journal version")
             if version == 0:
                 for statement in Path(__file__).with_name("schema.sql").read_text().split(";"):
@@ -51,7 +51,11 @@ def journal(path: Path):
                         db.execute(statement)
                 db.execute("""INSERT INTO final_jobs(call_id,completion_ms,ready_ms)
                               SELECT call_id,0,0 FROM receipts WHERE kind='completed' ON CONFLICT DO NOTHING""")
-                db.execute("PRAGMA user_version=6")
+            if version < 7:
+                for statement in Path(__file__).with_name("workflow_schema.sql").read_text().split(";"):
+                    if statement.strip():
+                        db.execute(statement)
+                db.execute("PRAGMA user_version=7")
         yield db
 
 

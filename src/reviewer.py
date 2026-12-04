@@ -16,6 +16,9 @@ from .live_view import fragment, live_page
 from .handoff_view import navigation
 from .final_queue import final_document, playback_mix
 from .final_view import render_final
+from .case_review import case_context, review_queue
+from .case_routes import submit_assessment
+from .workflow_view import queue_page
 
 STYLE = """
 :root { color-scheme: light; font: 100%/1.55 'Inter', 'Segoe UI', sans-serif;
@@ -68,7 +71,10 @@ def respond(path: Path, default_id: str, environ, start_response, *, examples=()
     route = environ["PATH_INFO"]
     headers = []
     content_type = "text/html; charset=utf-8"
-    if environ["REQUEST_METHOD"] != "GET":
+    if environ["REQUEST_METHOD"] == "POST" and route.startswith("/case/") and route.endswith("/assessment"):
+        call_id = route.removeprefix("/case/").removesuffix("/assessment")
+        status, body, headers = submit_assessment(path, call_id, environ, STYLE)
+    elif environ["REQUEST_METHOD"] != "GET":
         status, body = "405 Method Not Allowed", b"Use GET"
         headers.append(("Allow", "GET"))
     elif route == "/":
@@ -77,6 +83,9 @@ def respond(path: Path, default_id: str, environ, start_response, *, examples=()
             row = db.execute("SELECT audit_version FROM calls WHERE call_id=?", (default_id,)).fetchone()
         section = "/live/" if row == (RULE_VERSION,) else "/reports/"
         headers.append(("Location", section + quote(default_id, safe="")))
+    elif route == "/queue":
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            status, body = "200 OK", queue_page(review_queue(db), STYLE)
     elif route.startswith(("/final/", "/api/final/", "/case/", "/recordings/")):
         status, body, content_type = final_response(path, route, environ.get("QUERY_STRING", ""))
     elif route.startswith(("/api/live/", "/live/")):
@@ -127,8 +136,18 @@ def final_response(path: Path, route: str, query: str):
             return "200 OK", data, "audio/wav"
         if prefix == "case" and not db.execute("SELECT 1 FROM review_cases WHERE call_id=?", (call_id,)).fetchone():
             return "404 Not Found", b"Case unavailable", content_type
+        parameters = parse_qs(query, keep_blank_values=True)
+        if prefix == "case" and "revision" not in parameters:
+            context = case_context(db, call_id, parameters.get("policy", [None])[0])
+            if context:
+                from .workflow_view import case_page
+
+                message = "Assessment saved." if parameters.get("saved") == ["1"] else ""
+                return "200 OK", case_page(context, STYLE, message), content_type
+            if "policy" in parameters:
+                return "404 Not Found", b"Case finding unavailable", content_type
         try:
-            requested = parse_qs(query, keep_blank_values=True).get("revision")
+            requested = parameters.get("revision")
             revision = int(requested[0]) if requested is not None else None
             if revision is not None and not 1 <= revision <= 2**63-1:
                 raise ValueError
