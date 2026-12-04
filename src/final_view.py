@@ -5,6 +5,7 @@ from urllib.parse import quote
 
 from .handoff_view import trace_section
 from .evidence_view import evidence_text
+from .workflow_view import NAV
 
 
 def render_final(report: dict, style: str) -> bytes:
@@ -71,5 +72,5 @@ def render_final(report: dict, style: str) -> bytes:
                 + f"<h2>Live transcript</h2><ol>{transcript}</ol>" + records)
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
             f'<link rel="icon" href="data:,"><title>{title}</title><style>{style}</style>'
-            f'<body><header><strong>Yubi</strong> Call review</header><main><h1>{title}</h1>'
+            f'<body><header><strong>Yubi</strong>{NAV}</header><main><h1>{title}</h1>'
             f'{body}</main></body></html>').encode()

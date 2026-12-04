@@ -17,8 +17,6 @@ NAV = """<nav aria-label="Review tools"><a href="/queue">Review queue</a>
 
 WORKFLOW_STYLE = """
 main.workspace { width:min(94%,72rem); }
-header nav { display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; margin-top:.45rem; }
-header nav a { color:#e0f2ec; }
 table { width:100%; border-collapse:collapse; margin:1rem 0 1.5rem; background:white; }
 th,td { text-align:left; padding:.65rem .75rem; border-bottom:1px solid #dce4e2; vertical-align:top; }
 th { background:#e5eeeb; }
@@ -51,7 +49,7 @@ def workspace_page(title: str, body: str, style: str) -> bytes:
             f'{body}</main></body></html>').encode()
 
 
-def queue_page(rows: list[dict], style: str) -> bytes:
+def queue_page(rows: list[dict], style: str, pending: int = 0) -> bytes:
     content = "".join(
         f'<tr><td><a href="/case/{quote(row["call_id"], safe="")}?{urlencode({"policy":row["policy"]})}">'
         f'{escape(row["scenario"].replace("-", " ").capitalize())}</a></td>'
@@ -61,7 +59,10 @@ def queue_page(rows: list[dict], style: str) -> bytes:
     table = ("<div class=table-wrap><table><thead><tr><th scope=col>Call</th><th scope=col>Policy</th>"
              "<th scope=col>Release</th><th scope=col>Status</th></tr></thead><tbody>"
              f"{content}</tbody></table></div>")
-    return workspace_page("Review queue", table if rows else "<p>No calls have been referred for review.</p>", style)
+    note = (f'<p>{pending} {"call is" if pending == 1 else "calls are"} awaiting an automated report.</p>'
+            if pending else "")
+    empty = "" if pending else "<p>No calls have been referred for review.</p>"
+    return workspace_page("Review queue", note + (table if rows else empty), style)
 
 
 def case_page(context: dict, style: str, message: str = "") -> bytes:

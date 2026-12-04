@@ -18,7 +18,8 @@ from .final_queue import final_document, playback_mix
 from .final_view import render_final
 from .case_review import case_context, review_queue
 from .case_routes import submit_assessment
-from .workflow_view import queue_page
+from .workflow_view import NAV, case_page, queue_page, workspace_page
+from .release_view import comparison_page, trends_page
 
 STYLE = """
 :root { color-scheme: light; font: 100%/1.55 'Inter', 'Segoe UI', sans-serif;
@@ -27,6 +28,8 @@ STYLE = """
 body { margin: 0; }
 header { background: #183a37; color: white; padding: .85rem max(5vw, calc((100vw - 54rem)/2)); }
 header strong { font-size: 1.25rem; margin-right: 1.1rem; }
+header nav { display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; margin-top:.45rem; }
+header nav a { color:#e0f2ec; }
 main { width: min(90%, 54rem); margin: 3rem auto; }
 h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: 0; }
 h2 { font-size: 1.25rem; margin: 1.6rem 0 .3rem; }
@@ -58,7 +61,7 @@ def render(report: Report, examples=()) -> bytes:
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <link rel="icon" href="data:,"><title>Call report · Yubi</title><style>{STYLE}</style></head>
-<body><header><strong>Yubi</strong> Call review</header><main><h1>Call report</h1>
+<body><header><strong>Yubi</strong>{NAV}</header><main><h1>Call report</h1>
 <dl><div><dt>Call ID</dt><dd>{escape(report.call_id)}</dd></div>
 <div><dt>Call status</dt><dd>Completed</dd></div>
 <div><dt>Duration</dt><dd>{report.duration_ms / 1000:.3f} s</dd></div>
@@ -79,13 +82,28 @@ def respond(path: Path, default_id: str, environ, start_response, *, examples=()
         headers.append(("Allow", "GET"))
     elif route == "/":
         status, body = "302 Found", b""
+        if default_id:
+            with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+                row = db.execute("SELECT audit_version FROM calls WHERE call_id=?", (default_id,)).fetchone()
+            section = "/live/" if row == (RULE_VERSION,) else "/reports/"
+            headers.append(("Location", section + quote(default_id, safe="")))
+        else:
+            headers.append(("Location", "/queue"))
+    elif route in {"/queue", "/compare", "/trends"}:
         with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-            row = db.execute("SELECT audit_version FROM calls WHERE call_id=?", (default_id,)).fetchone()
-        section = "/live/" if row == (RULE_VERSION,) else "/reports/"
-        headers.append(("Location", section + quote(default_id, safe="")))
-    elif route == "/queue":
-        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-            status, body = "200 OK", queue_page(review_queue(db), STYLE)
+            db.execute("BEGIN")
+            status = "200 OK"
+            if route == "/queue":
+                pending, = db.execute("SELECT count(*) FROM final_jobs WHERE requested>published").fetchone()
+                body = queue_page(review_queue(db), STYLE, pending)
+            else:
+                query = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True)
+                params = {name: values[0] for name, values in query.items()}
+                renderer = comparison_page if route == "/compare" else trends_page
+                try:
+                    body = renderer(db, params, STYLE)
+                except ValueError as error:
+                    status, body = "400 Bad Request", workspace_page("Invalid filters", f"<p>{escape(str(error))}</p>", STYLE)
     elif route.startswith(("/final/", "/api/final/", "/case/", "/recordings/")):
         status, body, content_type = final_response(path, route, environ.get("QUERY_STRING", ""))
     elif route.startswith(("/api/live/", "/live/")):
@@ -140,8 +158,6 @@ def final_response(path: Path, route: str, query: str):
         if prefix == "case" and "revision" not in parameters:
             context = case_context(db, call_id, parameters.get("policy", [None])[0])
             if context:
-                from .workflow_view import case_page
-
                 message = "Assessment saved." if parameters.get("saved") == ["1"] else ""
                 return "200 OK", case_page(context, STYLE, message), content_type
             if "policy" in parameters:

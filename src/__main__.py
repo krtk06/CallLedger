@@ -20,11 +20,13 @@ from .simulator import deliver
 from .final_queue import attach_recording, final_document
 from .final_worker import retry_recording, review_worker
 from .review_demo import review_example
+from .workflow_samples import sample_run, seed_workspace
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Replay and review a synthetic reminder call.")
-    parser.add_argument("mode", nargs="?", default="demo", choices=("demo", "live", "handoff", "review", "evaluate", "benchmark", "contracts"))
+    parser.add_argument("mode", nargs="?", default="demo",
+                        choices=("demo", "live", "handoff", "review", "workspace", "evaluate", "benchmark", "contracts"))
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--example", choices=("transcript", "clean", "dropout"), help="matched final-review sample")
     selection.add_argument("--call", help="completed call ID to review")
@@ -35,6 +37,8 @@ def main(argv=None) -> int:
     parser.add_argument("--handoff", choices=BRANCHES, help="handoff outcome to open or step through")
     parser.add_argument("--conversation", help="live language replay (default: mixed-request)")
     parser.add_argument("--scenario", choices=SCENARIOS, help="versioned repayment scenario for the demo")
+    parser.add_argument("--release", help="voice-agent release for a repayment demo")
+    parser.add_argument("--pair", help="shared scenario label for a matched release replay")
     parser.add_argument("--verification", choices=DELIVERY, help="verification delivery for a repayment scenario")
     parser.add_argument("--loan", choices=DELIVERY, help="installment delivery for a repayment scenario")
     parser.add_argument("--seed", type=int, help="reproducible call identity (fixture default: 42)")
@@ -54,6 +58,11 @@ def main(argv=None) -> int:
         parser.error("--conversation requires live mode without --scenario")
     if (args.verification or args.loan) and not args.scenario:
         parser.error("delivery options require --scenario")
+    if args.release is not None or args.pair is not None:
+        if args.mode != "demo" or not args.scenario or not (args.release or "").strip():
+            parser.error("--release and --pair apply to demo --scenario with a named release")
+        if args.pair is not None and not args.pair.strip():
+            parser.error("--pair requires a nonempty scenario label")
     if not 0 <= args.port <= 65535:
         parser.error("port must be between 0 and 65535")
     path = args.db or Path(".audit", "contracts.sqlite3" if args.mode == "contracts" else "demo.sqlite3")
@@ -74,7 +83,12 @@ def main(argv=None) -> int:
             run_live(path, handoff_fixture(args.handoff or "answered", args.seed), args.port, not args.no_browser,
                      args.model_dir)
             return 0
-        if args.mode == "live" or args.scenario:
+        if args.release:
+            with journal(path) as db:
+                call_id = sample_run(db, args.pair or f"repayment-{args.scenario}", args.scenario, args.release,
+                                     args.seed if args.seed is not None else 42, paired=args.pair is not None,
+                                     loan=args.loan or "on-time", verification=args.verification or "on-time")
+        elif args.mode == "live" or args.scenario:
             fixture = (scenario(args.scenario, args.verification or "on-time", args.loan or "on-time",
                                 args.seed, audit_version=RULE_VERSION) if args.scenario else
                        conversation(args.conversation or "mixed-request", args.seed))
@@ -93,6 +107,10 @@ def main(argv=None) -> int:
                     attach_recording(db, call_id, args.recording, tuple(args.channels.split(",")))
                 if args.retry_audio and not retry_recording(db, call_id):
                     raise ValueError("No failed audio processing to retry")
+        elif args.mode == "workspace":
+            with journal(path) as db:
+                seed_workspace(db, args.seed)
+            call_id = ""
         else:
             with journal(path) as db:
                 for branch, label in BRANCHES.items():
@@ -106,7 +124,8 @@ def main(argv=None) -> int:
                 call_id = replay(path, args.seed).call_id
         with review_worker(path, args.model_dir), server(path, call_id, args.port, examples) as http:
             section = "final" if args.mode == "review" else "live" if args.scenario or args.mode == "handoff" else "reports"
-            url = f"http://127.0.0.1:{http.server_port}/{section}/{call_id}"
+            route = f"/{section}/{call_id}" if call_id else "/queue"
+            url = f"http://127.0.0.1:{http.server_port}{route}"
             print(url, flush=True)
             if not args.no_browser:
                 webbrowser.open(url)
