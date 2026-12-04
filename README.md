@@ -2,6 +2,16 @@
 
 Audit synthetic repayment reminder calls as transcript turns and evidence arrive. The local reviewer shows the original words, the reason for each alert, and the evidence available at that point.
 
+## Open a final review
+
+```sh
+python -m src review --example transcript
+```
+
+Final review rechecks the complete conversation against the effective records. Open **Final review** from a completed call to see the policy outcomes, links to the original live alerts, and the observed handoff. Reports allow 500 ms for evidence after completion. Late evidence can publish a new revision and preserve the existing review case.
+
+For recorded review, provision the CPU model and run `python -m src review --example dropout` or `--example clean`. Both use the same live call and link its original transfer. The recorded cases show how missing words and conflicting sources affect the decision. To attach a WAV to an existing completed call, use `python -m src review --call CALL_ID --recording PATH --channels agent,borrower` against the same journal. Read the [recording setup and verification instructions](docs/verification/final-review.md) for accepted formats, model setup and failure recovery.
+
 ## Review the human handoff
 
 ```sh
@@ -28,7 +38,7 @@ From the repository root with CPython 3.12.0 installed, run
 python -m src
 ```
 
-The command opens the sample report on loopback at port 8765. The terminal prints its direct URL. Press Ctrl+C to stop. Python imports the source directly and uses its bundled SQLite library. There are no external packages, build tools, model downloads, recordings or network services to provision. The bundled English fixture is under 1 KiB. Cold-start timing assumes Python and a browser are already installed.
+The command opens the sample report on loopback at port 8765. The terminal prints its direct URL. Press Ctrl+C to stop. The transcript sample uses Python and its bundled SQLite library. Recorded review uses separately provisioned CPU dependencies. Cold-start timing assumes Python and a browser are already installed.
 
 The sample opens the original three-turn report, completed at 7.2 simulated seconds, with links to six handoff replays. The seed selects the identity of each replay and defaults to 42. Run the same command again to inspect the same reports. The journal lives in `.audit/demo.sqlite3`. For a fresh independent run, pass an unused database path with `--db`. Use `--no-browser` to open the printed URL yourself and `--port 0` to choose an available port.
 
@@ -36,7 +46,8 @@ The sample opens the original three-turn report, completed at 7.2 simulated seco
 
 | Command | Current scope |
 |---|---|
-| `python -m unittest discover -v` | Cumulative regression suite from the repository root. A failure returns a nonzero exit status. |
+| `python -m tests.run_regression` | Full regression suite, including real CPU transcription with the provisioned model. |
+| `python -m unittest discover -v` | Core suite, including reviewer HTTP and simulated recognizer failures. |
 | `python -m src evaluate` | Check the original sample, 36 evidence variants, 27 labeled multilingual calls and six handoff traces. Each handoff is delivered twice. A discrepancy returns a failing exit status. |
 | `python -m src contracts` | Inspect two scripted decision revisions, their linked evidence and the exact history available to each. Repeating the command reuses the same journal. |
 | `python -m src benchmark` | Time one fresh sample replay from fixture loading through report assembly with a monotonic clock. |

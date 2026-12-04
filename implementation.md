@@ -1,6 +1,6 @@
 # Yubi voice agent safety audit — implementation plan
 
-**Status** — Phase 3 verified and ready for review. [Local handoff results](./docs/verification/local-handoff.md).
+**Status** — Phase 4 verified and ready for review. [Final review results](./docs/verification/final-review.md).
 
 **Deliverable** — A reproducible local audit of loan repayment reminder calls for Yubi’s fourth campus challenge. A reviewer must be able to trace an alert from the words the agent used through any intervention, final report and human assessment. A quality engineer must be able to reproduce the same scenario across releases and inspect observed policy trends.
 
@@ -135,14 +135,14 @@ Apply these checks to the integrated application as it exists at the end of each
 
 **Input:** Phase 2 evaluator and call-end events. **Output:** A versioned automated report for each completed call.
 
-- [ ] **P4.01** Enqueue final review idempotently on call completion. Re-evaluate the complete transcript against effective evidence, reconcile every live finding and list newly discovered violations. Link each intervention to its observed outcome when available. Preserve the original live trail.
-- [ ] **P4.02** Transcribe supplied recordings on CPU. Preserve timed segments, speaker attribution, source and model settings. Apply all three policies to attributed speech and record which evidence supports the final result. Evaluate disagreements between live and recorded evidence explicitly. Mark the affected outcome inconclusive when negation, speaker or decisive facts cannot be resolved.
-- [ ] **P4.03** Publish a report even when required evidence is missing. Use a documented, bounded evidence-wait policy and include that wait in report timing. A later record appends a reassessment to the same case. Make retries safe after partial processing and distinguish failed audio jobs from completed reports with inconclusive policy findings.
-- [ ] **P4.04** Test matched transcript and recording paths, including a live transfer followed by an audio dropout on the decisive word. Verify an unresolved final result, a single referral and a visible original transfer. Include a full-conversation finding first established after the live audit.
+- [x] **P4.01** Enqueue final review idempotently on call completion. Re-evaluate the complete transcript against effective evidence, reconcile every live finding and list newly discovered violations. Link each intervention to its observed outcome when available. Preserve the original live trail.
+- [x] **P4.02** Transcribe supplied recordings on CPU. Preserve timed segments, speaker attribution, source and model settings. Apply all three policies to attributed speech and record which evidence supports the final result. Evaluate disagreements between live and recorded evidence explicitly. Mark the affected outcome inconclusive when negation, speaker or decisive facts cannot be resolved.
+- [x] **P4.03** Publish a report even when required evidence is missing. Use a documented, bounded evidence-wait policy and include that wait in report timing. A later record appends a reassessment to the same case. Make retries safe after partial processing and distinguish failed audio jobs from completed reports with inconclusive policy findings.
+- [x] **P4.04** Test matched transcript and recording paths, including a live transfer followed by an audio dropout on the decisive word. Verify an unresolved final result, a single referral and a visible original transfer. Include a full-conversation finding first established after the live audit.
 
 **Exit check:** Completed calls yield traceable reports. For an uncertain finding, the report explains what evidence is missing, which prior action occurred and where a reviewer should look.
 
-- [ ] **P4.05** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the passing results for this revision.
+- [x] **P4.05** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the [passing results for this revision](./docs/verification/final-review.md).
 
 ### Phase 5 — Complete reviewer and release workflows
 

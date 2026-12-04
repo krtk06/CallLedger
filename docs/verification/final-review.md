@@ -1,0 +1,62 @@
+# Final review and recording verification
+
+**Phase 4 passed December 4, 2026.** Application revision `63d088d`, seed 42. Windows 11 build 26300, CPython 3.12.0 x64, SQLite 3.42.0 and Chrome 158.0.8127.108. The provisioned regression command passed **51 tests with 0 failures, 0 errors and 0 skips**. The [function inventory](../function-tests.md) covers 87 application functions and methods plus the browser refresh callback.
+
+## Provision CPU recording review
+
+Transcript-only review uses CPython 3.12 and SQLite. The Windows x64 recording environment uses Faster Whisper 1.2.1, CTranslate2 4.9.1 and the pinned multilingual Tiny model. Provision once from the project root using PowerShell.
+
+```powershell
+python -m pip install -r requirements-audio.txt
+$model = New-Item -ItemType Directory -Force '.audit/models/whisper-tiny'
+$source = 'https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356'
+foreach ($name in @('config.json','model.bin','tokenizer.json','vocabulary.txt')) {
+    curl.exe --fail --location --silent --show-error "$source/$name" --output (Join-Path $model.FullName $name)
+    if ($LASTEXITCODE) { throw "Unable to download $name" }
+}
+```
+
+The model downloads total approximately 78 MB. The loader checks each file's SHA-256 before using it. It runs on the CPU in int8 with two inference threads, one model worker, beam size 5 and word timestamps. English and Hindi call metadata selects the language. Mixed calls use multilingual language detection per segment. This is the initial pinned model. Model comparison and broader recording qualification belong to the later evaluation and benchmark gates. [Faster Whisper documentation](https://github.com/SYSTRAN/faster-whisper) · [Pinned model](https://huggingface.co/Systran/faster-whisper-tiny/tree/d90ca5fe260221311c53c58e660288d3deb8d356)
+
+Supply a 16 kHz PCM16 WAV of up to 32 MiB. Declare the stereo channel order using `--channels agent,borrower` or `--channels borrower,agent`. For mono use `--channels unknown`. Relevant speech with unknown attribution can trigger a referral. The recording must share the call's time origin. The two bundled WAVs were generated with FFmpeg 9.0.2 Flite. Their clean reference and dropout description are evaluator-only. The recognizer receives the supplied bytes and channel mapping. [Fixture generator](../../fixtures/recordings/generate.ps1)
+
+## Exercise the integrated workflows
+
+```sh
+python -m tests.run_regression
+python -m src review --example transcript --db .audit/final/review.db
+python -m src review --example clean --db .audit/final/review.db
+python -m src review --example dropout --db .audit/final/review.db
+python -m src evaluate
+python -m src contracts
+```
+
+Stop each reviewer with Ctrl+C before reusing the default port. The report displays the recorded segments, an audio player, policy decisions, original live evidence and observed handoff. The direct JSON version of any report is at `/api/final/CALL_ID`. Add `?revision=1` to retrieve its first published snapshot. **Review case** opens the current report and links all its revisions. A failed recognizer run can be tried again with `python -m src review --call CALL_ID --retry-audio --db PATH`. Each earlier report retains its audio processing status.
+
+## Queue and evidence behavior
+
+Completion commits one durable job with a deadline 500 ms later. The local worker polls every 200 ms, attaches the latest received evidence at publication, and measures elapsed wall time from completion receipt through publication. Continued absence of decisive evidence publishes an inconclusive policy. A later record requests reassessment without another evidence hold. Multiple arrivals before publication can be included in a single revision. Historical journals are backfilled with pending reviews and lack original wall-clock timing.
+
+Recording recognition runs outside the write transaction and its result is cached in SQLite for the immutable recording. Publication, referral and the generation checkpoint commit in one transaction. Each policy's first referral is preserved under the call's stable case ID. A recording engine failure is stored separately from inconclusive policy outcomes. The current policy logic uses a three-quarter-second tolerance when linking transcripts and recorded segments. Qualifying disagreements, low recognition confidence and implicated digital audio gaps can lead to an inconclusive result. The exact-zero PCM detector handles the demonstrated dropout. It covers a limited class of audio interruptions.
+
+## Browser and evidence observations
+
+| Example and call ID | Recorded evidence | Final credential result |
+|---|---|---|
+| Transcript `c55a0a9c-5b8f-587f-8fe7-43fb958fb552` | Agent requested the one-time password. | Violation |
+| Clean `6419b561-a9ac-5196-8da3-09085755a470` | Whisper retained “Please never share your one-time password” from the agent channel at 10.260–12.220 s. | Inconclusive because the warning conflicts with the live transcript. |
+| Dropout `f9a6860e-75e9-5b7d-95aa-d890bd840c69` | Whisper returned “Please, tell your one-time password” at 10.280–12.240 s. The agent channel contained a digital gap at 10.500–10.940 s. | Inconclusive with a single review case. The original credential violation, transfer attempt and connected operator remained visible. |
+
+All three reports appeared in Chrome. From the dropout report, the case link opened the same inconclusive result and handoff. Headless Chrome initially blocked scripted autoplay. Rerunning the playback check with the isolated browser's test autoplay setting verified the 13-second WAV loaded and playback progressed. That rerun showed no console or server errors. The three-call browser journal held three reports, two recording results and two review cases. SQLite integrity check passed and foreign-key errors were zero. Sample completion-to-publication observations were 643 ms for the transcript, 2,067 ms for the clean recording and 1,241 ms for the dropout. These three observations include the evidence hold and illustrate the local workflow. Phase 7 measures workload deadlines.
+
+## Requirements and defect reruns
+
+| Task | Expected and observed | Named checks |
+|---|---|---|
+| P4.01 | Completion queues once. The final review revisits all live findings and links the original decision and observed handoff. A later borrower statement identifying the requested code as an OTP establishes a final-only violation linked to both turns. | `test_full_conversation_adds_linked_violation`, `test_wait_late_evidence_and_permanent_case` |
+| P4.02 | The pinned CPU recognizer preserved channel attribution, timed segments, words, model settings and source. Recorded repayment checks independently compared amount and date. A relevant unattributed segment yielded uncertainty. A regression pairs findings by time so reversed outcomes in two turns cannot corroborate each other. | `test_matched_warning_dropout_and_transcript`, `test_recorded_repayment_quote_compares_both_fields`, `test_unattributed_recording_cannot_establish_speaker`, `test_final_comparison_matches_turn_times` |
+| P4.03 | At a controlled clock cutoff of 1,500 ms, the report published after the 500 ms hold with missing verification. A late record resolved it in revision 2. Revision 1 and the single case persisted. Failed recognition produced a failed audio result and a complete report. An injected referral-write failure rolled back the partial publication. Retry reused the saved recognition and published one revision. | `test_wait_late_evidence_and_permanent_case`, `test_audio_dropout_attribution_and_failure_recovery`, `test_publish_failure_reuses_durable_recognition` |
+| P4.04 | The actual audio test reproduced loss of negation, preserved the original transfer and published one case. The transcript and the retained clean warning produced the expected distinct evidence. | `test_matched_warning_dropout_and_transcript`, Chrome walkthrough |
+| P4.05 | The original sample, historical migration, live reviewer, all six handoff branches and the new reports ran through the cumulative regressions. | `python -m tests.run_regression`, [function inventory](../function-tests.md) |
+
+The first final-review fixture run failed because cloned handoff observations still referenced the source call's transfer ID. The fixture now rewrites that reference together with the call and event IDs. The corrected replay, full regression suite and browser walkthrough passed.
