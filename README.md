@@ -59,10 +59,11 @@ The sample opens the original three-turn report, completed at 7.2 simulated seco
 | `python -m tests.run_regression` | Full regression suite, including real CPU transcription with the provisioned model. |
 | `python -m unittest discover -v` | Core suite, including reviewer HTTP and simulated recognizer failures. |
 | `python -m src evaluate` | Check the original sample, 36 evidence variants, 27 labeled multilingual calls and six handoff traces. Each handoff is delivered twice. A discrepancy returns a failing exit status. |
+| `python -m src qualify --db .audit/qualification.sqlite3 --output .audit/qualification.json` | Measure English, Hindi and mixed held-out calls against independently authored labels, using the pinned CPU recognizer. |
 | `python -m src contracts` | Inspect two scripted decision revisions, their linked evidence and the exact history available to each. Repeating the command reuses the same journal. |
 | `python -m src benchmark` | Time one fresh sample replay from fixture loading through report assembly with a monotonic clock. |
 
-Evaluation and benchmark modes use disposable databases. Both accept `--seed`. Their scope will expand with the held-out evaluation and traffic benchmarks in the implementation plan.
+Evaluation and benchmark modes use disposable databases and accept `--seed`. The qualification suite uses the fixed manifest seed and keeps the call journal for browser review. Pass `--fixture` and `--condition` to reproduce one replay. The JSON includes individual errors and call IDs. Qualification exits with an error if a recording job fails to run. Policy misses and referrals are measured results. [Held-out results and reproduction instructions](docs/verification/correctness-evaluation.md)
 
 The cumulative tests use loopback HTTP and a locally installed Chromium-based browser for the refresh and reconnect check. Set `YUBI_CHROMIUM` to the executable if Chrome, Chromium or Edge is installed outside a detected location.
 

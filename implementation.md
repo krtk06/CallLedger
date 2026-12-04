@@ -1,6 +1,6 @@
 # Yubi voice agent safety audit — implementation plan
 
-**Status** — Phase 5 verified and ready for review. [Reviewer workflow results](./docs/verification/reviewer-workflows.md).
+**Status** — Phase 6 verified and ready for review. [Held-out correctness results](./docs/verification/correctness-evaluation.md).
 
 **Deliverable** — A reproducible local audit of loan repayment reminder calls for Yubi’s fourth campus challenge. A reviewer must be able to trace an alert from the words the agent used through any intervention, final report and human assessment. A quality engineer must be able to reproduce the same scenario across releases and inspect observed policy trends.
 
@@ -161,14 +161,14 @@ Apply these checks to the integrated application as it exists at the end of each
 
 **Input:** End-to-end audit and reviewer workflow. **Output:** A fixed evaluation set and reproducible correctness report.
 
-- [ ] **P6.01** Keep held-out conversations and paraphrases separate from rule development. Split by underlying conversation before constructing translations, alternate scripts or degraded recordings. Store the seed, fixture inventory and rule/model versions with each result.
-- [ ] **P6.02** Cross English, Hindi and mixed calls with clean speech, background noise, overlap and short dropouts. For all 12 groups record sample count, missed violations, incorrect findings and inconclusive referrals. Track false interventions and misses by language, policy and first sufficient turn on both input paths.
-- [ ] **P6.03** Mark each degradation span and link to the clean reference in the scoring data only. Label both what happened and what the supplied evidence supports. Check “never” and “मत” loss, overlap that changes speaker attribution, and degraded examples where enough evidence survives to decide.
-- [ ] **P6.04** Run unit tests for normalization and policy semantics, edge cases for delayed evidence and language switching, invariant tests for duplicate deliveries and handoff, and end-to-end browser and simulator checks. Report failures and example call IDs alongside aggregate results.
+- [x] **P6.01** Keep held-out conversations and paraphrases separate from rule development. Split by underlying conversation before constructing translations, alternate scripts or degraded recordings. Store the seed, fixture inventory and rule/model versions with each result.
+- [x] **P6.02** Cross English, Hindi and mixed calls with clean speech, background noise, overlap and short dropouts. For all 12 groups record sample count, missed violations, incorrect findings and inconclusive referrals. Track false interventions and misses by language, policy and first sufficient turn on both input paths.
+- [x] **P6.03** Mark each degradation span and link to the clean reference in the scoring data only. Label both what happened and what the supplied evidence supports. Check “never” and “मत” loss, overlap that changes speaker attribution, and degraded examples where enough evidence survives to decide.
+- [x] **P6.04** Run unit tests for normalization and policy semantics, edge cases for delayed evidence and language switching, invariant tests for duplicate deliveries and handoff, and end-to-end browser and simulator checks. Report failures and example call IDs alongside aggregate results.
 
 **Exit check:** Every policy has live and recorded coverage in every language group. The report distinguishes an incorrect clear verdict, a missed violation and a justified referral. A reviewer can reproduce an individual error from the manifest.
 
-- [ ] **P6.05** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the passing results for this revision.
+- [x] **P6.05** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the [passing results for this revision](./docs/verification/correctness-evaluation.md).
 
 ### Phase 7 — Measure live capacity and set final-report deadlines
 

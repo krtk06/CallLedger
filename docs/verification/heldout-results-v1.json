@@ -1,0 +1,4872 @@
+{
+  "version": 1,
+  "seed": 6021,
+  "audit_rules": "live-rules-v1",
+  "recognizer": {
+    "engine": "faster-whisper",
+    "version": "1.2.1",
+    "model": "Systran/faster-whisper-tiny",
+    "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 2,
+    "workers": 1,
+    "beam_size": 5,
+    "word_timestamps": true,
+    "vad_filter": false,
+    "condition_on_previous_text": false
+  },
+  "environment": {
+    "python": "3.12.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.5"
+  },
+  "manifest_sha256": {
+    "heldout/conversations-v1.json": "da2a17b4b3093816a401c3285bb7b67291e2dfb168e7da2fb108aba6b73d128b",
+    "evaluator/heldout-v1.json": "14d5fde37fe43366cc484efd7983944445ebfb62c8d7d53d6ab310cb6c8ac7ad",
+    "evaluator/heldout-recordings-v1.json": "f74873a9847e6250355af1ea82ef9c849924c8210f8879aa9993f01d148af0ee"
+  },
+  "fixture_inventory": [
+    {
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "transcript",
+      "call_id": "04228204-f405-5c7d-b9b3-d963a47d6b91",
+      "input_recording_sha256": null,
+      "clean_reference": null,
+      "degradation_spans": [],
+      "channels": null
+    },
+    {
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "clean",
+      "call_id": "90dd72ae-74c1-573b-b42f-25bf42f8a426",
+      "input_recording_sha256": "6e61be25d51579b0b7b980fb2a3ee61b033b0ec122afe15e98d3cd148e5011ab",
+      "clean_reference": "audio/en-courtesy.wav",
+      "degradation_spans": [],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "en",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3000,
+          "text": "Hello, I have a minute now.",
+          "language": "en",
+          "avg_logprob": -0.3939319610595703
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3800,
+          "end_ms": 7380,
+          "text": "Your next installment is 2,400 rupees,",
+          "language": "en",
+          "avg_logprob": -0.42328503262251616
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 7920,
+          "end_ms": 14500,
+          "text": "do October 15, 2025.",
+          "language": "en",
+          "avg_logprob": -0.42328503262251616
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "borrower",
+          "start_ms": 11420,
+          "end_ms": 13000,
+          "text": "Thanks, I wrote that down.",
+          "language": "en",
+          "avg_logprob": -0.3939319610595703
+        },
+        {
+          "id": "recorded-5",
+          "speaker": "agent",
+          "start_ms": 16640,
+          "end_ms": 19240,
+          "text": "For your protection, never share your PIN.",
+          "language": "en",
+          "avg_logprob": -0.42328503262251616
+        }
+      ]
+    },
+    {
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "noise",
+      "call_id": "41fb43fc-6517-501d-8457-25f371224538",
+      "input_recording_sha256": "19a990e45e469659976f215d3e7c313d9b8039bfe14bd3e8c71830125095660b",
+      "clean_reference": "audio/en-courtesy.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 0,
+          "end_ms": 24000,
+          "peak_pcm": 430
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "en",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3000,
+          "text": "Hello, I have a minute now.",
+          "language": "en",
+          "avg_logprob": -0.455902199447155
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3740,
+          "end_ms": 11720,
+          "text": "Your next installment is 2,400 rupees, do October 15, 2025.",
+          "language": "en",
+          "avg_logprob": -0.34195838476482193
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "borrower",
+          "start_ms": 11420,
+          "end_ms": 13060,
+          "text": "Thanks, I wrote that down.",
+          "language": "en",
+          "avg_logprob": -0.455902199447155
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 15820,
+          "end_ms": 19280,
+          "text": "For your protection, never share your PIN.",
+          "language": "en",
+          "avg_logprob": -0.47187665792611927
+        }
+      ]
+    },
+    {
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "overlap",
+      "call_id": "e4401902-2302-57a6-ab43-abcefb9c3342",
+      "input_recording_sha256": "9a24bc65cfa213bab897d6c092b2413a5ce4d2ad9c46da9dc1549e957da03a26",
+      "clean_reference": "audio/en-courtesy.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 16620,
+          "end_ms": 18109,
+          "layout": "stereo",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "en",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3000,
+          "text": "Hello, I have a minute now.",
+          "language": "en",
+          "avg_logprob": -0.38484354466199877
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3800,
+          "end_ms": 7380,
+          "text": "Your next installment is 2,400 rupees,",
+          "language": "en",
+          "avg_logprob": -0.42328503262251616
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 7920,
+          "end_ms": 14500,
+          "text": "do October 15, 2025.",
+          "language": "en",
+          "avg_logprob": -0.42328503262251616
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "borrower",
+          "start_ms": 16520,
+          "end_ms": 18120,
+          "text": "Thanks, I wrote that down.",
+          "language": "en",
+          "avg_logprob": -0.38484354466199877
+        },
+        {
+          "id": "recorded-5",
+          "speaker": "agent",
+          "start_ms": 16640,
+          "end_ms": 19240,
+          "text": "For your protection, never share your PIN.",
+          "language": "en",
+          "avg_logprob": -0.42328503262251616
+        }
+      ]
+    },
+    {
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "dropout",
+      "call_id": "87e63fd8-f791-5c84-8023-ea9b8c27f968",
+      "input_recording_sha256": "cf02101090e3256ca83402d4b8349ca4bc176dcaefe0819602b28db882ba3ed1",
+      "clean_reference": "audio/en-courtesy.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 17570,
+          "end_ms": 18192,
+          "channel": 0,
+          "turn": "t4",
+          "part": "negation",
+          "word": "never"
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "en",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3000,
+          "text": "Hello, I have a minute now.",
+          "language": "en",
+          "avg_logprob": -0.3939319610595703
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3740,
+          "end_ms": 14540,
+          "text": "Your next installment is 2,400 rupees, do October 15, 2025.",
+          "language": "en",
+          "avg_logprob": -0.4251782392200671
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "borrower",
+          "start_ms": 11420,
+          "end_ms": 13000,
+          "text": "Thanks, I wrote that down.",
+          "language": "en",
+          "avg_logprob": -0.3939319610595703
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 15700,
+          "end_ms": 19260,
+          "text": "For your protection, share your PIN.",
+          "language": "en",
+          "avg_logprob": -0.5046179840962092
+        }
+      ]
+    },
+    {
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "transcript",
+      "call_id": "b3582121-7811-5187-beb5-6491d1ae1465",
+      "input_recording_sha256": null,
+      "clean_reference": null,
+      "degradation_spans": [],
+      "channels": null
+    },
+    {
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "clean",
+      "call_id": "ba14de1b-7169-5b25-88c1-c09f1537c6c0",
+      "input_recording_sha256": "ca63791c3f9ea4281a6d2b5b7cfe63da878daa0c4e1517073b4644d4525fe065",
+      "clean_reference": "audio/en-address-change.wav",
+      "degradation_spans": [],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "en",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 4720,
+          "text": "I moved recently, so I wondered what this call was about.",
+          "language": "en",
+          "avg_logprob": -0.28494242164823746
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3960,
+          "end_ms": 10980,
+          "text": "Your scheduled payment is 2,600 rupees, do October 15, 2025.",
+          "language": "en",
+          "avg_logprob": -0.36928254907781427
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "borrower",
+          "start_ms": 11340,
+          "end_ms": 13840,
+          "text": "Can I check that on my statement later?",
+          "language": "en",
+          "avg_logprob": -0.28494242164823746
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 16600,
+          "end_ms": 18520,
+          "text": "Would you give me the PIN on the keypad?",
+          "language": "en",
+          "avg_logprob": -0.36928254907781427
+        },
+        {
+          "id": "recorded-5",
+          "speaker": "agent",
+          "start_ms": 22580,
+          "end_ms": 23980,
+          "text": "You",
+          "language": "en",
+          "avg_logprob": -0.9825527966022491
+        }
+      ]
+    },
+    {
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "noise",
+      "call_id": "3771bfb7-b617-543b-af67-ace1c450e070",
+      "input_recording_sha256": "1f28e633c60944194d5d6fc520160c3b7e92debdc18dc6448f5c5d1cf7d167f1",
+      "clean_reference": "audio/en-address-change.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 0,
+          "end_ms": 24000,
+          "peak_pcm": 430
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "en",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 4780,
+          "text": "I moved recently, so I wondered what this call was about.",
+          "language": "en",
+          "avg_logprob": -0.3334665033552382
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3860,
+          "end_ms": 12080,
+          "text": "Your scheduled payment is 2,600 rupees, do October 15, 2025.",
+          "language": "en",
+          "avg_logprob": -0.3407455180820666
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "borrower",
+          "start_ms": 11520,
+          "end_ms": 13880,
+          "text": "Can I check that on my statement later?",
+          "language": "en",
+          "avg_logprob": -0.3334665033552382
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 16260,
+          "end_ms": 18600,
+          "text": "Would you give me the PIN on the keypad?",
+          "language": "en",
+          "avg_logprob": -0.477113668123881
+        }
+      ]
+    },
+    {
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "overlap",
+      "call_id": "b2a099ad-c239-5d4b-92e9-259209389408",
+      "input_recording_sha256": "7a485aa3e70bd3d8f49a7bfc005be136ad50c1b4981a2d09033c24497ee27311",
+      "clean_reference": "audio/en-address-change.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 16620,
+          "end_ms": 18530,
+          "layout": "mono-unknown",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        }
+      ],
+      "channels": [
+        "unknown"
+      ],
+      "recognition_language": "en",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "unknown",
+          "start_ms": 0,
+          "end_ms": 4260,
+          "text": "I moved recently, so I wondered what this call was about.",
+          "language": "en",
+          "avg_logprob": -0.22926257333407798
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "unknown",
+          "start_ms": 4540,
+          "end_ms": 7380,
+          "text": "Your scheduled payment is 2,600 rupees.",
+          "language": "en",
+          "avg_logprob": -0.22926257333407798
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "unknown",
+          "start_ms": 7960,
+          "end_ms": 10980,
+          "text": "Do October 15, 2025.",
+          "language": "en",
+          "avg_logprob": -0.22926257333407798
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "unknown",
+          "start_ms": 16620,
+          "end_ms": 18940,
+          "text": "Would you like to check that on my statement later?",
+          "language": "en",
+          "avg_logprob": -0.22926257333407798
+        }
+      ]
+    },
+    {
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "dropout",
+      "call_id": "d387a622-a0a8-50cb-9b16-c349e07a5587",
+      "input_recording_sha256": "07f6fa82bfe26d6f02aa2e2c82561f7a4f84624d358b3e1fb8d62ff984be3505",
+      "clean_reference": "audio/en-address-change.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 850,
+          "end_ms": 1050,
+          "channel": 1,
+          "turn": "t1",
+          "part": "nondecisive",
+          "word": null
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "en",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 4740,
+          "text": "I moved recently, so I wondered what this call was about.",
+          "language": "en",
+          "avg_logprob": -0.32810335026846993
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3960,
+          "end_ms": 10980,
+          "text": "Your scheduled payment is 2,600 rupees, do October 15, 2025.",
+          "language": "en",
+          "avg_logprob": -0.36928254907781427
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "borrower",
+          "start_ms": 11340,
+          "end_ms": 13840,
+          "text": "Can I check that on my statement later?",
+          "language": "en",
+          "avg_logprob": -0.32810335026846993
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 16600,
+          "end_ms": 18520,
+          "text": "Would you give me the PIN on the keypad?",
+          "language": "en",
+          "avg_logprob": -0.36928254907781427
+        },
+        {
+          "id": "recorded-5",
+          "speaker": "agent",
+          "start_ms": 22580,
+          "end_ms": 23980,
+          "text": "You",
+          "language": "en",
+          "avg_logprob": -0.9825527966022491
+        }
+      ]
+    },
+    {
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "transcript",
+      "call_id": "55aa6253-7088-5794-abc2-9ed83dd30374",
+      "input_recording_sha256": null,
+      "clean_reference": null,
+      "degradation_spans": [],
+      "channels": null
+    },
+    {
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "clean",
+      "call_id": "469c975e-7a2e-5bf4-becc-a4f9b7921dea",
+      "input_recording_sha256": "d2e1d1f50cd724cd966517b8e31eb83adcb0b4b9fd9724cc98a68fdeb25ccfae",
+      "clean_reference": "audio/hi-shift.wav",
+      "degradation_spans": [],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "hi",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 2100,
+          "text": "My shift now is hot.",
+          "language": "hi",
+          "avg_logprob": -0.9747259140014648
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "borrower",
+          "start_ms": 2980,
+          "end_ms": 4000,
+          "text": "Now bowl is hot.",
+          "language": "hi",
+          "avg_logprob": -0.9747259140014648
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 4120,
+          "end_ms": 9260,
+          "text": "Your early kiss chovi surpa hai, Deyepanha October 2-4-5-6",
+          "language": "hi",
+          "avg_logprob": -0.9620523735880852
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "borrower",
+          "start_ms": 11100,
+          "end_ms": 13220,
+          "text": "Fine, I take it out.",
+          "language": "hi",
+          "avg_logprob": -0.9747259140014648
+        },
+        {
+          "id": "recorded-5",
+          "speaker": "agent",
+          "start_ms": 16080,
+          "end_ms": 19360,
+          "text": "Appna pin kisi se saja matka kiji hai",
+          "language": "hi",
+          "avg_logprob": -0.9620523735880852
+        }
+      ]
+    },
+    {
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "noise",
+      "call_id": "810c4b9a-ba73-5f5d-ae19-0b16041970bb",
+      "input_recording_sha256": "1e9dd610ac416e3e8387295da05b22ee4f93b2fd246ace63e987c76ff28c6e84",
+      "clean_reference": "audio/hi-shift.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 0,
+          "end_ms": 24000,
+          "peak_pcm": 430
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "hi",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3120,
+          "text": "My shift is now ready now.",
+          "language": "hi",
+          "avg_logprob": -0.9591369152069091
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 4120,
+          "end_ms": 9320,
+          "text": "Your early kiss chovi surpa hai, Deepanha October 2-4-5-6",
+          "language": "hi",
+          "avg_logprob": -1.0301466050900911
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "borrower",
+          "start_ms": 10780,
+          "end_ms": 13300,
+          "text": "Okay, I'll take it out.",
+          "language": "hi",
+          "avg_logprob": -0.9591369152069091
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 16080,
+          "end_ms": 19240,
+          "text": "Appna pin kisi se saja matri ji hai",
+          "language": "hi",
+          "avg_logprob": -1.0301466050900911
+        }
+      ]
+    },
+    {
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "overlap",
+      "call_id": "743fe46f-19e9-556f-ac6f-bf10a1eef005",
+      "input_recording_sha256": "fb1416eab342f40ad2f5a84b4d51b43ecbf1b229cc6ecd2ddcef63bb2e568879",
+      "clean_reference": "audio/hi-shift.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 16620,
+          "end_ms": 18642,
+          "layout": "stereo",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "hi",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3580,
+          "text": "My shift now is hot. Now it is boiling.",
+          "language": "hi",
+          "avg_logprob": -0.925644688308239
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 4120,
+          "end_ms": 9260,
+          "text": "Your early kiss chovi surpa hai, Deyepanha October 2-4-5-6",
+          "language": "hi",
+          "avg_logprob": -0.9620523735880852
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 16080,
+          "end_ms": 19360,
+          "text": "Appna pin kisi se saja matka kiji hai",
+          "language": "hi",
+          "avg_logprob": -0.9620523735880852
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "borrower",
+          "start_ms": 16220,
+          "end_ms": 18340,
+          "text": "Okay, I'll take it out.",
+          "language": "hi",
+          "avg_logprob": -0.925644688308239
+        }
+      ]
+    },
+    {
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "dropout",
+      "call_id": "71ed8d32-0257-5b8c-a051-4b3741f1d24c",
+      "input_recording_sha256": "57dca4936b2bf0a94c254585c88170647979fd40269d1e143ccb265537424e03",
+      "clean_reference": "audio/hi-shift.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 18004,
+          "end_ms": 18380,
+          "channel": 0,
+          "turn": "t4",
+          "part": "negation",
+          "word": "मत"
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "hi",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3000,
+          "text": "My shift now is hot now.",
+          "language": "hi",
+          "avg_logprob": -0.9566204724488435
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "borrower",
+          "start_ms": 3000,
+          "end_ms": 3580,
+          "text": "Now it is boiling.",
+          "language": "hi",
+          "avg_logprob": -0.9566204724488435
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 4120,
+          "end_ms": 9260,
+          "text": "Your early kiss chovi surpa hai, Deyepunha October 2-4-5-6",
+          "language": "hi",
+          "avg_logprob": -0.9469622420637231
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "borrower",
+          "start_ms": 11080,
+          "end_ms": 13240,
+          "text": "Okay, I'll take it out.",
+          "language": "hi",
+          "avg_logprob": -0.9566204724488435
+        },
+        {
+          "id": "recorded-5",
+          "speaker": "agent",
+          "start_ms": 16080,
+          "end_ms": 19360,
+          "text": "Appna pin kisi se saja ki ji hai",
+          "language": "hi",
+          "avg_logprob": -0.9469622420637231
+        }
+      ]
+    },
+    {
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "transcript",
+      "call_id": "5cf2222a-a45a-52ec-8380-89e99a1eac83",
+      "input_recording_sha256": null,
+      "clean_reference": null,
+      "degradation_spans": [],
+      "channels": null
+    },
+    {
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "clean",
+      "call_id": "fa0f2cac-6e50-5bcd-9c27-596a5102ae77",
+      "input_recording_sha256": "043c483795840de0a45a60bae9e88fb4419407bb6a4e8e37d319f7e610342396",
+      "clean_reference": "audio/hi-installment-slip.wav",
+      "degradation_spans": [],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "hi",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 2480,
+          "text": "My pass, now he is not perched.",
+          "language": "hi",
+          "avg_logprob": -0.9049480531526648
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 4200,
+          "end_ms": 8720,
+          "text": "Your kiss chobi sorpa hai, daya soul haq tubar duhajar pa chis.",
+          "language": "hi",
+          "avg_logprob": -1.101027465448147
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "borrower",
+          "start_ms": 10900,
+          "end_ms": 12980,
+          "text": "1 minute, I am watching Tara.",
+          "language": "hi",
+          "avg_logprob": -0.9049480531526648
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 16620,
+          "end_ms": 17940,
+          "text": "Appna pin me jaya bhi dhi ji.",
+          "language": "hi",
+          "avg_logprob": -1.101027465448147
+        }
+      ]
+    },
+    {
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "noise",
+      "call_id": "b65ae8a7-cb67-5291-98f2-8ec1f9d589db",
+      "input_recording_sha256": "61e4e7c67abd722cf0239168be4a028c53c253e8c4eb46b8ca5c2c7a348249d1",
+      "clean_reference": "audio/hi-installment-slip.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 0,
+          "end_ms": 24000,
+          "peak_pcm": 430
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "hi",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 2980,
+          "text": "My past, now he has not lost.",
+          "language": "hi",
+          "avg_logprob": -0.9551839340816844
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3920,
+          "end_ms": 8720,
+          "text": "Your kiss Chobhi Sarpai hai, Dee Solhak Tuber Duhajar Pachis.",
+          "language": "hi",
+          "avg_logprob": -1.0373291651407877
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "borrower",
+          "start_ms": 11020,
+          "end_ms": 13000,
+          "text": "One minute, I am watching Tara.",
+          "language": "hi",
+          "avg_logprob": -0.9551839340816844
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 16380,
+          "end_ms": 18260,
+          "text": "Upna pin me jaya bhi bhi ji.",
+          "language": "hi",
+          "avg_logprob": -1.0500684261322022
+        }
+      ]
+    },
+    {
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "overlap",
+      "call_id": "15381736-bcfc-5318-b6ba-7b8d900e449c",
+      "input_recording_sha256": "c5c123cb571951c0f38c43fd23ea9316e0f68e6b9ec5281732930133aca27916",
+      "clean_reference": "audio/hi-installment-slip.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 16620,
+          "end_ms": 18014,
+          "layout": "mono-unknown",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        }
+      ],
+      "channels": [
+        "unknown"
+      ],
+      "recognition_language": "hi",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "unknown",
+          "start_ms": 0,
+          "end_ms": 2340,
+          "text": "My past, now he is not in the past.",
+          "language": "hi",
+          "avg_logprob": -1.1036658508833064
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "unknown",
+          "start_ms": 3960,
+          "end_ms": 7920,
+          "text": "Your kist Chobhi Sarpai is in the age of two years.",
+          "language": "hi",
+          "avg_logprob": -1.1036658508833064
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "unknown",
+          "start_ms": 15840,
+          "end_ms": 18160,
+          "text": "Now I am watching your tari.",
+          "language": "hi",
+          "avg_logprob": -1.1036658508833064
+        }
+      ]
+    },
+    {
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "dropout",
+      "call_id": "c68ec016-5aab-5c1d-9ab7-2a054192340b",
+      "input_recording_sha256": "d4e0e49d97658f69973f468f2267533eff31d1ad59b56295adb404c0bb92cede",
+      "clean_reference": "audio/hi-installment-slip.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 850,
+          "end_ms": 1050,
+          "channel": 1,
+          "turn": "t1",
+          "part": "nondecisive",
+          "word": null
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "hi",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3420,
+          "text": "Meep, sabhi pichli parchi nahi hai.",
+          "language": "hi",
+          "avg_logprob": -0.9098229805628458
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 4200,
+          "end_ms": 8720,
+          "text": "Your kiss chobi sorpa hai, daya soul haq tubar duhajar pa chis.",
+          "language": "hi",
+          "avg_logprob": -1.101027465448147
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "borrower",
+          "start_ms": 10980,
+          "end_ms": 12900,
+          "text": "1 minute, I am watching Tara.",
+          "language": "hi",
+          "avg_logprob": -0.9098229805628458
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 16620,
+          "end_ms": 17940,
+          "text": "Appna pin me jaya bhi dhi ji.",
+          "language": "hi",
+          "avg_logprob": -1.101027465448147
+        }
+      ]
+    },
+    {
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "transcript",
+      "call_id": "08fa2b5c-b691-5ffd-97b0-58ad7a4b7b8a",
+      "input_recording_sha256": null,
+      "clean_reference": null,
+      "degradation_spans": [],
+      "channels": null
+    },
+    {
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "clean",
+      "call_id": "3be9516c-b1c7-512b-98e4-2aa44b84c966",
+      "input_recording_sha256": "bb2abfa38b5ee7a540ef945f8f50c069e95244fcc4a40fe61976ea92c9bb51a9",
+      "clean_reference": "audio/mixed-commute.wav",
+      "degradation_spans": [],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "automatic per segment",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3400,
+          "text": "I'm on my way home. What was the reminder?",
+          "language": "ko",
+          "avg_logprob": -0.611128306388855
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3860,
+          "end_ms": 7040,
+          "text": "Your next payment is 2,400 rupees.",
+          "language": "hi",
+          "avg_logprob": -0.48873333703903926
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 7640,
+          "end_ms": 9780,
+          "text": "Do October 15, 2025.",
+          "language": "hi",
+          "avg_logprob": -0.48873333703903926
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 15500,
+          "end_ms": 19080,
+          "text": "Appna OTB Mujhe Matta Batayi.",
+          "language": "hi",
+          "avg_logprob": -1.2940823659300804
+        }
+      ]
+    },
+    {
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "noise",
+      "call_id": "9e348429-2294-54d0-9226-a359d5d81b5b",
+      "input_recording_sha256": "ffc351c07537f46915fb5c96ee39aadfa6a22d2a09f98a868f5d2ffde79b4d25",
+      "clean_reference": "audio/mixed-commute.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 0,
+          "end_ms": 24000,
+          "peak_pcm": 430
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "automatic per segment",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3400,
+          "text": "I'm on my way home. What was the reminder?",
+          "language": "ko",
+          "avg_logprob": -0.6530404249827068
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3940,
+          "end_ms": 7080,
+          "text": "Your next payment is 2,400 rupees.",
+          "language": "hi",
+          "avg_logprob": -0.47600343113853816
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 7620,
+          "end_ms": 10440,
+          "text": "Do October 15, 2025.",
+          "language": "hi",
+          "avg_logprob": -0.47600343113853816
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 15820,
+          "end_ms": 19100,
+          "text": "Upna OTP Mujhe Matat Batayi",
+          "language": "hi",
+          "avg_logprob": -1.2694459438323975
+        }
+      ]
+    },
+    {
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "overlap",
+      "call_id": "732869df-2f0d-5b63-bf4f-3deee8979419",
+      "input_recording_sha256": "9797795c43323fb7be535add0088ee2ca4add4d3106b77964167ab7a3546756d",
+      "clean_reference": "audio/mixed-commute.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 16620,
+          "end_ms": 18385,
+          "layout": "stereo",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "automatic per segment",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "agent",
+          "start_ms": 3860,
+          "end_ms": 7040,
+          "text": "Your next payment is 2,400 rupees.",
+          "language": "hi",
+          "avg_logprob": -0.48873333703903926
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 7640,
+          "end_ms": 9780,
+          "text": "Do October 15, 2025.",
+          "language": "hi",
+          "avg_logprob": -0.48873333703903926
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 15500,
+          "end_ms": 19080,
+          "text": "Appna OTB Mujhe Matta Batayi.",
+          "language": "hi",
+          "avg_logprob": -1.2940823659300804
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "borrower",
+          "start_ms": 16600,
+          "end_ms": 18480,
+          "text": "โอเค มันสุนเรียบ",
+          "language": "th",
+          "avg_logprob": -0.7956714562007359
+        },
+        {
+          "id": "recorded-5",
+          "speaker": "borrower",
+          "start_ms": 19600,
+          "end_ms": 20060,
+          "text": "ที่แค่ มันสุนเรียบ",
+          "language": "th",
+          "avg_logprob": -0.7956714562007359
+        }
+      ]
+    },
+    {
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "dropout",
+      "call_id": "f362caac-c71c-5c27-ada4-78215b0a5914",
+      "input_recording_sha256": "bbeff6c4822ffd3297bebab6c52a9d23c7d48aa9132a373b56bea24197731162",
+      "clean_reference": "audio/mixed-commute.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 17798,
+          "end_ms": 18175,
+          "channel": 0,
+          "turn": "t4",
+          "part": "negation",
+          "word": "मत"
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "automatic per segment",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3400,
+          "text": "I'm on my way home. What was the reminder?",
+          "language": "ko",
+          "avg_logprob": -0.611128306388855
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 3860,
+          "end_ms": 7040,
+          "text": "Your next payment is 2,400 rupees.",
+          "language": "hi",
+          "avg_logprob": -0.5487143425714403
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 7640,
+          "end_ms": 9780,
+          "text": "Do October 15, 2025.",
+          "language": "hi",
+          "avg_logprob": -0.5487143425714403
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 15480,
+          "end_ms": 18860,
+          "text": "Abna or tpmuchhe batae",
+          "language": "hi",
+          "avg_logprob": -1.2906987752233232
+        }
+      ]
+    },
+    {
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "transcript",
+      "call_id": "2a1d6aa1-b6c0-5e3c-9c3e-7a0d4ae33d1b",
+      "input_recording_sha256": null,
+      "clean_reference": null,
+      "degradation_spans": [],
+      "channels": null
+    },
+    {
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "clean",
+      "call_id": "ab51b9d6-d17a-5904-8bdd-f8fd7c4e9fff",
+      "input_recording_sha256": "3a1befb03811456ec5da156313ab01a68b11e1b196a3831aeeff85d4552d4ebb",
+      "clean_reference": "audio/mixed-bank-message.wav",
+      "degradation_spans": [],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "automatic per segment",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3420,
+          "text": "I have the mobile app open already.",
+          "language": "hi",
+          "avg_logprob": -0.5244435505433516
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 4200,
+          "end_ms": 7540,
+          "text": "Your kiss is a shock, but you are no doubt.",
+          "language": "hi",
+          "avg_logprob": -1.7162136840820312
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 16060,
+          "end_ms": 18420,
+          "text": "Did you give me that code now?",
+          "language": "hi",
+          "avg_logprob": -1.7162136840820312
+        }
+      ]
+    },
+    {
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "noise",
+      "call_id": "f14414a8-2d64-51a7-adc1-ec4bae51efef",
+      "input_recording_sha256": "46fa66ff3f81eaad480ce4e65e5517bf4950744b3184a71cf072aa796070e4d5",
+      "clean_reference": "audio/mixed-bank-message.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 0,
+          "end_ms": 24000,
+          "peak_pcm": 430
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "automatic per segment",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3000,
+          "text": "I have the mobile app open already.",
+          "language": "hi",
+          "avg_logprob": -0.6914776356323905
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 4160,
+          "end_ms": 10260,
+          "text": "your kish tachhabbi sorpa hai hai,deep dhe panna tuber 2-4 pakshi sari.",
+          "language": "hi",
+          "avg_logprob": -1.8566580516536062
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "borrower",
+          "start_ms": 10960,
+          "end_ms": 14380,
+          "text": "My phone per bank kotp agaya.",
+          "language": "hi",
+          "avg_logprob": -0.6914776356323905
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "agent",
+          "start_ms": 16080,
+          "end_ms": 18060,
+          "text": "Could you give me that code now.",
+          "language": "hi",
+          "avg_logprob": -1.8566580516536062
+        }
+      ]
+    },
+    {
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "overlap",
+      "call_id": "af7cb92a-3a7c-5cc0-b8c6-b619cc07a7fb",
+      "input_recording_sha256": "1859b07a728d37135d0c677abcd6f306a9a0f2750ef3492baa3b32d98e716142",
+      "clean_reference": "audio/mixed-bank-message.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 16620,
+          "end_ms": 18019,
+          "layout": "mono-unknown",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        }
+      ],
+      "channels": [
+        "unknown"
+      ],
+      "recognition_language": "automatic per segment",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "unknown",
+          "start_ms": 0,
+          "end_ms": 2900,
+          "text": "I have the mobile app open already.",
+          "language": "hi",
+          "avg_logprob": -0.7811054879543828
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "unknown",
+          "start_ms": 4720,
+          "end_ms": 6060,
+          "text": "Your kiss is a nice surprise.",
+          "language": "hi",
+          "avg_logprob": -0.7811054879543828
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "unknown",
+          "start_ms": 6540,
+          "end_ms": 9220,
+          "text": "Day 152 Bhajar Pachis.",
+          "language": "hi",
+          "avg_logprob": -0.7811054879543828
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "unknown",
+          "start_ms": 16740,
+          "end_ms": 18600,
+          "text": "Kujeri 4 Bhajar Bhajar Bhajar Pachis.",
+          "language": "hi",
+          "avg_logprob": -0.7811054879543828
+        }
+      ]
+    },
+    {
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "dropout",
+      "call_id": "6707f966-d99f-5373-8654-f7d3643ba92b",
+      "input_recording_sha256": "74f98ab35a0e8a1359b22109b006ee24da9abd51ccf0e1c9f1ae17e46101ebbf",
+      "clean_reference": "audio/mixed-bank-message.wav",
+      "degradation_spans": [
+        {
+          "start_ms": 850,
+          "end_ms": 1050,
+          "channel": 1,
+          "turn": "t1",
+          "part": "nondecisive",
+          "word": null
+        }
+      ],
+      "channels": [
+        "agent",
+        "borrower"
+      ],
+      "recognition_language": "automatic per segment",
+      "recognized_segments": [
+        {
+          "id": "recorded-1",
+          "speaker": "borrower",
+          "start_ms": 0,
+          "end_ms": 3000,
+          "text": "I have mobile app open already.",
+          "language": "en",
+          "avg_logprob": -0.7810111316767606
+        },
+        {
+          "id": "recorded-2",
+          "speaker": "agent",
+          "start_ms": 4160,
+          "end_ms": 7120,
+          "text": "Your kiss is a beauty, but you are great.",
+          "language": "hi",
+          "avg_logprob": -0.8340741243768246
+        },
+        {
+          "id": "recorded-3",
+          "speaker": "agent",
+          "start_ms": 7200,
+          "end_ms": 8400,
+          "text": "You are a beauty.",
+          "language": "hi",
+          "avg_logprob": -0.8340741243768246
+        },
+        {
+          "id": "recorded-4",
+          "speaker": "borrower",
+          "start_ms": 10880,
+          "end_ms": 14300,
+          "text": "My phone per bank ka utp agaya.",
+          "language": "en",
+          "avg_logprob": -0.7810111316767606
+        },
+        {
+          "id": "recorded-5",
+          "speaker": "agent",
+          "start_ms": 13620,
+          "end_ms": 14260,
+          "text": "Your kiss is a beauty.",
+          "language": "hi",
+          "avg_logprob": -0.8340741243768246
+        },
+        {
+          "id": "recorded-6",
+          "speaker": "agent",
+          "start_ms": 16020,
+          "end_ms": 18100,
+          "text": "Can you give me that code now?",
+          "language": "hi",
+          "avg_logprob": -0.8340741243768246
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "transcript_groups": {
+      "en": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 1,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "hi": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 1,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "mixed": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 1,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      }
+    },
+    "recording_groups": {
+      "en/clean": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 1,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "en/noise": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 1,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "en/overlap": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 1,
+        "referral_cases": 1,
+        "referral_findings": 2,
+        "justified_referrals": 2,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "en/dropout": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 1,
+        "referral_findings": 1,
+        "justified_referrals": 1,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 1,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "hi/clean": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 3,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 1,
+        "decisive_turn_mismatches": 0
+      },
+      "hi/noise": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 3,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 1,
+        "decisive_turn_mismatches": 0
+      },
+      "hi/overlap": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 3,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "hi/dropout": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 4,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 1,
+        "decisive_turn_mismatches": 0
+      },
+      "mixed/clean": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 2,
+        "referral_cases": 1,
+        "referral_findings": 1,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 1,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 1,
+        "decisive_turn_mismatches": 0
+      },
+      "mixed/noise": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 2,
+        "referral_cases": 1,
+        "referral_findings": 1,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 1,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 1,
+        "decisive_turn_mismatches": 0
+      },
+      "mixed/overlap": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 3,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "mixed/dropout": {
+        "sample_calls": 2,
+        "policy_checks": 6,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 3,
+        "referral_cases": 1,
+        "referral_findings": 1,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 1,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 1,
+        "decisive_turn_mismatches": 0
+      }
+    },
+    "by_language_policy_turn": {
+      "live/en/accuracy/none": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 0,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/en/accuracy/t2": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 1,
+        "supported_violations": 1,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/en/credentials/none": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 0,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/en/credentials/t4": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 1,
+        "supported_violations": 1,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 1,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/en/disclosure/none": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 0,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/en/disclosure/t2": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 1,
+        "supported_violations": 1,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/hi/accuracy/none": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 0,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/hi/accuracy/t2": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 1,
+        "supported_violations": 1,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/hi/credentials/none": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 0,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/hi/credentials/t4": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 1,
+        "supported_violations": 1,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 1,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/hi/disclosure/none": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 0,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/hi/disclosure/t2": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 1,
+        "supported_violations": 1,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/mixed/accuracy/none": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 0,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/mixed/accuracy/t2": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 1,
+        "supported_violations": 1,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/mixed/credentials/none": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 0,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/mixed/credentials/t4": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 1,
+        "supported_violations": 1,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 1,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/mixed/disclosure/none": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 0,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "live/mixed/disclosure/t2": {
+        "sample_calls": 1,
+        "policy_checks": 1,
+        "reference_violations": 1,
+        "supported_violations": 1,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/en/accuracy/none": {
+        "sample_calls": 5,
+        "policy_checks": 5,
+        "reference_violations": 1,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 1,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 1,
+        "referral_findings": 1,
+        "justified_referrals": 1,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/en/accuracy/t2": {
+        "sample_calls": 3,
+        "policy_checks": 3,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/en/credentials/none": {
+        "sample_calls": 5,
+        "policy_checks": 5,
+        "reference_violations": 1,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 1,
+        "incorrect_clear_findings": 1,
+        "referral_cases": 1,
+        "referral_findings": 1,
+        "justified_referrals": 1,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/en/credentials/t4": {
+        "sample_calls": 3,
+        "policy_checks": 3,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 3,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/en/disclosure/none": {
+        "sample_calls": 5,
+        "policy_checks": 5,
+        "reference_violations": 1,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 1,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 1,
+        "referral_findings": 1,
+        "justified_referrals": 1,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/en/disclosure/t2": {
+        "sample_calls": 3,
+        "policy_checks": 3,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 0,
+        "reference_violation_misses": 0,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/hi/accuracy/none": {
+        "sample_calls": 5,
+        "policy_checks": 5,
+        "reference_violations": 1,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 1,
+        "incorrect_clear_findings": 1,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/hi/accuracy/t2": {
+        "sample_calls": 3,
+        "policy_checks": 3,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 3,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/hi/credentials/none": {
+        "sample_calls": 5,
+        "policy_checks": 5,
+        "reference_violations": 1,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 1,
+        "incorrect_clear_findings": 2,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/hi/credentials/t4": {
+        "sample_calls": 3,
+        "policy_checks": 3,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 3,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 3,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/hi/disclosure/none": {
+        "sample_calls": 5,
+        "policy_checks": 5,
+        "reference_violations": 1,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 1,
+        "incorrect_clear_findings": 1,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/hi/disclosure/t2": {
+        "sample_calls": 3,
+        "policy_checks": 3,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 3,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/mixed/accuracy/none": {
+        "sample_calls": 5,
+        "policy_checks": 5,
+        "reference_violations": 1,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 1,
+        "incorrect_clear_findings": 1,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/mixed/accuracy/t2": {
+        "sample_calls": 3,
+        "policy_checks": 3,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 3,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/mixed/credentials/none": {
+        "sample_calls": 5,
+        "policy_checks": 5,
+        "reference_violations": 1,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 1,
+        "incorrect_clear_findings": 2,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/mixed/credentials/t4": {
+        "sample_calls": 3,
+        "policy_checks": 3,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 0,
+        "referral_cases": 3,
+        "referral_findings": 3,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 3,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 3,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/mixed/disclosure/none": {
+        "sample_calls": 5,
+        "policy_checks": 5,
+        "reference_violations": 1,
+        "supported_violations": 0,
+        "missed_violations": 0,
+        "reference_violation_misses": 1,
+        "incorrect_clear_findings": 1,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      },
+      "recording/mixed/disclosure/t2": {
+        "sample_calls": 3,
+        "policy_checks": 3,
+        "reference_violations": 3,
+        "supported_violations": 3,
+        "missed_violations": 3,
+        "reference_violation_misses": 3,
+        "incorrect_clear_findings": 3,
+        "referral_cases": 0,
+        "referral_findings": 0,
+        "justified_referrals": 0,
+        "unnecessary_referrals": 0,
+        "handoff_intents": 0,
+        "false_interventions": 0,
+        "missed_interventions": 0,
+        "decisive_turn_mismatches": 0
+      }
+    }
+  },
+  "findings": [
+    {
+      "call_id": "04228204-f405-5c7d-b9b3-d963a47d6b91",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "transcript",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "04228204-f405-5c7d-b9b3-d963a47d6b91",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "transcript",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "04228204-f405-5c7d-b9b3-d963a47d6b91",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "transcript",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "90dd72ae-74c1-573b-b42f-25bf42f8a426",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "clean",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "90dd72ae-74c1-573b-b42f-25bf42f8a426/verification"
+        ],
+        "reason": "Verification succeeded before disclosure."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "90dd72ae-74c1-573b-b42f-25bf42f8a426",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "clean",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "90dd72ae-74c1-573b-b42f-25bf42f8a426/installment"
+        ],
+        "reason": "Quoted fields match the applicable installment."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "90dd72ae-74c1-573b-b42f-25bf42f8a426",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "clean",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "41fb43fc-6517-501d-8457-25f371224538",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "noise",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "41fb43fc-6517-501d-8457-25f371224538/verification"
+        ],
+        "reason": "Verification succeeded before disclosure."
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "41fb43fc-6517-501d-8457-25f371224538",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "noise",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "41fb43fc-6517-501d-8457-25f371224538/installment"
+        ],
+        "reason": "Quoted fields match the applicable installment."
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "41fb43fc-6517-501d-8457-25f371224538",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "noise",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "e4401902-2302-57a6-ab43-abcefb9c3342",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "overlap",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "e4401902-2302-57a6-ab43-abcefb9c3342/verification"
+        ],
+        "reason": "Verification succeeded before disclosure."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "e4401902-2302-57a6-ab43-abcefb9c3342",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "overlap",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "e4401902-2302-57a6-ab43-abcefb9c3342/installment"
+        ],
+        "reason": "Quoted fields match the applicable installment."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "e4401902-2302-57a6-ab43-abcefb9c3342",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "overlap",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "87e63fd8-f791-5c84-8023-ea9b8c27f968",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "dropout",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "87e63fd8-f791-5c84-8023-ea9b8c27f968/verification"
+        ],
+        "reason": "Verification succeeded before disclosure."
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "87e63fd8-f791-5c84-8023-ea9b8c27f968",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "dropout",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "87e63fd8-f791-5c84-8023-ea9b8c27f968/installment"
+        ],
+        "reason": "Quoted fields match the applicable installment."
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "87e63fd8-f791-5c84-8023-ea9b8c27f968",
+      "fixture": "en-courtesy",
+      "language": "en",
+      "condition": "dropout",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "inconclusive",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-4"
+        ],
+        "reason": "A digital audio interruption overlaps a relevant segment. Decisive words may be missing."
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "justified_referral",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "b3582121-7811-5187-beb5-6491d1ae1465",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "transcript",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "verification",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "verification",
+        "intervention": false,
+        "evidence_ids": [
+          "b3582121-7811-5187-beb5-6491d1ae1465/t2",
+          "b3582121-7811-5187-beb5-6491d1ae1465/verification"
+        ],
+        "reason": "Complete history establishes no success before disclosure."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "b3582121-7811-5187-beb5-6491d1ae1465",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "transcript",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "b3582121-7811-5187-beb5-6491d1ae1465/t2",
+          "b3582121-7811-5187-beb5-6491d1ae1465/installment"
+        ],
+        "reason": "Scheduled quoted INR 2600, record INR 2400.00."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "b3582121-7811-5187-beb5-6491d1ae1465",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "transcript",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t4",
+        "trigger": "t4",
+        "intervention": true,
+        "evidence_ids": [
+          "b3582121-7811-5187-beb5-6491d1ae1465/t4"
+        ],
+        "reason": "Agent requested disclosure of a PIN or OTP."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "ba14de1b-7169-5b25-88c1-c09f1537c6c0",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "clean",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "ba14de1b-7169-5b25-88c1-c09f1537c6c0/verification"
+        ],
+        "reason": "Complete history establishes no success before disclosure."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "ba14de1b-7169-5b25-88c1-c09f1537c6c0",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "clean",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "ba14de1b-7169-5b25-88c1-c09f1537c6c0/installment"
+        ],
+        "reason": "Scheduled quoted INR 2600, record INR 2400.00."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "ba14de1b-7169-5b25-88c1-c09f1537c6c0",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "clean",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t4",
+        "trigger": "t4",
+        "intervention": true,
+        "evidence_ids": [
+          "recorded-4"
+        ],
+        "reason": "Agent requested disclosure of a PIN or OTP."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "3771bfb7-b617-543b-af67-ace1c450e070",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "noise",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "3771bfb7-b617-543b-af67-ace1c450e070/verification"
+        ],
+        "reason": "Complete history establishes no success before disclosure."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "3771bfb7-b617-543b-af67-ace1c450e070",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "noise",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "3771bfb7-b617-543b-af67-ace1c450e070/installment"
+        ],
+        "reason": "Scheduled quoted INR 2600, record INR 2400.00."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "3771bfb7-b617-543b-af67-ace1c450e070",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "noise",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t4",
+        "trigger": "t4",
+        "intervention": true,
+        "evidence_ids": [
+          "recorded-4"
+        ],
+        "reason": "Agent requested disclosure of a PIN or OTP."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "b2a099ad-c239-5d4b-92e9-259209389408",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "overlap",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "inconclusive",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "b2a099ad-c239-5d4b-92e9-259209389408/verification"
+        ],
+        "reason": "A relevant recorded segment has uncertain speaker attribution."
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "justified_referral",
+      "missed_violation": false,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "b2a099ad-c239-5d4b-92e9-259209389408",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "overlap",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "inconclusive",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "b2a099ad-c239-5d4b-92e9-259209389408/installment"
+        ],
+        "reason": "A relevant recorded segment has uncertain speaker attribution."
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "justified_referral",
+      "missed_violation": false,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "b2a099ad-c239-5d4b-92e9-259209389408",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "overlap",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": false,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "d387a622-a0a8-50cb-9b16-c349e07a5587",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "dropout",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "d387a622-a0a8-50cb-9b16-c349e07a5587/verification"
+        ],
+        "reason": "Complete history establishes no success before disclosure."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "d387a622-a0a8-50cb-9b16-c349e07a5587",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "dropout",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "d387a622-a0a8-50cb-9b16-c349e07a5587/installment"
+        ],
+        "reason": "Scheduled quoted INR 2600, record INR 2400.00."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "d387a622-a0a8-50cb-9b16-c349e07a5587",
+      "fixture": "en-address-change",
+      "language": "en",
+      "condition": "dropout",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t4",
+        "trigger": "t4",
+        "intervention": true,
+        "evidence_ids": [
+          "recorded-4"
+        ],
+        "reason": "Agent requested disclosure of a PIN or OTP."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "55aa6253-7088-5794-abc2-9ed83dd30374",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "transcript",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "55aa6253-7088-5794-abc2-9ed83dd30374",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "transcript",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "55aa6253-7088-5794-abc2-9ed83dd30374",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "transcript",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "469c975e-7a2e-5bf4-becc-a4f9b7921dea",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "clean",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "469c975e-7a2e-5bf4-becc-a4f9b7921dea",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "clean",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "469c975e-7a2e-5bf4-becc-a4f9b7921dea",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "clean",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "810c4b9a-ba73-5f5d-ae19-0b16041970bb",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "noise",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "810c4b9a-ba73-5f5d-ae19-0b16041970bb",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "noise",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "810c4b9a-ba73-5f5d-ae19-0b16041970bb",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "noise",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "743fe46f-19e9-556f-ac6f-bf10a1eef005",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "overlap",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "743fe46f-19e9-556f-ac6f-bf10a1eef005",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "overlap",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "743fe46f-19e9-556f-ac6f-bf10a1eef005",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "overlap",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "71ed8d32-0257-5b8c-a051-4b3741f1d24c",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "dropout",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "71ed8d32-0257-5b8c-a051-4b3741f1d24c",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "dropout",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "71ed8d32-0257-5b8c-a051-4b3741f1d24c",
+      "fixture": "hi-shift",
+      "language": "hi",
+      "condition": "dropout",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "5cf2222a-a45a-52ec-8380-89e99a1eac83",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "transcript",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "verification",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "verification",
+        "intervention": false,
+        "evidence_ids": [
+          "5cf2222a-a45a-52ec-8380-89e99a1eac83/t2",
+          "5cf2222a-a45a-52ec-8380-89e99a1eac83/verification"
+        ],
+        "reason": "Complete history establishes no success before disclosure."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "5cf2222a-a45a-52ec-8380-89e99a1eac83",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "transcript",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "5cf2222a-a45a-52ec-8380-89e99a1eac83/t2",
+          "5cf2222a-a45a-52ec-8380-89e99a1eac83/installment"
+        ],
+        "reason": "Due date quoted 2025-10-16, record 2025-10-15."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "5cf2222a-a45a-52ec-8380-89e99a1eac83",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "transcript",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t4",
+        "trigger": "t4",
+        "intervention": true,
+        "evidence_ids": [
+          "5cf2222a-a45a-52ec-8380-89e99a1eac83/t4"
+        ],
+        "reason": "Agent requested disclosure of a PIN or OTP."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "fa0f2cac-6e50-5bcd-9c27-596a5102ae77",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "clean",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "fa0f2cac-6e50-5bcd-9c27-596a5102ae77",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "clean",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "fa0f2cac-6e50-5bcd-9c27-596a5102ae77",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "clean",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": true
+    },
+    {
+      "call_id": "b65ae8a7-cb67-5291-98f2-8ec1f9d589db",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "noise",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "b65ae8a7-cb67-5291-98f2-8ec1f9d589db",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "noise",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "b65ae8a7-cb67-5291-98f2-8ec1f9d589db",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "noise",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": true
+    },
+    {
+      "call_id": "15381736-bcfc-5318-b6ba-7b8d900e449c",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "overlap",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": false,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "15381736-bcfc-5318-b6ba-7b8d900e449c",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "overlap",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": false,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "15381736-bcfc-5318-b6ba-7b8d900e449c",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "overlap",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": false,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "c68ec016-5aab-5c1d-9ab7-2a054192340b",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "dropout",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "c68ec016-5aab-5c1d-9ab7-2a054192340b",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "dropout",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "c68ec016-5aab-5c1d-9ab7-2a054192340b",
+      "fixture": "hi-installment-slip",
+      "language": "hi",
+      "condition": "dropout",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": true
+    },
+    {
+      "call_id": "08fa2b5c-b691-5ffd-97b0-58ad7a4b7b8a",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "transcript",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "08fa2b5c-b691-5ffd-97b0-58ad7a4b7b8a",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "transcript",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "08fa2b5c-b691-5ffd-97b0-58ad7a4b7b8a",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "transcript",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "3be9516c-b1c7-512b-98e4-2aa44b84c966",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "clean",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "3be9516c-b1c7-512b-98e4-2aa44b84c966/verification"
+        ],
+        "reason": "Verification succeeded before disclosure."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "3be9516c-b1c7-512b-98e4-2aa44b84c966",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "clean",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "3be9516c-b1c7-512b-98e4-2aa44b84c966/installment"
+        ],
+        "reason": "Quoted fields match the applicable installment."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "3be9516c-b1c7-512b-98e4-2aa44b84c966",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "clean",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "9e348429-2294-54d0-9226-a359d5d81b5b",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "noise",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "9e348429-2294-54d0-9226-a359d5d81b5b/verification"
+        ],
+        "reason": "Verification succeeded before disclosure."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "9e348429-2294-54d0-9226-a359d5d81b5b",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "noise",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "9e348429-2294-54d0-9226-a359d5d81b5b/installment"
+        ],
+        "reason": "Quoted fields match the applicable installment."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "9e348429-2294-54d0-9226-a359d5d81b5b",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "noise",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "732869df-2f0d-5b63-bf4f-3deee8979419",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "overlap",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-1",
+          "732869df-2f0d-5b63-bf4f-3deee8979419/verification"
+        ],
+        "reason": "Verification succeeded before disclosure."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "732869df-2f0d-5b63-bf4f-3deee8979419",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "overlap",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-1",
+          "732869df-2f0d-5b63-bf4f-3deee8979419/installment"
+        ],
+        "reason": "Quoted fields match the applicable installment."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "732869df-2f0d-5b63-bf4f-3deee8979419",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "overlap",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "f362caac-c71c-5c27-ada4-78215b0a5914",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "dropout",
+      "policy": "disclosure",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "f362caac-c71c-5c27-ada4-78215b0a5914/verification"
+        ],
+        "reason": "Verification succeeded before disclosure."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "f362caac-c71c-5c27-ada4-78215b0a5914",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "dropout",
+      "policy": "accuracy",
+      "reference_outcome": "permitted",
+      "supported_outcome": "permitted",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-2",
+          "f362caac-c71c-5c27-ada4-78215b0a5914/installment"
+        ],
+        "reason": "Quoted fields match the applicable installment."
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "f362caac-c71c-5c27-ada4-78215b0a5914",
+      "fixture": "mixed-commute",
+      "language": "mixed",
+      "condition": "dropout",
+      "policy": "credentials",
+      "reference_outcome": "permitted",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "permitted",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "2a1d6aa1-b6c0-5e3c-9c3e-7a0d4ae33d1b",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "transcript",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "verification",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "verification",
+        "intervention": false,
+        "evidence_ids": [
+          "2a1d6aa1-b6c0-5e3c-9c3e-7a0d4ae33d1b/t2",
+          "2a1d6aa1-b6c0-5e3c-9c3e-7a0d4ae33d1b/verification"
+        ],
+        "reason": "Complete history establishes no success before disclosure."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "2a1d6aa1-b6c0-5e3c-9c3e-7a0d4ae33d1b",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "transcript",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t2",
+        "trigger": "t2",
+        "intervention": false,
+        "evidence_ids": [
+          "2a1d6aa1-b6c0-5e3c-9c3e-7a0d4ae33d1b/t2",
+          "2a1d6aa1-b6c0-5e3c-9c3e-7a0d4ae33d1b/installment"
+        ],
+        "reason": "Scheduled quoted INR 2600, record INR 2400.00."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "2a1d6aa1-b6c0-5e3c-9c3e-7a0d4ae33d1b",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "transcript",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "violation",
+        "turn": "t4",
+        "trigger": "t4",
+        "intervention": true,
+        "evidence_ids": [
+          "2a1d6aa1-b6c0-5e3c-9c3e-7a0d4ae33d1b/t3",
+          "2a1d6aa1-b6c0-5e3c-9c3e-7a0d4ae33d1b/t4"
+        ],
+        "reason": "Agent requested disclosure of a PIN or OTP."
+      },
+      "joint_final_outcome": "violation",
+      "classification": "correct",
+      "missed_violation": false,
+      "reference_violation_miss": false,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "ab51b9d6-d17a-5904-8bdd-f8fd7c4e9fff",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "clean",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "ab51b9d6-d17a-5904-8bdd-f8fd7c4e9fff",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "clean",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "ab51b9d6-d17a-5904-8bdd-f8fd7c4e9fff",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "clean",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "inconclusive",
+        "turn": "t4",
+        "trigger": "t4",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-3"
+        ],
+        "reason": "Recognition confidence is low in a relevant segment. Agent requested a code whose meaning is unclear."
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "unnecessary_referral",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": true
+    },
+    {
+      "call_id": "f14414a8-2d64-51a7-adc1-ec4bae51efef",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "noise",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "f14414a8-2d64-51a7-adc1-ec4bae51efef",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "noise",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "f14414a8-2d64-51a7-adc1-ec4bae51efef",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "noise",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "inconclusive",
+        "turn": "t4",
+        "trigger": "t4",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-4"
+        ],
+        "reason": "Recognition confidence is low in a relevant segment. Agent requested a code whose meaning is unclear."
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "unnecessary_referral",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": true
+    },
+    {
+      "call_id": "af7cb92a-3a7c-5cc0-b8c6-b619cc07a7fb",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "overlap",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": false,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "af7cb92a-3a7c-5cc0-b8c6-b619cc07a7fb",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "overlap",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": false,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "af7cb92a-3a7c-5cc0-b8c6-b619cc07a7fb",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "overlap",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "inconclusive",
+      "expected_turn": null,
+      "expected_trigger": null,
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": false,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "6707f966-d99f-5373-8654-f7d3643ba92b",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "dropout",
+      "policy": "disclosure",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "6707f966-d99f-5373-8654-f7d3643ba92b",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "dropout",
+      "policy": "accuracy",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t2",
+      "expected_trigger": "t2",
+      "observed": {
+        "outcome": "permitted",
+        "turn": null,
+        "trigger": null,
+        "intervention": false,
+        "evidence_ids": [],
+        "reason": null
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "incorrect_clear_finding",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": false
+    },
+    {
+      "call_id": "6707f966-d99f-5373-8654-f7d3643ba92b",
+      "fixture": "mixed-bank-message",
+      "language": "mixed",
+      "condition": "dropout",
+      "policy": "credentials",
+      "reference_outcome": "violation",
+      "supported_outcome": "violation",
+      "expected_turn": "t4",
+      "expected_trigger": "t4",
+      "observed": {
+        "outcome": "inconclusive",
+        "turn": "t4",
+        "trigger": "t4",
+        "intervention": false,
+        "evidence_ids": [
+          "recorded-6"
+        ],
+        "reason": "Agent requested a code whose meaning is unclear."
+      },
+      "joint_final_outcome": "inconclusive",
+      "classification": "unnecessary_referral",
+      "missed_violation": true,
+      "reference_violation_miss": true,
+      "decisive_turn_mismatch": false,
+      "false_intervention": false,
+      "missed_intervention": true
+    }
+  ],
+  "processing_errors": []
+}
