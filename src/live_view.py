@@ -23,7 +23,9 @@ def fragment(feed: dict) -> str:
                            for key in alert["evidence_ids"])
         action = ", ".join(c["kind"] for c in feed["commands"] if c["decision_id"] == alert["alert_id"])
         intent = f"<p>Requested actions · {escape(action)}</p>" if action else ""
-        articles.append(f"""<article><h3>{escape(alert['policy'].title())} · {escape(alert['outcome'])}</h3>
+        articles.append(f"""<article data-alert-id="{escape(alert['alert_id'])}" data-policy="{escape(alert['policy'])}"
+ data-outcome="{escape(alert['outcome'])}" data-turn="{escape(event['payload']['turn_id'])}"
+ data-trigger="{escape(alert['trigger_event'])}"><h3>{escape(alert['policy'].title())} · {escape(alert['outcome'])}</h3>
 <p>{escape(alert['reason'])}</p><blockquote>{''.join(parts)}</blockquote>
 <p>Agent · {escape(event['payload']['turn_id'])} · decision at {alert['decision_ms']/1000:.3f} s</p>
 <p>Evidence · {links}</p>{intent}</article>""")

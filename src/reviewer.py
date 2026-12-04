@@ -9,7 +9,7 @@ import re
 from socketserver import ThreadingMixIn
 import sqlite3
 from urllib.parse import parse_qs, quote
-from wsgiref.simple_server import WSGIServer, make_server
+from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 
 from .final_review import Report, report_for
 from .live import RULE_VERSION, live_feed
@@ -206,5 +206,5 @@ class ReviewerServer(ThreadingMixIn, WSGIServer):
     daemon_threads = True
 
 
-def server(path: Path, default_id: str, port: int, examples=()):
-    return make_server("127.0.0.1", port, partial(respond, path, default_id, examples=examples), ReviewerServer)
+def server(path: Path, default_id: str, port: int, examples=(), handler=WSGIRequestHandler):
+    return make_server("127.0.0.1", port, partial(respond, path, default_id, examples=examples), ReviewerServer, handler)

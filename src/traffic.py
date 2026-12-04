@@ -1,0 +1,299 @@
+"""Exercise real receipt intake, CPU review, and the browser's HTTP polling contract."""
+
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from datetime import datetime, timezone
+from html import unescape
+import json
+import os
+from pathlib import Path
+import platform
+from queue import Empty, Queue
+import re
+import sqlite3
+from threading import Event, Thread
+from time import perf_counter, process_time
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+from wsgiref.simple_server import WSGIRequestHandler
+
+from .final_queue import EVIDENCE_WAIT_MS, attach_recording
+from .final_worker import review_worker
+from .ingestion import accept
+from .reviewer import server
+from .simulator import deliver
+from .storage import journal
+from .traffic_inputs import traffic_inputs
+from .traffic_summary import alert_metrics, distribution, interval_results, matched_reports, reconcile_alerts, recovery, report_metrics
+
+POLL_SECONDS = .350
+CLIENT_THREADS = 16
+SUMMARY_POLL_SECONDS = .125
+SAMPLE_SECONDS = 1
+ALERT = re.compile(r'<article data-alert-id="([^"]*)" data-policy="([^"]*)"\s+data-outcome="([^"]*)" '
+                   r'data-turn="([^"]*)"\s+data-trigger="([^"]*)">')
+BACKLOG = """SELECT count(*), count(r.call_id), count(r.call_id)-count(a.call_id)
+             FROM final_jobs j LEFT JOIN recordings r USING(call_id) LEFT JOIN recording_results a USING(call_id)
+             WHERE requested>published"""
+REPORTS = """SELECT r.rowid,r.call_id,COALESCE(json_extract(r.body,'$.audio.status'),'none')
+             FROM final_reports r JOIN final_jobs j USING(call_id)
+             WHERE r.rowid>? AND j.published=r.generation AND j.requested=j.published ORDER BY r.rowid"""
+
+
+class QuietRequests(WSGIRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+def poll_live(url: str, origin: float) -> tuple:
+    started = perf_counter() - origin
+    try:
+        with urlopen(Request(url, headers={"Accept": "text/html"}), timeout=2) as response:
+            page = response.read().decode("utf-8")
+        found = []
+        for match in ALERT.findall(page):
+            alert_id, policy, outcome, turn, trigger = map(unescape, match)
+            found.append((alert_id, (policy, outcome, turn, trigger.rsplit("/", 1)[-1])))
+        return started, perf_counter()-origin, found, None
+    except (OSError, URLError, ValueError) as error:
+        if isinstance(error, HTTPError):
+            error.close()
+            label = str(error.code)
+        else:
+            label = type(error).__name__
+        return started, perf_counter()-origin, [], label
+
+
+def offer(calls, clock, queue, updates, stop):
+    planned = sorted((case.start + (receipt.received_ms/1000 if receipt else 0), case.replay.call.call_id,
+                      receipt.sequence if receipt else 0, case, receipt)
+                     for case in calls for receipt in (None, *case.replay.events))
+    for due, _, _, case, receipt in planned:
+        if stop.wait(max(0, due-clock())):
+            return
+        at = clock()
+        updates.put(("offered", case, receipt, at, due))
+        if receipt:
+            queue.put((case, receipt))
+
+
+def consume(path, clock, queue, updates, stop):
+    with journal(path) as db:
+        while not stop.is_set():
+            try:
+                case, receipt = queue.get(timeout=.05)
+            except Empty:
+                continue
+            begun = clock()
+            call = case.replay.call
+            try:
+                if receipt.kind == "completed" and case.recording:
+                    attach_recording(db, call.call_id, Path(case.recording), ("agent", "borrower"))
+                delivered = deliver(db, call, receipt) if case.pair is None and call.scenario == "mixed-request" else True
+                if call.scenario != "mixed-request":
+                    accept(db, call, receipt)
+                updates.put(("done", case, receipt, clock(), (begun, delivered, None)))
+            except (OSError, ValueError, RuntimeError, sqlite3.Error) as error:
+                updates.put(("done", case, receipt, clock(), (begun, False, str(error))))
+
+
+class TrafficRun:
+    def __init__(self, calls, origin):
+        self.calls = calls
+        self.origin = origin
+        self.arrivals = {}
+        self.seen = {}
+        self.counters = Counter()
+        self.errors = []
+        self.intake_wait = []
+        self.intake_service = []
+        self.schedule_slip = []
+        self.samples = []
+        self.live = {}
+        self.final = {}
+        self.cursor = 0
+        self.call_rows = {
+            case.replay.call.call_id: {
+                "call_id": case.replay.call.call_id, "fixture": case.replay.call.scenario,
+                "language": case.replay.call.language, "start_interval": case.interval,
+                "pair": case.pair, "path": "recording" if case.recording else "transcript",
+                "duration_ms": case.replay.events[-1].occurred_ms,
+                "offered_s": None, "end_received_s": None, "end_committed_s": None, "turn_commits_s": [],
+            } for case in calls
+        }
+
+    def seconds(self):
+        return perf_counter()-self.origin
+
+    def gather(self, updates):
+        while True:
+            try:
+                kind, case, receipt, at, detail = updates.get_nowait()
+            except Empty:
+                break
+            key = case.replay.call.call_id
+            row = self.call_rows[key]
+            if receipt is None:
+                row["offered_s"] = at
+                self.live[key] = (at, None)
+                self.counters["offered"] += 1
+                continue
+            index = (key, receipt.event_id.rsplit("/", 1)[-1])
+            if kind == "offered":
+                self.counters["receipt_offered"] += 1
+                self.arrivals[index] = at
+                self.schedule_slip.append((at-detail)*1000)
+                if receipt.kind == "completed":
+                    row["end_received_s"] = at
+                continue
+            begun, delivered, error = detail
+            self.counters["receipt_processed"] += 1
+            self.intake_wait.append((begun-self.arrivals[index])*1000)
+            self.intake_service.append((at-begun)*1000)
+            if error:
+                self.errors.append({"call_id": key, "receipt": receipt.event_id, "error": error})
+            if receipt.kind == "turn" and delivered:
+                row["turn_commits_s"].append(at)
+            if receipt.kind == "completed" and delivered:
+                row["end_committed_s"] = at
+                self.counters["completed"] += 1
+
+    def poll(self, pool, root, now):
+        for key, (eligible, task) in list(self.live.items()):
+            if task is not None:
+                if not task.done():
+                    continue
+                started, visible, found, error = task.result()
+                self.counters["http_polls"] += 1
+                if error:
+                    self.counters[f"http_{error}"] += 1
+                for identifier, alert in found:
+                    observed = self.seen.setdefault(key, {})
+                    observed.setdefault(alert, (visible, identifier))
+                    # Identical logical alerts with distinct durable IDs are extra deliveries.
+                    if observed[alert][1] != identifier:
+                        observed.setdefault((*alert[:3], f"{alert[3]}#duplicate:{identifier}"), (visible, identifier))
+                completed = self.call_rows[key]["end_committed_s"]
+                if not error and completed is not None and started >= completed:
+                    del self.live[key]
+                    continue
+                eligible = visible + POLL_SECONDS
+                self.live[key] = (eligible, None)
+            if now >= eligible:
+                task = pool.submit(poll_live, f"{root}/api/live/{key}", self.origin)
+                self.live[key] = (eligible, task)
+
+    def collect_final(self, reader):
+        for sequence, key, status in reader.execute(REPORTS, (self.cursor,)).fetchall():
+            self.cursor = sequence
+            self.final.setdefault(key, (self.seconds(), status))
+
+    def sample(self, reader, cpu_origin):
+        pending, recorded, recognition = reader.execute(BACKLOG).fetchone()
+        self.samples.append({"at_s": self.seconds(), "process_cpu_s": process_time()-cpu_origin,
+                             "offered_calls": self.counters["offered"], "completed_calls": self.counters["completed"],
+                             "active_calls": self.counters["offered"]-self.counters["completed"],
+                             "live_backlog": self.counters["receipt_offered"]-self.counters["receipt_processed"],
+                             "final_backlog": pending, "recording_backlog": recorded,
+                             "recordings_awaiting_recognition": recognition,
+                             "observer_pending_requests": sum(task is not None for _, task in self.live.values())})
+
+    def result(self, intervals, horizon):
+        rows = list(self.call_rows.values())
+        for row in rows:
+            visible, state = self.final.get(row["call_id"], (None, None))
+            received = row["end_received_s"]
+            row["visible_s"] = visible
+            row["status"] = "unfinished" if visible is None else "failed" if state == "failed" else "ready"
+            row["latency_ms"] = round((visible-received)*1000, 3) if visible is not None and received is not None else None
+        alerts, extras = reconcile_alerts(self.calls, self.arrivals, self.seen)
+        return {
+            "alert_summary": alert_metrics(alerts, [a for a in alerts if a["latency_ms"] is not None], extras),
+            "credential_stages": {outcome: alert_metrics(
+                [a for a in alerts if a["policy"] == "credentials" and a["outcome"] == outcome],
+                [a for a in alerts if a["policy"] == "credentials" and a["outcome"] == outcome and a["latency_ms"] is not None],
+                [a for a in extras if a["policy"] == "credentials" and a["outcome"] == outcome])
+                for outcome in ("flagged", "violation")},
+            "intervals": interval_results(intervals, rows, alerts, extras, self.samples, horizon),
+            "final_reports": {path: report_metrics([row for row in rows if row["path"] == path])
+                              for path in ("transcript", "recording")},
+            "matched_reports": matched_reports(rows),
+            "mix": dict(Counter(row["language"] for row in rows)),
+            "duration_ms": dict(Counter(row["duration_ms"] for row in rows)),
+            "intake_queue_wait": distribution(self.intake_wait), "intake_service": distribution(self.intake_service),
+            "arrival_jitter": distribution(self.schedule_slip),
+            "recovery": recovery(self.samples, intervals), "samples": self.samples,
+            "observed_seconds": horizon, "http_and_intake": dict(self.counters),
+            "errors": self.errors, "calls": rows, "expected_alerts": alerts, "extra_alerts": extras,
+        }
+
+
+def run_traffic(path: Path, model_dir: Path, intervals, seed: int, drain: float) -> dict:
+    if not 0 < drain <= 600:
+        raise ValueError("Drain window must be positive and at most 600 seconds")
+    calls, hashes = traffic_inputs(intervals, seed)
+    if not calls:
+        raise ValueError("Expected at least one scheduled call")
+    with journal(path) as db:
+        if db.execute("SELECT 1 FROM calls LIMIT 1").fetchone():
+            raise ValueError("Traffic benchmark requires a fresh journal")
+        sqlite_mode, = db.execute("PRAGMA journal_mode").fetchone()
+    with (server(path, "", 0, handler=QuietRequests) as http, review_worker(path, model_dir),
+          closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as reader,
+          ThreadPoolExecutor(max_workers=CLIENT_THREADS) as pollers):
+        web = Thread(target=http.serve_forever, daemon=True)
+        web.start()
+        root = f"http://127.0.0.1:{http.server_port}"
+        cpu_origin = process_time()
+        run = TrafficRun(calls, perf_counter())
+        stop = Event()
+        queue, updates = Queue(), Queue()
+        writer = Thread(target=consume, args=(path, run.seconds, queue, updates, stop), daemon=True)
+        producer = Thread(target=offer, args=(calls, run.seconds, queue, updates, stop), daemon=True)
+        writer.start()
+        producer.start()
+        next_sample = next_final = 0
+        offering_seconds = sum(i[2] for i in intervals)
+        last_offer = max(c.start + c.replay.events[-1].received_ms/1000 for c in calls)
+        deadline = max(offering_seconds, last_offer) + drain
+        try:
+            while run.seconds() < deadline:
+                now = run.seconds()
+                run.gather(updates)
+                run.poll(pollers, root, now)
+                if now >= next_final:
+                    run.collect_final(reader)
+                    next_final = now + SUMMARY_POLL_SECONDS
+                if now >= next_sample:
+                    run.sample(reader, cpu_origin)
+                    next_sample += SAMPLE_SECONDS
+                if now >= offering_seconds and not producer.is_alive() and len(run.final) == len(calls) and not run.live:
+                    break
+                stop.wait(.015)
+            horizon = run.seconds()
+            run.gather(updates)
+            run.sample(reader, cpu_origin)
+            result = run.result(intervals, horizon)
+        finally:
+            stop.set()
+            producer.join(timeout=1)
+            writer.join(timeout=3)
+            http.shutdown()
+            web.join(timeout=1)
+    audio_info = reader_settings(path)
+    return {"version": 1, "seed": seed, "manifest_sha256": hashes, "sqlite_mode": sqlite_mode,
+            "offering_seconds": offering_seconds, "last_completion_planned_s": last_offer,
+            "max_drain_seconds": drain, "live_poll_ms": int(POLL_SECONDS*1000),
+            "live_client_threads": CLIENT_THREADS, "final_observation_poll_ms": int(SUMMARY_POLL_SECONDS*1000),
+            "evidence_wait_ms": EVIDENCE_WAIT_MS, "audio": audio_info,
+            "environment": {"platform": platform.platform(), "python": platform.python_version(),
+                            "sqlite": sqlite3.sqlite_version, "logical_processors": os.cpu_count(),
+                            "observed_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")},
+            **result}
+
+
+def reader_settings(path: Path) -> dict | None:
+    with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro", uri=True)) as db:
+        row = db.execute("SELECT body FROM recording_results WHERE json_extract(body,'$.status')='transcribed' LIMIT 1").fetchone()
+    return json.loads(row[0])["settings"] if row else None

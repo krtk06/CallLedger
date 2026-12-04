@@ -9,7 +9,7 @@ import wave
 
 from .contracts import Call, LoanFact, Receipt, Turn, Verification
 from .final_queue import attach_recording
-from .fixtures import ROOT
+from .fixtures import ROOT, Replay
 from .ingestion import accept
 from .live import RULE_VERSION
 
@@ -80,8 +80,7 @@ def recording_variant(layout: dict, spec: dict, condition: str, noise_seed: int,
     return output.getvalue(), channels, spans
 
 
-def replay_qualification(db, inputs: dict, identity: str, condition: str, audio: tuple[bytes, tuple[str, ...]] | None,
-                         audio_dir: Path) -> str:
+def qualification_replay(inputs: dict, identity: str, condition: str) -> Replay:
     sample = inputs["bases"][identity]
     call_id = str(uuid5(NAMESPACE_URL, f"yubi/heldout-v1/{inputs['seed']}/{identity}/{condition}/{RULE_VERSION}"))
     call = Call(call_id, identity, sample["language"], "heldout-synthetic-v1", RULE_VERSION, inputs["started_utc"],
@@ -93,11 +92,21 @@ def replay_qualification(db, inputs: dict, identity: str, condition: str, audio:
         speaker, text, *_ = turn
         slots.append((at, f"t{n}", "turn", Turn(f"t{n}", n, speaker, text)))
     ordered = sorted(slots, key=lambda slot: slot[0])
-    for sequence, (at, suffix, kind, payload) in enumerate(ordered, 1):
-        accept(db, call, Receipt(f"{call_id}/{suffix}", call_id, sequence, kind, at, at, payload))
+    events = [Receipt(f"{call_id}/{suffix}", call_id, sequence, kind, at, at, payload)
+              for sequence, (at, suffix, kind, payload) in enumerate(ordered, 1)]
+    events.append(Receipt(f"{call_id}/end", call_id, len(events)+1, "completed", 24000, 24000, None))
+    return Replay(call, tuple(events))
+
+
+def replay_qualification(db, inputs: dict, identity: str, condition: str, audio: tuple[bytes, tuple[str, ...]] | None,
+                         audio_dir: Path) -> str:
+    replay = qualification_replay(inputs, identity, condition)
+    call_id = replay.call.call_id
+    for event in replay.events[:-1]:
+        accept(db, replay.call, event)
     if audio:
         path = audio_dir / f"{call_id}.wav"
         path.write_bytes(audio[0])
         attach_recording(db, call_id, path, audio[1])
-    accept(db, call, Receipt(f"{call_id}/end", call_id, len(slots)+1, "completed", 24000, 24000, None))
+    accept(db, replay.call, replay.events[-1])
     return call_id
