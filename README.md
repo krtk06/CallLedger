@@ -2,15 +2,23 @@
 
 Audit synthetic repayment reminder calls as transcript turns and evidence arrive. The local reviewer shows the original words, the reason for each alert, and the evidence available at that point.
 
+## Review the human handoff
+
+```sh
+python -m src handoff
+```
+
+The browser opens the delayed-answer example. Under **Handoff examples**, choose any of the six outcomes to compare the same OTP request. **Human handoff** links the request to the observed pause, queue, offer, response and eventual outcome. The unavailable/wait example holds the borrower in the queue. The two accepted offers each create one callback. The simulation runs locally without telephony credentials. [Handoff verification](docs/verification/local-handoff.md)
+
 ## Review a live call
 
 ```sh
 python -m src live
 ```
 
-The browser opens on “Which code did you receive?” with an ambiguity flag. Press Enter in the terminal to deliver the Hindi clarification. The reviewer shows the linked OTP violation and the requested pause and transfer while the call is open. Press Enter again to deliver completion. Ctrl+C stops the server. Restarting resumes the same call. Choose an unused `--seed` or `--db` path to watch it from the beginning again.
+The browser opens on “Which code did you receive?” with an ambiguity flag. Press Enter in the terminal to deliver the Hindi clarification. The simulator pauses the voice agent and starts one transfer. Continue pressing Enter to observe queue entry, suppression of a scheduled agent turn, the operator's answer and call completion. Ctrl+C stops the server. Restarting resumes from the last consumed input, including a suppressed turn. Choose an unused `--seed` or `--db` path to watch it from the beginning again.
 
-Use `--conversation roman-warning` to run the safe ending in Romanized Hindi. Use `python -m src live --scenario b --verification delayed --loan delayed` to step through a disclosure and a date mismatch while records arrive. Select an evidence link in the browser to inspect its receipt. Phase 2 persists requested actions. The handoff simulator is scheduled for Phase 3. [Live audit verification](docs/verification/live-audit.md)
+Use `python -m src live --handoff rejected-accept` to step through the rejected transfer and immediate callback offer. The other handoff choices are `answered`, `unavailable-accept`, `unavailable-wait`, `rejected-decline` and `rejected-silence`. Use `--conversation roman-warning` for the safe ending in Romanized Hindi. Use `python -m src live --scenario b --verification delayed --loan delayed` to step through a disclosure and a date mismatch while records arrive. [Live audit verification](docs/verification/live-audit.md)
 
 ## Run the sample
 
@@ -22,14 +30,14 @@ python -m src
 
 The command opens the sample report on loopback at port 8765. The terminal prints its direct URL. Press Ctrl+C to stop. Python imports the source directly and uses its bundled SQLite library. There are no external packages, build tools, model downloads, recordings or network services to provision. The bundled English fixture is under 1 KiB. Cold-start timing assumes Python and a browser are already installed.
 
-The sample contains three turns and a completion event at 7.2 simulated seconds. The seed selects the identity of a replay of this fixed conversation. The default is 42. Run the same command again to inspect the same report. The journal lives in `.audit/demo.sqlite3`. For a fresh independent run, pass an unused database path with `--db`. Use `--no-browser` to open the printed URL yourself and `--port 0` to choose an available port.
+The sample opens the original three-turn report, completed at 7.2 simulated seconds, with links to six handoff replays. The seed selects the identity of each replay and defaults to 42. Run the same command again to inspect the same reports. The journal lives in `.audit/demo.sqlite3`. For a fresh independent run, pass an unused database path with `--db`. Use `--no-browser` to open the printed URL yourself and `--port 0` to choose an available port.
 
 ## Run checks and measurements
 
 | Command | Current scope |
 |---|---|
 | `python -m unittest discover -v` | Cumulative regression suite from the repository root. A failure returns a nonzero exit status. |
-| `python -m src evaluate` | Check the original sample, live decisions across 36 evidence variants, and turn-level outcomes and interventions for 27 labeled English, Hindi and mixed-language calls. A discrepancy returns a failing exit status. |
+| `python -m src evaluate` | Check the original sample, 36 evidence variants, 27 labeled multilingual calls and six handoff traces. Each handoff is delivered twice. A discrepancy returns a failing exit status. |
 | `python -m src contracts` | Inspect two scripted decision revisions, their linked evidence and the exact history available to each. Repeating the command reuses the same journal. |
 | `python -m src benchmark` | Time one fresh sample replay from fixture loading through report assembly with a monotonic clock. |
 

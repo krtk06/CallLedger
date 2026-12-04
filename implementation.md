@@ -1,6 +1,6 @@
 # Yubi voice agent safety audit — implementation plan
 
-**Status** — Phase 2 verified and ready for review. [Live audit results](./docs/verification/live-audit.md).
+**Status** — Phase 3 verified and ready for review. [Local handoff results](./docs/verification/local-handoff.md).
 
 **Deliverable** — A reproducible local audit of loan repayment reminder calls for Yubi’s fourth campus challenge. A reviewer must be able to trace an alert from the words the agent used through any intervention, final report and human assessment. A quality engineer must be able to reproduce the same scenario across releases and inspect observed policy trends.
 
@@ -115,8 +115,8 @@ Apply these checks to the integrated application as it exists at the end of each
 
 **Input:** Confirmed credential decisions from Phase 2. **Output:** An observable, replay-safe local handoff.
 
-- [ ] **P3.01** Persist the triggering decision and pending control action together. Apply the pause before the next simulated agent utterance and immediately initiate transfer. Use stable command identities on retries. Retain the request, queue entry, rejection, connection, offer and borrower response as distinct events.
-- [ ] **P3.02** Drive the following state transitions with deterministic operator and borrower inputs. Only the simulator’s observed connection counts as a successful handoff.
+- [x] **P3.01** Persist the triggering decision and pending control action together. Apply the pause before the next simulated agent utterance and immediately initiate transfer. Use stable command identities on retries. Retain the request, queue entry, rejection, connection, offer and borrower response as distinct events.
+- [x] **P3.02** Drive the following state transitions with deterministic operator and borrower inputs. Only the simulator’s observed connection counts as a successful handoff.
 
 | Input after a qualifying request | Expected trace or state |
 |---|---|
@@ -125,11 +125,11 @@ Apply these checks to the integrated application as it exists at the end of each
 | No operator, borrower waits | Retain the queue entry and pause. Zero callbacks. |
 | Service rejects before queue entry | Record rejection → offer callback immediately with agent paused. Acceptance creates one request. Refusal or silence creates zero. |
 
-- [ ] **P3.03** Replay the detection, rejection and acceptance events, including a simulated retry between command persistence and acknowledgment. Assert one transfer attempt and the same callback count. Expose the causal turn and ordered trace to final review.
+- [x] **P3.03** Replay the detection, rejection and acceptance events, including a simulated retry between command persistence and acknowledgment. Assert one transfer attempt and the same callback count. Expose the causal turn and ordered trace to final review.
 
 **Exit check:** The same credential request demonstrates all branches locally without telephony credentials. No replay resumes agent speech while transfer is pending or duplicates an external action.
 
-- [ ] **P3.04** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the passing results for this revision.
+- [x] **P3.04** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the [passing results for this revision](./docs/verification/local-handoff.md).
 
 ### Phase 4 — Build final review and recording support
 
