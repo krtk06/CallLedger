@@ -1,6 +1,6 @@
 # Yubi voice agent safety audit — implementation plan
 
-**Status** — Phase 6 verified and ready for review. [Held-out correctness results](./docs/verification/correctness-evaluation.md).
+**Status** — Phase 7 verified and ready for review. The steady-rate samples met the live alert target. The burst and 10× limits are recorded. [Capacity and deadline results](./docs/verification/capacity.md).
 
 **Deliverable** — A reproducible local audit of loan repayment reminder calls for Yubi’s fourth campus challenge. A reviewer must be able to trace an alert from the words the agent used through any intervention, final report and human assessment. A quality engineer must be able to reproduce the same scenario across releases and inspect observed policy trends.
 
@@ -174,16 +174,16 @@ Apply these checks to the integrated application as it exists at the end of each
 
 **Input:** Qualified evaluator, fixed scenarios and working reviewer interface. **Output:** Reproducible benchmark results and two evidence-based deadlines.
 
-- [ ] **P7.01** Build an open-loop scheduler that starts calls at the offered rate regardless of auditor throughput. Fix call lengths, turns, internal event spacing, language mix, recording share and evidence delays across runs. Sample actual queue depth and active calls over wall-clock time.
-- [ ] **P7.02** Run 100,000 / 86,400 ≈ 1.16 starts/s and 100,000 / 36,000 ≈ 2.78 starts/s. Then start at 2.78/s, increase to a declared burst rate for a declared duration, and return to 2.78/s. Publish actual duration and volume. Label daily projections from shorter runs as extrapolations.
-- [ ] **P7.03** For each interval, count offered and completed calls, turns/s, active calls and both live and final backlogs. Report peak backlog, recovery time to pre-burst depth, or residual backlog at cutoff. Measure from receipt of the first sufficient turn until availability in the reviewer interface, including queueing and publication. Instrument the consumer to include any delivery or polling delay. Time an ambiguous flag and its escalation separately.
-- [ ] **P7.04** Reconcile expected and delivered alerts by call, policy and decisive turn. Publish misses, extra alerts, sample count, percentage within 1,000 ms and p95/p99. An empty alert sample has no measurable latency percentile. Report each phase’s measured result against the 95% target.
-- [ ] **P7.05** On the Intel Core i5-1240P, CPU only, replay matched transcript-only and recorded calls under documented concurrent load. Time call end to automated report availability, including waits, queueing and transcription. Publish median, p95, sample size, call durations, failures and unfinished jobs separately for each path. Record model, execution backend, workers, threads, available RAM and container limits. Measure human handling separately.
-- [ ] **P7.06** Set a deadline for each path from its observed distribution, state the workload and percentile it covers, and confirm it in a repeat run. Profile queue growth and resource use to identify the first likely bottleneck at 10× load. Explain a mitigation tied to that measurement and distinguish projected behavior from measured behavior.
+- [x] **P7.01** Build an open-loop scheduler that starts calls at the offered rate regardless of auditor throughput. Fix call lengths, turns, internal event spacing, language mix, recording share and evidence delays across runs. Sample actual queue depth and active calls over wall-clock time.
+- [x] **P7.02** Run 100,000 / 86,400 ≈ 1.16 starts/s and 100,000 / 36,000 ≈ 2.78 starts/s. Then start at 2.78/s, increase to a declared burst rate for a declared duration, and return to 2.78/s. Publish actual duration and volume. Label daily projections from shorter runs as extrapolations.
+- [x] **P7.03** For each interval, count offered and completed calls, turns/s, active calls and both live and final backlogs. Report peak backlog, recovery time to pre-burst depth, or residual backlog at cutoff. Measure from receipt of the first sufficient turn until availability in the reviewer interface, including queueing and publication. Instrument the consumer to include any delivery or polling delay. Time an ambiguous flag and its escalation separately.
+- [x] **P7.04** Reconcile expected and delivered alerts by call, policy and decisive turn. Publish misses, extra alerts, sample count, percentage within 1,000 ms and p95/p99. An empty alert sample has no measurable latency percentile. Report each phase’s measured result against the 95% target.
+- [x] **P7.05** On the Intel Core i5-1240P, CPU only, replay matched transcript-only and recorded calls under documented concurrent load. Time call end to automated report availability, including waits, queueing and transcription. Publish median, p95, sample size, call durations, failures and unfinished jobs separately for each path. Record model, execution backend, workers, threads, available RAM and container limits. Measure human handling separately.
+- [x] **P7.06** Set a deadline for each path from its observed distribution, state the workload and percentile it covers, and confirm it in a repeat run. Profile queue growth and resource use to identify the first likely bottleneck at 10× load. Explain a mitigation tied to that measurement and distinguish projected behavior from measured behavior.
 
 **Exit check:** A reader can reproduce the offered workload, evaluate coverage alongside latency, and trace each deadline to measurements. If a target fails, identify the constrained stage, repeat after a targeted change and retain both results.
 
-- [ ] **P7.07** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the passing results for this revision.
+- [x] **P7.07** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the [passing results for this revision](./docs/verification/capacity.md).
 
 ### Phase 8 — Package and rehearse the submission
 

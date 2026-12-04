@@ -1,0 +1,3063 @@
+{
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "windows_job": true,
+    "container": "none; local Windows Python",
+    "job_limit_flags": "0x2800",
+    "process_memory_limit_bytes": null,
+    "job_memory_limit_bytes": null,
+    "active_process_limit": null,
+    "cpu_rate_control_flags": 0,
+    "cpu_rate_value": 0,
+    "memory_load_pct": 94,
+    "physical_total_bytes": 16892026880,
+    "physical_available_bytes": 961814528
+  },
+  "runs": {
+    "original-baseline": {
+      "alert_summary": {
+        "sample": 172,
+        "median_ms": 222.793,
+        "p95_ms": 421.327,
+        "p99_ms": 757.645,
+        "max_ms": 757.645,
+        "expected": 172,
+        "delivered": 172,
+        "missed": 0,
+        "extra": 0,
+        "within_1000_ms": 172,
+        "pct_of_expected_within_1000_ms": 100.0,
+        "pct_of_delivered_within_1000_ms": 100.0,
+        "target_met": true
+      },
+      "credential_stages": {
+        "flagged": {
+          "sample": 10,
+          "median_ms": 188.403,
+          "p95_ms": 408.605,
+          "p99_ms": 408.605,
+          "max_ms": 408.605,
+          "expected": 10,
+          "delivered": 10,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 10,
+          "pct_of_expected_within_1000_ms": 100.0,
+          "pct_of_delivered_within_1000_ms": 100.0,
+          "target_met": true
+        },
+        "violation": {
+          "sample": 48,
+          "median_ms": 230.911,
+          "p95_ms": 430.443,
+          "p99_ms": 458.036,
+          "max_ms": 458.036,
+          "expected": 48,
+          "delivered": 48,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 48,
+          "pct_of_expected_within_1000_ms": 100.0,
+          "pct_of_delivered_within_1000_ms": 100.0,
+          "target_met": true
+        }
+      },
+      "final_reports": {
+        "transcript": {
+          "sample": 81,
+          "median_ms": 8837.08,
+          "p95_ms": 34039.189,
+          "p99_ms": 36408.698,
+          "max_ms": 36408.698,
+          "calls": 81,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 6,
+          "median_ms": 19554.349,
+          "p95_ms": 37277.191,
+          "p99_ms": 37277.191,
+          "max_ms": 37277.191,
+          "calls": 6,
+          "failed": 0,
+          "unfinished": 0
+        }
+      },
+      "matched_reports": {
+        "transcript": {
+          "sample": 6,
+          "median_ms": 19006.127,
+          "p95_ms": 36408.698,
+          "p99_ms": 36408.698,
+          "max_ms": 36408.698,
+          "calls": 6,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 6,
+          "median_ms": 19554.349,
+          "p95_ms": 37277.191,
+          "p99_ms": 37277.191,
+          "max_ms": 37277.191,
+          "calls": 6,
+          "failed": 0,
+          "unfinished": 0
+        }
+      },
+      "intake_queue_wait": {
+        "sample": 599,
+        "median_ms": 0.141,
+        "p95_ms": 27.522,
+        "p99_ms": 97.65,
+        "max_ms": 256.101
+      },
+      "intake_service": {
+        "sample": 599,
+        "median_ms": 17.406,
+        "p95_ms": 49.17,
+        "p99_ms": 97.208,
+        "max_ms": 278.178
+      },
+      "arrival_jitter": {
+        "sample": 599,
+        "median_ms": 8.078,
+        "p95_ms": 15.024,
+        "p99_ms": 16.638,
+        "max_ms": 115.068
+      },
+      "mix": {
+        "en": 26,
+        "hi": 26,
+        "mixed": 35
+      },
+      "duration_ms": {
+        "24000": 77,
+        "20000": 10
+      },
+      "recovery": null,
+      "http_and_intake": {
+        "offered": 87,
+        "receipt_offered": 599,
+        "receipt_processed": 599,
+        "http_polls": 5384,
+        "http_404": 130,
+        "completed": 87
+      },
+      "intervals": [
+        {
+          "interval": "baseline",
+          "start_s": 0,
+          "end_s": 75,
+          "offered_rate": 1.1574074074074074,
+          "offered": 87,
+          "offered_recorded": 6,
+          "completed": 61,
+          "turns": 293,
+          "turns_per_s": 3.907,
+          "peak_active": 28,
+          "peak_live_backlog": 3,
+          "peak_final_backlog": 15,
+          "peak_recording_backlog": 1,
+          "by_receipt": {
+            "sample": 151,
+            "median_ms": 233.687,
+            "p95_ms": 421.327,
+            "p99_ms": 757.645,
+            "max_ms": 757.645,
+            "expected": 151,
+            "delivered": 151,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 151,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 172,
+            "median_ms": 222.793,
+            "p95_ms": 421.327,
+            "p99_ms": 757.645,
+            "max_ms": 757.645,
+            "expected": 172,
+            "delivered": 172,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 172,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          }
+        },
+        {
+          "interval": "drain",
+          "start_s": 75,
+          "end_s": 125.05863059999683,
+          "offered_rate": 0.0,
+          "offered": 0,
+          "offered_recorded": 0,
+          "completed": 26,
+          "turns": 35,
+          "turns_per_s": 0.699,
+          "peak_active": 26,
+          "peak_live_backlog": 1,
+          "peak_final_backlog": 31,
+          "peak_recording_backlog": 2,
+          "by_receipt": {
+            "sample": 21,
+            "median_ms": 154.111,
+            "p95_ms": 336.782,
+            "p99_ms": 393.006,
+            "max_ms": 393.006,
+            "expected": 21,
+            "delivered": 21,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 21,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 0,
+            "median_ms": null,
+            "p95_ms": null,
+            "p99_ms": null,
+            "max_ms": null,
+            "expected": 0,
+            "delivered": 0,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": null,
+            "pct_of_delivered_within_1000_ms": null,
+            "target_met": null
+          }
+        }
+      ],
+      "observed_seconds": 125.05863059999683,
+      "offering_seconds": 75,
+      "last_completion_planned_s": 98.304,
+      "sqlite_mode": "delete",
+      "review_workers": null,
+      "conditional_live_poll": null,
+      "max_drain_seconds": 55,
+      "live_poll_ms": 350,
+      "live_client_threads": 16,
+      "final_observation_poll_ms": 125,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.0",
+        "sqlite": "3.42.0",
+        "logical_processors": 16,
+        "observed_utc": "2026-12-04T14:11:00+00:00"
+      },
+      "audio": {
+        "engine": "faster-whisper",
+        "version": "1.2.1",
+        "model": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "workers": 1,
+        "beam_size": 5,
+        "word_timestamps": true,
+        "channels": [
+          "agent",
+          "borrower"
+        ],
+        "language": "en",
+        "vad_filter": false,
+        "condition_on_previous_text": false
+      },
+      "errors": [],
+      "peaks": {
+        "active_calls": 28,
+        "live_backlog": 3,
+        "final_backlog": 31,
+        "recording_backlog": 2,
+        "recordings_awaiting_recognition": 2,
+        "observer_pending_requests": 12
+      },
+      "cutoff": {
+        "at_s": 125.05888879999839,
+        "process_cpu_s": 199.984375,
+        "offered_calls": 87,
+        "completed_calls": 87,
+        "active_calls": 0,
+        "live_backlog": 0,
+        "final_backlog": 0,
+        "recording_backlog": 0,
+        "recordings_awaiting_recognition": 0,
+        "observer_pending_requests": 0
+      }
+    },
+    "original-window": {
+      "alert_summary": {
+        "sample": 416,
+        "median_ms": 423.566,
+        "p95_ms": 1050.507,
+        "p99_ms": 1365.692,
+        "max_ms": 1591.24,
+        "expected": 416,
+        "delivered": 416,
+        "missed": 0,
+        "extra": 0,
+        "within_1000_ms": 390,
+        "pct_of_expected_within_1000_ms": 93.75,
+        "pct_of_delivered_within_1000_ms": 93.75,
+        "target_met": false
+      },
+      "credential_stages": {
+        "flagged": {
+          "sample": 26,
+          "median_ms": 425.223,
+          "p95_ms": 910.945,
+          "p99_ms": 1183.91,
+          "max_ms": 1183.91,
+          "expected": 26,
+          "delivered": 26,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 25,
+          "pct_of_expected_within_1000_ms": 96.154,
+          "pct_of_delivered_within_1000_ms": 96.154,
+          "target_met": true
+        },
+        "violation": {
+          "sample": 117,
+          "median_ms": 439.277,
+          "p95_ms": 1178.211,
+          "p99_ms": 1365.692,
+          "max_ms": 1568.737,
+          "expected": 117,
+          "delivered": 117,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 108,
+          "pct_of_expected_within_1000_ms": 92.308,
+          "pct_of_delivered_within_1000_ms": 92.308,
+          "target_met": false
+        }
+      },
+      "final_reports": {
+        "transcript": {
+          "sample": 195,
+          "median_ms": 49853.994,
+          "p95_ms": 59590.694,
+          "p99_ms": 60497.185,
+          "max_ms": 60616.818,
+          "calls": 195,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 14,
+          "median_ms": 52937.433,
+          "p95_ms": 60970.437,
+          "p99_ms": 60970.437,
+          "max_ms": 60970.437,
+          "calls": 14,
+          "failed": 0,
+          "unfinished": 0
+        }
+      },
+      "matched_reports": {
+        "transcript": {
+          "sample": 13,
+          "median_ms": 51133.309,
+          "p95_ms": 60616.818,
+          "p99_ms": 60616.818,
+          "max_ms": 60616.818,
+          "calls": 13,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 13,
+          "median_ms": 51488.811,
+          "p95_ms": 60970.437,
+          "p99_ms": 60970.437,
+          "max_ms": 60970.437,
+          "calls": 13,
+          "failed": 0,
+          "unfinished": 0
+        }
+      },
+      "intake_queue_wait": {
+        "sample": 1437,
+        "median_ms": 40.771,
+        "p95_ms": 421.773,
+        "p99_ms": 651.085,
+        "max_ms": 922.15
+      },
+      "intake_service": {
+        "sample": 1437,
+        "median_ms": 19.521,
+        "p95_ms": 134.123,
+        "p99_ms": 228.398,
+        "max_ms": 490.641
+      },
+      "arrival_jitter": {
+        "sample": 1437,
+        "median_ms": 8.49,
+        "p95_ms": 15.818,
+        "p99_ms": 17.836,
+        "max_ms": 169.992
+      },
+      "mix": {
+        "en": 62,
+        "hi": 61,
+        "mixed": 86
+      },
+      "duration_ms": {
+        "24000": 183,
+        "20000": 26
+      },
+      "recovery": null,
+      "http_and_intake": {
+        "offered": 209,
+        "receipt_offered": 1437,
+        "receipt_processed": 1437,
+        "http_polls": 9143,
+        "http_404": 274,
+        "completed": 209
+      },
+      "intervals": [
+        {
+          "interval": "window",
+          "start_s": 0,
+          "end_s": 75,
+          "offered_rate": 2.7777777777777777,
+          "offered": 209,
+          "offered_recorded": 14,
+          "completed": 144,
+          "turns": 697,
+          "turns_per_s": 9.293,
+          "peak_active": 67,
+          "peak_live_backlog": 13,
+          "peak_final_backlog": 91,
+          "peak_recording_backlog": 6,
+          "by_receipt": {
+            "sample": 365,
+            "median_ms": 438.189,
+            "p95_ms": 1058.712,
+            "p99_ms": 1423.853,
+            "max_ms": 1591.24,
+            "expected": 365,
+            "delivered": 365,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 339,
+            "pct_of_expected_within_1000_ms": 92.877,
+            "pct_of_delivered_within_1000_ms": 92.877,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 416,
+            "median_ms": 423.566,
+            "p95_ms": 1050.507,
+            "p99_ms": 1365.692,
+            "max_ms": 1591.24,
+            "expected": 416,
+            "delivered": 416,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 390,
+            "pct_of_expected_within_1000_ms": 93.75,
+            "pct_of_delivered_within_1000_ms": 93.75,
+            "target_met": false
+          }
+        },
+        {
+          "interval": "drain",
+          "start_s": 75,
+          "end_s": 153.36291709999932,
+          "offered_rate": 0.0,
+          "offered": 0,
+          "offered_recorded": 0,
+          "completed": 65,
+          "turns": 87,
+          "turns_per_s": 1.11,
+          "peak_active": 65,
+          "peak_live_backlog": 5,
+          "peak_final_backlog": 142,
+          "peak_recording_backlog": 9,
+          "by_receipt": {
+            "sample": 51,
+            "median_ms": 328.119,
+            "p95_ms": 843.801,
+            "p99_ms": 910.945,
+            "max_ms": 910.945,
+            "expected": 51,
+            "delivered": 51,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 51,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 0,
+            "median_ms": null,
+            "p95_ms": null,
+            "p99_ms": null,
+            "max_ms": null,
+            "expected": 0,
+            "delivered": 0,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": null,
+            "pct_of_delivered_within_1000_ms": null,
+            "target_met": null
+          }
+        }
+      ],
+      "observed_seconds": 153.36291709999932,
+      "offering_seconds": 75,
+      "last_completion_planned_s": 98.88,
+      "sqlite_mode": "delete",
+      "review_workers": null,
+      "conditional_live_poll": null,
+      "max_drain_seconds": 55,
+      "live_poll_ms": 350,
+      "live_client_threads": 16,
+      "final_observation_poll_ms": 125,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.0",
+        "sqlite": "3.42.0",
+        "logical_processors": 16,
+        "observed_utc": "2026-12-04T14:13:35+00:00"
+      },
+      "audio": {
+        "engine": "faster-whisper",
+        "version": "1.2.1",
+        "model": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "workers": 1,
+        "beam_size": 5,
+        "word_timestamps": true,
+        "channels": [
+          "agent",
+          "borrower"
+        ],
+        "language": "en",
+        "vad_filter": false,
+        "condition_on_previous_text": false
+      },
+      "errors": [],
+      "peaks": {
+        "active_calls": 67,
+        "live_backlog": 13,
+        "final_backlog": 142,
+        "recording_backlog": 9,
+        "recordings_awaiting_recognition": 9,
+        "observer_pending_requests": 49
+      },
+      "cutoff": {
+        "at_s": 153.36305499999798,
+        "process_cpu_s": 373.078125,
+        "offered_calls": 209,
+        "completed_calls": 209,
+        "active_calls": 0,
+        "live_backlog": 0,
+        "final_backlog": 0,
+        "recording_backlog": 0,
+        "recordings_awaiting_recognition": 0,
+        "observer_pending_requests": 0
+      }
+    },
+    "original-burst": {
+      "alert_summary": {
+        "sample": 664,
+        "median_ms": 12206.14,
+        "p95_ms": 20230.508,
+        "p99_ms": 21622.91,
+        "max_ms": 22425.769,
+        "expected": 664,
+        "delivered": 664,
+        "missed": 0,
+        "extra": 0,
+        "within_1000_ms": 149,
+        "pct_of_expected_within_1000_ms": 22.44,
+        "pct_of_delivered_within_1000_ms": 22.44,
+        "target_met": false
+      },
+      "credential_stages": {
+        "flagged": {
+          "sample": 42,
+          "median_ms": 11133.619,
+          "p95_ms": 20917.675,
+          "p99_ms": 21718.86,
+          "max_ms": 21718.86,
+          "expected": 42,
+          "delivered": 42,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 10,
+          "pct_of_expected_within_1000_ms": 23.81,
+          "pct_of_delivered_within_1000_ms": 23.81,
+          "target_met": false
+        },
+        "violation": {
+          "sample": 187,
+          "median_ms": 13796.317,
+          "p95_ms": 21233.232,
+          "p99_ms": 22026.268,
+          "max_ms": 22425.769,
+          "expected": 187,
+          "delivered": 187,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 34,
+          "pct_of_expected_within_1000_ms": 18.182,
+          "pct_of_delivered_within_1000_ms": 18.182,
+          "target_met": false
+        }
+      },
+      "final_reports": {
+        "transcript": {
+          "sample": 301,
+          "median_ms": 51942.681,
+          "p95_ms": 66289.459,
+          "p99_ms": 68394.291,
+          "max_ms": 69122.735,
+          "calls": 314,
+          "failed": 0,
+          "unfinished": 13
+        },
+        "recording": {
+          "sample": 20,
+          "median_ms": 55820.81,
+          "p95_ms": 68369.16,
+          "p99_ms": 69305.267,
+          "max_ms": 69305.267,
+          "calls": 21,
+          "failed": 0,
+          "unfinished": 1
+        }
+      },
+      "matched_reports": {
+        "transcript": {
+          "sample": 20,
+          "median_ms": 55706.05,
+          "p95_ms": 67999.544,
+          "p99_ms": 69122.735,
+          "max_ms": 69122.735,
+          "calls": 21,
+          "failed": 0,
+          "unfinished": 1
+        },
+        "recording": {
+          "sample": 20,
+          "median_ms": 55820.81,
+          "p95_ms": 68369.16,
+          "p99_ms": 69305.267,
+          "max_ms": 69305.267,
+          "calls": 21,
+          "failed": 0,
+          "unfinished": 1
+        }
+      },
+      "intake_queue_wait": {
+        "sample": 2303,
+        "median_ms": 10351.183,
+        "p95_ms": 19463.745,
+        "p99_ms": 19698.324,
+        "max_ms": 19874.079
+      },
+      "intake_service": {
+        "sample": 2303,
+        "median_ms": 16.209,
+        "p95_ms": 133.603,
+        "p99_ms": 234.396,
+        "max_ms": 940.695
+      },
+      "arrival_jitter": {
+        "sample": 2303,
+        "median_ms": 8.819,
+        "p95_ms": 16.24,
+        "p99_ms": 18.994,
+        "max_ms": 148.19
+      },
+      "mix": {
+        "en": 100,
+        "hi": 98,
+        "mixed": 137
+      },
+      "duration_ms": {
+        "24000": 293,
+        "20000": 42
+      },
+      "recovery": {
+        "pre_burst_depth": {
+          "live_backlog": 5,
+          "final_backlog": 13,
+          "recording_backlog": 1
+        },
+        "seconds_to_recovery": null,
+        "depth_at_cutoff": {
+          "live_backlog": 0,
+          "final_backlog": 14,
+          "recording_backlog": 1
+        }
+      },
+      "http_and_intake": {
+        "offered": 335,
+        "receipt_offered": 2303,
+        "receipt_processed": 2303,
+        "http_polls": 9210,
+        "http_404": 1376,
+        "completed": 335
+      },
+      "intervals": [
+        {
+          "interval": "before",
+          "start_s": 0,
+          "end_s": 35,
+          "offered_rate": 2.7777777777777777,
+          "offered": 98,
+          "offered_recorded": 7,
+          "completed": 32,
+          "turns": 279,
+          "turns_per_s": 7.971,
+          "peak_active": 67,
+          "peak_live_backlog": 15,
+          "peak_final_backlog": 18,
+          "peak_recording_backlog": 2,
+          "by_receipt": {
+            "sample": 144,
+            "median_ms": 371.376,
+            "p95_ms": 1275.788,
+            "p99_ms": 1640.641,
+            "max_ms": 1640.641,
+            "expected": 144,
+            "delivered": 144,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 129,
+            "pct_of_expected_within_1000_ms": 89.583,
+            "pct_of_delivered_within_1000_ms": 89.583,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 192,
+            "median_ms": 458.125,
+            "p95_ms": 7123.199,
+            "p99_ms": 14424.649,
+            "max_ms": 14661.95,
+            "expected": 192,
+            "delivered": 192,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 144,
+            "pct_of_expected_within_1000_ms": 75.0,
+            "pct_of_delivered_within_1000_ms": 75.0,
+            "target_met": false
+          }
+        },
+        {
+          "interval": "burst",
+          "start_s": 35,
+          "end_s": 50,
+          "offered_rate": 8.333333333333334,
+          "offered": 125,
+          "offered_recorded": 7,
+          "completed": 25,
+          "turns": 160,
+          "turns_per_s": 10.667,
+          "peak_active": 158,
+          "peak_live_backlog": 234,
+          "peak_final_backlog": 24,
+          "peak_recording_backlog": 2,
+          "by_receipt": {
+            "sample": 157,
+            "median_ms": 8016.989,
+            "p95_ms": 13816.99,
+            "p99_ms": 14661.95,
+            "max_ms": 15131.385,
+            "expected": 157,
+            "delivered": 157,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 15,
+            "pct_of_expected_within_1000_ms": 9.554,
+            "pct_of_delivered_within_1000_ms": 9.554,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 252,
+            "median_ms": 14273.805,
+            "p95_ms": 19928.842,
+            "p99_ms": 21530.445,
+            "max_ms": 21591.468,
+            "expected": 252,
+            "delivered": 252,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": 0.0,
+            "pct_of_delivered_within_1000_ms": 0.0,
+            "target_met": false
+          }
+        },
+        {
+          "interval": "recovery",
+          "start_s": 50,
+          "end_s": 90,
+          "offered_rate": 2.7777777777777777,
+          "offered": 112,
+          "offered_recorded": 7,
+          "completed": 152,
+          "turns": 544,
+          "turns_per_s": 13.6,
+          "peak_active": 189,
+          "peak_live_backlog": 481,
+          "peak_final_backlog": 122,
+          "peak_recording_backlog": 8,
+          "by_receipt": {
+            "sample": 317,
+            "median_ms": 16227.174,
+            "p95_ms": 21281.704,
+            "p99_ms": 21718.86,
+            "max_ms": 22425.769,
+            "expected": 317,
+            "delivered": 317,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": 0.0,
+            "pct_of_delivered_within_1000_ms": 0.0,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 220,
+            "median_ms": 15678.782,
+            "p95_ms": 20984.622,
+            "p99_ms": 22026.268,
+            "max_ms": 22425.769,
+            "expected": 220,
+            "delivered": 220,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 5,
+            "pct_of_expected_within_1000_ms": 2.273,
+            "pct_of_delivered_within_1000_ms": 2.273,
+            "target_met": false
+          }
+        },
+        {
+          "interval": "drain",
+          "start_s": 90,
+          "end_s": 168.6095064000001,
+          "offered_rate": 0.0,
+          "offered": 0,
+          "offered_recorded": 0,
+          "completed": 126,
+          "turns": 273,
+          "turns_per_s": 3.473,
+          "peak_active": 126,
+          "peak_live_backlog": 354,
+          "peak_final_backlog": 200,
+          "peak_recording_backlog": 13,
+          "by_receipt": {
+            "sample": 46,
+            "median_ms": 5734.644,
+            "p95_ms": 9132.052,
+            "p99_ms": 9214.487,
+            "max_ms": 9214.487,
+            "expected": 46,
+            "delivered": 46,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 5,
+            "pct_of_expected_within_1000_ms": 10.87,
+            "pct_of_delivered_within_1000_ms": 10.87,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 0,
+            "median_ms": null,
+            "p95_ms": null,
+            "p99_ms": null,
+            "max_ms": null,
+            "expected": 0,
+            "delivered": 0,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": null,
+            "pct_of_delivered_within_1000_ms": null,
+            "target_met": null
+          }
+        }
+      ],
+      "observed_seconds": 168.6095064000001,
+      "offering_seconds": 90,
+      "last_completion_planned_s": 113.6,
+      "sqlite_mode": "delete",
+      "review_workers": null,
+      "conditional_live_poll": null,
+      "max_drain_seconds": 55,
+      "live_poll_ms": 350,
+      "live_client_threads": 16,
+      "final_observation_poll_ms": 125,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.0",
+        "sqlite": "3.42.0",
+        "logical_processors": 16,
+        "observed_utc": "2026-12-04T14:16:26+00:00"
+      },
+      "audio": {
+        "engine": "faster-whisper",
+        "version": "1.2.1",
+        "model": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "workers": 1,
+        "beam_size": 5,
+        "word_timestamps": true,
+        "channels": [
+          "agent",
+          "borrower"
+        ],
+        "language": "en",
+        "vad_filter": false,
+        "condition_on_previous_text": false
+      },
+      "errors": [],
+      "peaks": {
+        "active_calls": 189,
+        "live_backlog": 481,
+        "final_backlog": 200,
+        "recording_backlog": 13,
+        "recordings_awaiting_recognition": 13,
+        "observer_pending_requests": 182
+      },
+      "cutoff": {
+        "at_s": 168.60989849999896,
+        "process_cpu_s": 383.34375,
+        "offered_calls": 335,
+        "completed_calls": 335,
+        "active_calls": 0,
+        "live_backlog": 0,
+        "final_backlog": 14,
+        "recording_backlog": 1,
+        "recordings_awaiting_recognition": 1,
+        "observer_pending_requests": 0
+      }
+    },
+    "revised-baseline": {
+      "alert_summary": {
+        "sample": 172,
+        "median_ms": 232.106,
+        "p95_ms": 504.599,
+        "p99_ms": 753.637,
+        "max_ms": 753.637,
+        "expected": 172,
+        "delivered": 172,
+        "missed": 0,
+        "extra": 0,
+        "within_1000_ms": 172,
+        "pct_of_expected_within_1000_ms": 100.0,
+        "pct_of_delivered_within_1000_ms": 100.0,
+        "target_met": true
+      },
+      "credential_stages": {
+        "flagged": {
+          "sample": 10,
+          "median_ms": 213.975,
+          "p95_ms": 656.643,
+          "p99_ms": 656.643,
+          "max_ms": 656.643,
+          "expected": 10,
+          "delivered": 10,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 10,
+          "pct_of_expected_within_1000_ms": 100.0,
+          "pct_of_delivered_within_1000_ms": 100.0,
+          "target_met": true
+        },
+        "violation": {
+          "sample": 48,
+          "median_ms": 218.465,
+          "p95_ms": 348.831,
+          "p99_ms": 378.957,
+          "max_ms": 378.957,
+          "expected": 48,
+          "delivered": 48,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 48,
+          "pct_of_expected_within_1000_ms": 100.0,
+          "pct_of_delivered_within_1000_ms": 100.0,
+          "target_met": true
+        }
+      },
+      "final_reports": {
+        "transcript": {
+          "sample": 81,
+          "median_ms": 694.029,
+          "p95_ms": 809.962,
+          "p99_ms": 922.239,
+          "max_ms": 922.239,
+          "calls": 81,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 6,
+          "median_ms": 6174.51,
+          "p95_ms": 13896.753,
+          "p99_ms": 13896.753,
+          "max_ms": 13896.753,
+          "calls": 6,
+          "failed": 0,
+          "unfinished": 0
+        }
+      },
+      "matched_reports": {
+        "transcript": {
+          "sample": 6,
+          "median_ms": 756.597,
+          "p95_ms": 922.239,
+          "p99_ms": 922.239,
+          "max_ms": 922.239,
+          "calls": 6,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 6,
+          "median_ms": 6174.51,
+          "p95_ms": 13896.753,
+          "p99_ms": 13896.753,
+          "max_ms": 13896.753,
+          "calls": 6,
+          "failed": 0,
+          "unfinished": 0
+        }
+      },
+      "intake_queue_wait": {
+        "sample": 599,
+        "median_ms": 0.096,
+        "p95_ms": 3.764,
+        "p99_ms": 26.276,
+        "max_ms": 51.822
+      },
+      "intake_service": {
+        "sample": 599,
+        "median_ms": 4.637,
+        "p95_ms": 22.423,
+        "p99_ms": 40.194,
+        "max_ms": 73.259
+      },
+      "arrival_jitter": {
+        "sample": 599,
+        "median_ms": 8.734,
+        "p95_ms": 15.268,
+        "p99_ms": 16.203,
+        "max_ms": 16.897
+      },
+      "mix": {
+        "en": 26,
+        "hi": 26,
+        "mixed": 35
+      },
+      "duration_ms": {
+        "24000": 77,
+        "20000": 10
+      },
+      "recovery": null,
+      "http_and_intake": {
+        "offered": 87,
+        "receipt_offered": 599,
+        "receipt_processed": 599,
+        "http_polls": 5512,
+        "http_200": 578,
+        "http_304": 4798,
+        "http_404": 136,
+        "completed": 87
+      },
+      "intervals": [
+        {
+          "interval": "baseline",
+          "start_s": 0,
+          "end_s": 75,
+          "offered_rate": 1.1574074074074074,
+          "offered": 87,
+          "offered_recorded": 6,
+          "completed": 61,
+          "turns": 293,
+          "turns_per_s": 3.907,
+          "peak_active": 28,
+          "peak_live_backlog": 1,
+          "peak_final_backlog": 3,
+          "peak_recording_backlog": 1,
+          "by_receipt": {
+            "sample": 151,
+            "median_ms": 237.508,
+            "p95_ms": 390.928,
+            "p99_ms": 753.637,
+            "max_ms": 753.637,
+            "expected": 151,
+            "delivered": 151,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 151,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 172,
+            "median_ms": 232.106,
+            "p95_ms": 504.599,
+            "p99_ms": 753.637,
+            "max_ms": 753.637,
+            "expected": 172,
+            "delivered": 172,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 172,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          }
+        },
+        {
+          "interval": "drain",
+          "start_s": 75,
+          "end_s": 99.0232165999987,
+          "offered_rate": 0.0,
+          "offered": 0,
+          "offered_recorded": 0,
+          "completed": 26,
+          "turns": 35,
+          "turns_per_s": 1.457,
+          "peak_active": 26,
+          "peak_live_backlog": 1,
+          "peak_final_backlog": 3,
+          "peak_recording_backlog": 1,
+          "by_receipt": {
+            "sample": 21,
+            "median_ms": 129.861,
+            "p95_ms": 553.257,
+            "p99_ms": 553.257,
+            "max_ms": 553.257,
+            "expected": 21,
+            "delivered": 21,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 21,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 0,
+            "median_ms": null,
+            "p95_ms": null,
+            "p99_ms": null,
+            "max_ms": null,
+            "expected": 0,
+            "delivered": 0,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": null,
+            "pct_of_delivered_within_1000_ms": null,
+            "target_met": null
+          }
+        }
+      ],
+      "observed_seconds": 99.0232165999987,
+      "offering_seconds": 75,
+      "last_completion_planned_s": 98.304,
+      "sqlite_mode": "wal",
+      "review_workers": {
+        "transcript": 1,
+        "recording": 1
+      },
+      "conditional_live_poll": true,
+      "max_drain_seconds": 55.0,
+      "live_poll_ms": 350,
+      "live_client_threads": 16,
+      "final_observation_poll_ms": 125,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.0",
+        "sqlite": "3.42.0",
+        "logical_processors": 16,
+        "observed_utc": "2026-12-04T14:29:10+00:00"
+      },
+      "audio": {
+        "engine": "faster-whisper",
+        "version": "1.2.1",
+        "model": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "workers": 1,
+        "beam_size": 5,
+        "word_timestamps": true,
+        "channels": [
+          "agent",
+          "borrower"
+        ],
+        "language": "en",
+        "vad_filter": false,
+        "condition_on_previous_text": false
+      },
+      "errors": [],
+      "peaks": {
+        "active_calls": 28,
+        "live_backlog": 1,
+        "final_backlog": 3,
+        "recording_backlog": 1,
+        "recordings_awaiting_recognition": 1,
+        "observer_pending_requests": 11
+      },
+      "cutoff": {
+        "at_s": 99.02324479999879,
+        "process_cpu_s": 104.96875,
+        "offered_calls": 87,
+        "completed_calls": 87,
+        "active_calls": 0,
+        "live_backlog": 0,
+        "final_backlog": 0,
+        "recording_backlog": 0,
+        "recordings_awaiting_recognition": 0,
+        "observer_pending_requests": 0
+      }
+    },
+    "revised-window": {
+      "alert_summary": {
+        "sample": 416,
+        "median_ms": 266.337,
+        "p95_ms": 539.785,
+        "p99_ms": 910.046,
+        "max_ms": 1212.271,
+        "expected": 416,
+        "delivered": 416,
+        "missed": 0,
+        "extra": 0,
+        "within_1000_ms": 413,
+        "pct_of_expected_within_1000_ms": 99.279,
+        "pct_of_delivered_within_1000_ms": 99.279,
+        "target_met": true
+      },
+      "credential_stages": {
+        "flagged": {
+          "sample": 26,
+          "median_ms": 239.058,
+          "p95_ms": 647.054,
+          "p99_ms": 840.653,
+          "max_ms": 840.653,
+          "expected": 26,
+          "delivered": 26,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 26,
+          "pct_of_expected_within_1000_ms": 100.0,
+          "pct_of_delivered_within_1000_ms": 100.0,
+          "target_met": true
+        },
+        "violation": {
+          "sample": 117,
+          "median_ms": 246.46,
+          "p95_ms": 539.549,
+          "p99_ms": 881.228,
+          "max_ms": 1036.395,
+          "expected": 117,
+          "delivered": 117,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 116,
+          "pct_of_expected_within_1000_ms": 99.145,
+          "pct_of_delivered_within_1000_ms": 99.145,
+          "target_met": true
+        }
+      },
+      "final_reports": {
+        "transcript": {
+          "sample": 195,
+          "median_ms": 701.117,
+          "p95_ms": 874.78,
+          "p99_ms": 933.778,
+          "max_ms": 1014.009,
+          "calls": 195,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 14,
+          "median_ms": 13126.598,
+          "p95_ms": 22362.057,
+          "p99_ms": 22362.057,
+          "max_ms": 22362.057,
+          "calls": 14,
+          "failed": 0,
+          "unfinished": 0
+        }
+      },
+      "matched_reports": {
+        "transcript": {
+          "sample": 13,
+          "median_ms": 729.485,
+          "p95_ms": 823.823,
+          "p99_ms": 823.823,
+          "max_ms": 823.823,
+          "calls": 13,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 13,
+          "median_ms": 13186.904,
+          "p95_ms": 22362.057,
+          "p99_ms": 22362.057,
+          "max_ms": 22362.057,
+          "calls": 13,
+          "failed": 0,
+          "unfinished": 0
+        }
+      },
+      "intake_queue_wait": {
+        "sample": 1437,
+        "median_ms": 0.26,
+        "p95_ms": 34.317,
+        "p99_ms": 95.949,
+        "max_ms": 144.311
+      },
+      "intake_service": {
+        "sample": 1437,
+        "median_ms": 6.598,
+        "p95_ms": 48.907,
+        "p99_ms": 104.589,
+        "max_ms": 174.477
+      },
+      "arrival_jitter": {
+        "sample": 1437,
+        "median_ms": 8.453,
+        "p95_ms": 15.479,
+        "p99_ms": 16.722,
+        "max_ms": 23.498
+      },
+      "mix": {
+        "en": 62,
+        "hi": 61,
+        "mixed": 86
+      },
+      "duration_ms": {
+        "24000": 183,
+        "20000": 26
+      },
+      "recovery": null,
+      "http_and_intake": {
+        "offered": 209,
+        "receipt_offered": 1437,
+        "receipt_processed": 1437,
+        "http_polls": 12086,
+        "http_200": 1380,
+        "http_304": 10398,
+        "http_404": 308,
+        "completed": 209
+      },
+      "intervals": [
+        {
+          "interval": "window",
+          "start_s": 0,
+          "end_s": 75,
+          "offered_rate": 2.7777777777777777,
+          "offered": 209,
+          "offered_recorded": 14,
+          "completed": 144,
+          "turns": 697,
+          "turns_per_s": 9.293,
+          "peak_active": 66,
+          "peak_live_backlog": 2,
+          "peak_final_backlog": 6,
+          "peak_recording_backlog": 4,
+          "by_receipt": {
+            "sample": 365,
+            "median_ms": 276.964,
+            "p95_ms": 539.549,
+            "p99_ms": 910.046,
+            "max_ms": 1212.271,
+            "expected": 365,
+            "delivered": 365,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 362,
+            "pct_of_expected_within_1000_ms": 99.178,
+            "pct_of_delivered_within_1000_ms": 99.178,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 416,
+            "median_ms": 266.337,
+            "p95_ms": 539.785,
+            "p99_ms": 910.046,
+            "max_ms": 1212.271,
+            "expected": 416,
+            "delivered": 416,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 413,
+            "pct_of_expected_within_1000_ms": 99.279,
+            "pct_of_delivered_within_1000_ms": 99.279,
+            "target_met": true
+          }
+        },
+        {
+          "interval": "drain",
+          "start_s": 75,
+          "end_s": 110.29783820000011,
+          "offered_rate": 0.0,
+          "offered": 0,
+          "offered_recorded": 0,
+          "completed": 65,
+          "turns": 87,
+          "turns_per_s": 2.465,
+          "peak_active": 65,
+          "peak_live_backlog": 1,
+          "peak_final_backlog": 6,
+          "peak_recording_backlog": 4,
+          "by_receipt": {
+            "sample": 51,
+            "median_ms": 212.015,
+            "p95_ms": 576.61,
+            "p99_ms": 580.291,
+            "max_ms": 580.291,
+            "expected": 51,
+            "delivered": 51,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 51,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 0,
+            "median_ms": null,
+            "p95_ms": null,
+            "p99_ms": null,
+            "max_ms": null,
+            "expected": 0,
+            "delivered": 0,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": null,
+            "pct_of_delivered_within_1000_ms": null,
+            "target_met": null
+          }
+        }
+      ],
+      "observed_seconds": 110.29783820000011,
+      "offering_seconds": 75,
+      "last_completion_planned_s": 98.88,
+      "sqlite_mode": "wal",
+      "review_workers": {
+        "transcript": 1,
+        "recording": 1
+      },
+      "conditional_live_poll": true,
+      "max_drain_seconds": 125.0,
+      "live_poll_ms": 350,
+      "live_client_threads": 16,
+      "final_observation_poll_ms": 125,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.0",
+        "sqlite": "3.42.0",
+        "logical_processors": 16,
+        "observed_utc": "2026-12-04T14:22:45+00:00"
+      },
+      "audio": {
+        "engine": "faster-whisper",
+        "version": "1.2.1",
+        "model": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "workers": 1,
+        "beam_size": 5,
+        "word_timestamps": true,
+        "channels": [
+          "agent",
+          "borrower"
+        ],
+        "language": "en",
+        "vad_filter": false,
+        "condition_on_previous_text": false
+      },
+      "errors": [],
+      "peaks": {
+        "active_calls": 66,
+        "live_backlog": 2,
+        "final_backlog": 6,
+        "recording_backlog": 4,
+        "recordings_awaiting_recognition": 4,
+        "observer_pending_requests": 25
+      },
+      "cutoff": {
+        "at_s": 110.29789079999682,
+        "process_cpu_s": 274.28125,
+        "offered_calls": 209,
+        "completed_calls": 209,
+        "active_calls": 0,
+        "live_backlog": 0,
+        "final_backlog": 0,
+        "recording_backlog": 0,
+        "recordings_awaiting_recognition": 0,
+        "observer_pending_requests": 0
+      }
+    },
+    "separated-window": {
+      "alert_summary": {
+        "sample": 416,
+        "median_ms": 382.879,
+        "p95_ms": 4652.86,
+        "p99_ms": 5598.85,
+        "max_ms": 5921.285,
+        "expected": 416,
+        "delivered": 416,
+        "missed": 0,
+        "extra": 0,
+        "within_1000_ms": 313,
+        "pct_of_expected_within_1000_ms": 75.24,
+        "pct_of_delivered_within_1000_ms": 75.24,
+        "target_met": false
+      },
+      "credential_stages": {
+        "flagged": {
+          "sample": 26,
+          "median_ms": 434.996,
+          "p95_ms": 4858.712,
+          "p99_ms": 4968.997,
+          "max_ms": 4968.997,
+          "expected": 26,
+          "delivered": 26,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 18,
+          "pct_of_expected_within_1000_ms": 69.231,
+          "pct_of_delivered_within_1000_ms": 69.231,
+          "target_met": false
+        },
+        "violation": {
+          "sample": 117,
+          "median_ms": 371.831,
+          "p95_ms": 4834.974,
+          "p99_ms": 5553.688,
+          "max_ms": 5598.85,
+          "expected": 117,
+          "delivered": 117,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 84,
+          "pct_of_expected_within_1000_ms": 71.795,
+          "pct_of_delivered_within_1000_ms": 71.795,
+          "target_met": false
+        }
+      },
+      "final_reports": {
+        "transcript": {
+          "sample": 195,
+          "median_ms": 829.481,
+          "p95_ms": 7437.558,
+          "p99_ms": 9342.655,
+          "max_ms": 10054.432,
+          "calls": 195,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 12,
+          "median_ms": 51380.717,
+          "p95_ms": 64832.957,
+          "p99_ms": 64832.957,
+          "max_ms": 64832.957,
+          "calls": 14,
+          "failed": 0,
+          "unfinished": 2
+        }
+      },
+      "matched_reports": {
+        "transcript": {
+          "sample": 13,
+          "median_ms": 784.536,
+          "p95_ms": 6926.096,
+          "p99_ms": 6926.096,
+          "max_ms": 6926.096,
+          "calls": 13,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 12,
+          "median_ms": 51380.717,
+          "p95_ms": 64832.957,
+          "p99_ms": 64832.957,
+          "max_ms": 64832.957,
+          "calls": 13,
+          "failed": 0,
+          "unfinished": 1
+        }
+      },
+      "intake_queue_wait": {
+        "sample": 1437,
+        "median_ms": 2.671,
+        "p95_ms": 4244.969,
+        "p99_ms": 4960.765,
+        "max_ms": 5417.07
+      },
+      "intake_service": {
+        "sample": 1437,
+        "median_ms": 8.787,
+        "p95_ms": 118.897,
+        "p99_ms": 330.076,
+        "max_ms": 817.795
+      },
+      "arrival_jitter": {
+        "sample": 1437,
+        "median_ms": 8.963,
+        "p95_ms": 16.291,
+        "p99_ms": 20.436,
+        "max_ms": 284.983
+      },
+      "mix": {
+        "en": 62,
+        "hi": 61,
+        "mixed": 86
+      },
+      "duration_ms": {
+        "24000": 183,
+        "20000": 26
+      },
+      "recovery": null,
+      "http_and_intake": {
+        "offered": 209,
+        "receipt_offered": 1437,
+        "receipt_processed": 1437,
+        "http_polls": 10856,
+        "http_404": 599,
+        "completed": 209
+      },
+      "intervals": [
+        {
+          "interval": "repeat",
+          "start_s": 0,
+          "end_s": 75,
+          "offered_rate": 2.7777777777777777,
+          "offered": 209,
+          "offered_recorded": 14,
+          "completed": 144,
+          "turns": 697,
+          "turns_per_s": 9.293,
+          "peak_active": 79,
+          "peak_live_backlog": 94,
+          "peak_final_backlog": 18,
+          "peak_recording_backlog": 6,
+          "by_receipt": {
+            "sample": 365,
+            "median_ms": 445.154,
+            "p95_ms": 4824.574,
+            "p99_ms": 5848.448,
+            "max_ms": 5921.285,
+            "expected": 365,
+            "delivered": 365,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 262,
+            "pct_of_expected_within_1000_ms": 71.781,
+            "pct_of_delivered_within_1000_ms": 71.781,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 416,
+            "median_ms": 382.879,
+            "p95_ms": 4652.86,
+            "p99_ms": 5598.85,
+            "max_ms": 5921.285,
+            "expected": 416,
+            "delivered": 416,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 313,
+            "pct_of_expected_within_1000_ms": 75.24,
+            "pct_of_delivered_within_1000_ms": 75.24,
+            "target_met": false
+          }
+        },
+        {
+          "interval": "drain",
+          "start_s": 75,
+          "end_s": 153.88438459999816,
+          "offered_rate": 0.0,
+          "offered": 0,
+          "offered_recorded": 0,
+          "completed": 65,
+          "turns": 87,
+          "turns_per_s": 1.103,
+          "peak_active": 65,
+          "peak_live_backlog": 1,
+          "peak_final_backlog": 12,
+          "peak_recording_backlog": 9,
+          "by_receipt": {
+            "sample": 51,
+            "median_ms": 264.554,
+            "p95_ms": 407.796,
+            "p99_ms": 426.84,
+            "max_ms": 426.84,
+            "expected": 51,
+            "delivered": 51,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 51,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 0,
+            "median_ms": null,
+            "p95_ms": null,
+            "p99_ms": null,
+            "max_ms": null,
+            "expected": 0,
+            "delivered": 0,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": null,
+            "pct_of_delivered_within_1000_ms": null,
+            "target_met": null
+          }
+        }
+      ],
+      "observed_seconds": 153.88438459999816,
+      "offering_seconds": 75,
+      "last_completion_planned_s": 98.88,
+      "sqlite_mode": "wal",
+      "review_workers": {
+        "transcript": 1,
+        "recording": 1
+      },
+      "conditional_live_poll": null,
+      "max_drain_seconds": 55,
+      "live_poll_ms": 350,
+      "live_client_threads": 16,
+      "final_observation_poll_ms": 125,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.0",
+        "sqlite": "3.42.0",
+        "logical_processors": 16,
+        "observed_utc": "2026-12-04T14:19:02+00:00"
+      },
+      "audio": {
+        "engine": "faster-whisper",
+        "version": "1.2.1",
+        "model": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "workers": 1,
+        "beam_size": 5,
+        "word_timestamps": true,
+        "channels": [
+          "agent",
+          "borrower"
+        ],
+        "language": "en",
+        "vad_filter": false,
+        "condition_on_previous_text": false
+      },
+      "errors": [],
+      "peaks": {
+        "active_calls": 79,
+        "live_backlog": 94,
+        "final_backlog": 18,
+        "recording_backlog": 9,
+        "recordings_awaiting_recognition": 9,
+        "observer_pending_requests": 55
+      },
+      "cutoff": {
+        "at_s": 153.88449279999986,
+        "process_cpu_s": 378.546875,
+        "offered_calls": 209,
+        "completed_calls": 209,
+        "active_calls": 0,
+        "live_backlog": 0,
+        "final_backlog": 2,
+        "recording_backlog": 2,
+        "recordings_awaiting_recognition": 2,
+        "observer_pending_requests": 0
+      }
+    },
+    "separated-stress": {
+      "alert_summary": {
+        "sample": 776,
+        "median_ms": 24856.391,
+        "p95_ms": 54294.511,
+        "p99_ms": 62908.506,
+        "max_ms": 66829.717,
+        "expected": 832,
+        "delivered": 776,
+        "missed": 56,
+        "extra": 0,
+        "within_1000_ms": 17,
+        "pct_of_expected_within_1000_ms": 2.043,
+        "pct_of_delivered_within_1000_ms": 2.191,
+        "target_met": false
+      },
+      "credential_stages": {
+        "flagged": {
+          "sample": 52,
+          "median_ms": 11942.716,
+          "p95_ms": 40203.884,
+          "p99_ms": 41327.915,
+          "max_ms": 41327.915,
+          "expected": 52,
+          "delivered": 52,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 1,
+          "pct_of_expected_within_1000_ms": 1.923,
+          "pct_of_delivered_within_1000_ms": 1.923,
+          "target_met": false
+        },
+        "violation": {
+          "sample": 178,
+          "median_ms": 41004.355,
+          "p95_ms": 62792.682,
+          "p99_ms": 66773.776,
+          "max_ms": 66829.717,
+          "expected": 234,
+          "delivered": 178,
+          "missed": 56,
+          "extra": 0,
+          "within_1000_ms": 0,
+          "pct_of_expected_within_1000_ms": 0.0,
+          "pct_of_delivered_within_1000_ms": 0.0,
+          "target_met": false
+        }
+      },
+      "final_reports": {
+        "transcript": {
+          "sample": 65,
+          "median_ms": 61659.17,
+          "p95_ms": 67765.394,
+          "p99_ms": 67932.734,
+          "max_ms": 67932.734,
+          "calls": 390,
+          "failed": 0,
+          "unfinished": 325
+        },
+        "recording": {
+          "sample": 2,
+          "median_ms": 61296.88,
+          "p95_ms": 63940.431,
+          "p99_ms": 63940.431,
+          "max_ms": 63940.431,
+          "calls": 27,
+          "failed": 0,
+          "unfinished": 25
+        }
+      },
+      "matched_reports": {
+        "transcript": {
+          "sample": 4,
+          "median_ms": 60971.73,
+          "p95_ms": 67652.759,
+          "p99_ms": 67652.759,
+          "max_ms": 67652.759,
+          "calls": 26,
+          "failed": 0,
+          "unfinished": 22
+        },
+        "recording": {
+          "sample": 2,
+          "median_ms": 61296.88,
+          "p95_ms": 63940.431,
+          "p99_ms": 63940.431,
+          "max_ms": 63940.431,
+          "calls": 26,
+          "failed": 0,
+          "unfinished": 24
+        }
+      },
+      "intake_queue_wait": {
+        "sample": 2407,
+        "median_ms": 15132.889,
+        "p95_ms": 59295.66,
+        "p99_ms": 62412.3,
+        "max_ms": 64956.223
+      },
+      "intake_service": {
+        "sample": 2407,
+        "median_ms": 26.323,
+        "p95_ms": 98.376,
+        "p99_ms": 216.008,
+        "max_ms": 1715.537
+      },
+      "arrival_jitter": {
+        "sample": 2867,
+        "median_ms": 8.004,
+        "p95_ms": 15.381,
+        "p99_ms": 16.937,
+        "max_ms": 21.799
+      },
+      "mix": {
+        "en": 124,
+        "hi": 122,
+        "mixed": 171
+      },
+      "duration_ms": {
+        "24000": 365,
+        "20000": 52
+      },
+      "recovery": null,
+      "http_and_intake": {
+        "offered": 417,
+        "receipt_offered": 2867,
+        "receipt_processed": 2407,
+        "http_polls": 21814,
+        "http_404": 2162,
+        "completed": 92
+      },
+      "intervals": [
+        {
+          "interval": "stress",
+          "start_s": 0,
+          "end_s": 15,
+          "offered_rate": 27.77777777777778,
+          "offered": 417,
+          "offered_recorded": 27,
+          "completed": 0,
+          "turns": 334,
+          "turns_per_s": 22.267,
+          "peak_active": 390,
+          "peak_live_backlog": 625,
+          "peak_final_backlog": 0,
+          "peak_recording_backlog": 0,
+          "by_receipt": {
+            "sample": 362,
+            "median_ms": 7605.033,
+            "p95_ms": 20058.493,
+            "p99_ms": 21289.714,
+            "max_ms": 23021.322,
+            "expected": 362,
+            "delivered": 362,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 17,
+            "pct_of_expected_within_1000_ms": 4.696,
+            "pct_of_delivered_within_1000_ms": 4.696,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 776,
+            "median_ms": 24856.391,
+            "p95_ms": 54294.511,
+            "p99_ms": 62908.506,
+            "max_ms": 66829.717,
+            "expected": 832,
+            "delivered": 776,
+            "missed": 56,
+            "extra": 0,
+            "within_1000_ms": 17,
+            "pct_of_expected_within_1000_ms": 2.043,
+            "pct_of_delivered_within_1000_ms": 2.191,
+            "target_met": false
+          }
+        },
+        {
+          "interval": "drain",
+          "start_s": 15,
+          "end_s": 93.98965129999851,
+          "offered_rate": 0.0,
+          "offered": 0,
+          "offered_recorded": 0,
+          "completed": 92,
+          "turns": 1117,
+          "turns_per_s": 14.141,
+          "peak_active": 417,
+          "peak_live_backlog": 1445,
+          "peak_final_backlog": 47,
+          "peak_recording_backlog": 3,
+          "by_receipt": {
+            "sample": 414,
+            "median_ms": 39454.632,
+            "p95_ms": 60343.481,
+            "p99_ms": 64651.66,
+            "max_ms": 66829.717,
+            "expected": 470,
+            "delivered": 414,
+            "missed": 56,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": 0.0,
+            "pct_of_delivered_within_1000_ms": 0.0,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 0,
+            "median_ms": null,
+            "p95_ms": null,
+            "p99_ms": null,
+            "max_ms": null,
+            "expected": 0,
+            "delivered": 0,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": null,
+            "pct_of_delivered_within_1000_ms": null,
+            "target_met": null
+          }
+        }
+      ],
+      "observed_seconds": 93.98965129999851,
+      "offering_seconds": 15,
+      "last_completion_planned_s": 38.976,
+      "sqlite_mode": "wal",
+      "review_workers": {
+        "transcript": 1,
+        "recording": 1
+      },
+      "conditional_live_poll": null,
+      "max_drain_seconds": 55,
+      "live_poll_ms": 350,
+      "live_client_threads": 16,
+      "final_observation_poll_ms": 125,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.0",
+        "sqlite": "3.42.0",
+        "logical_processors": 16,
+        "observed_utc": "2026-12-04T14:20:40+00:00"
+      },
+      "audio": {
+        "engine": "faster-whisper",
+        "version": "1.2.1",
+        "model": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "workers": 1,
+        "beam_size": 5,
+        "word_timestamps": true,
+        "channels": [
+          "agent",
+          "borrower"
+        ],
+        "language": "en",
+        "vad_filter": false,
+        "condition_on_previous_text": false
+      },
+      "errors": [],
+      "peaks": {
+        "active_calls": 417,
+        "live_backlog": 1445,
+        "final_backlog": 47,
+        "recording_backlog": 3,
+        "recordings_awaiting_recognition": 3,
+        "observer_pending_requests": 368
+      },
+      "cutoff": {
+        "at_s": 93.99193879999802,
+        "process_cpu_s": 257.5625,
+        "offered_calls": 417,
+        "completed_calls": 92,
+        "active_calls": 325,
+        "live_backlog": 460,
+        "final_backlog": 23,
+        "recording_backlog": 3,
+        "recordings_awaiting_recognition": 3,
+        "observer_pending_requests": 257
+      }
+    },
+    "revised-repeat": {
+      "alert_summary": {
+        "sample": 416,
+        "median_ms": 254.504,
+        "p95_ms": 762.64,
+        "p99_ms": 901.344,
+        "max_ms": 1095.196,
+        "expected": 416,
+        "delivered": 416,
+        "missed": 0,
+        "extra": 0,
+        "within_1000_ms": 414,
+        "pct_of_expected_within_1000_ms": 99.519,
+        "pct_of_delivered_within_1000_ms": 99.519,
+        "target_met": true
+      },
+      "credential_stages": {
+        "flagged": {
+          "sample": 26,
+          "median_ms": 285.217,
+          "p95_ms": 484.138,
+          "p99_ms": 825.847,
+          "max_ms": 825.847,
+          "expected": 26,
+          "delivered": 26,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 26,
+          "pct_of_expected_within_1000_ms": 100.0,
+          "pct_of_delivered_within_1000_ms": 100.0,
+          "target_met": true
+        },
+        "violation": {
+          "sample": 117,
+          "median_ms": 229.745,
+          "p95_ms": 801.186,
+          "p99_ms": 879.395,
+          "max_ms": 969.899,
+          "expected": 117,
+          "delivered": 117,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 117,
+          "pct_of_expected_within_1000_ms": 100.0,
+          "pct_of_delivered_within_1000_ms": 100.0,
+          "target_met": true
+        }
+      },
+      "final_reports": {
+        "transcript": {
+          "sample": 195,
+          "median_ms": 689.119,
+          "p95_ms": 835.465,
+          "p99_ms": 873.767,
+          "max_ms": 896.301,
+          "calls": 195,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 14,
+          "median_ms": 12942.187,
+          "p95_ms": 20342.851,
+          "p99_ms": 20342.851,
+          "max_ms": 20342.851,
+          "calls": 14,
+          "failed": 0,
+          "unfinished": 0
+        }
+      },
+      "matched_reports": {
+        "transcript": {
+          "sample": 13,
+          "median_ms": 668.153,
+          "p95_ms": 789.411,
+          "p99_ms": 789.411,
+          "max_ms": 789.411,
+          "calls": 13,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 13,
+          "median_ms": 13607.228,
+          "p95_ms": 20342.851,
+          "p99_ms": 20342.851,
+          "max_ms": 20342.851,
+          "calls": 13,
+          "failed": 0,
+          "unfinished": 0
+        }
+      },
+      "intake_queue_wait": {
+        "sample": 1437,
+        "median_ms": 0.145,
+        "p95_ms": 13.026,
+        "p99_ms": 48.021,
+        "max_ms": 133.212
+      },
+      "intake_service": {
+        "sample": 1437,
+        "median_ms": 5.944,
+        "p95_ms": 25.824,
+        "p99_ms": 56.26,
+        "max_ms": 163.856
+      },
+      "arrival_jitter": {
+        "sample": 1437,
+        "median_ms": 7.836,
+        "p95_ms": 15.124,
+        "p99_ms": 16.344,
+        "max_ms": 18.201
+      },
+      "mix": {
+        "en": 62,
+        "hi": 61,
+        "mixed": 86
+      },
+      "duration_ms": {
+        "24000": 183,
+        "20000": 26
+      },
+      "recovery": null,
+      "http_and_intake": {
+        "offered": 209,
+        "receipt_offered": 1437,
+        "receipt_processed": 1437,
+        "http_polls": 12238,
+        "http_200": 1376,
+        "http_304": 10545,
+        "http_404": 317,
+        "completed": 209
+      },
+      "intervals": [
+        {
+          "interval": "repeat",
+          "start_s": 0,
+          "end_s": 75,
+          "offered_rate": 2.7777777777777777,
+          "offered": 209,
+          "offered_recorded": 14,
+          "completed": 144,
+          "turns": 697,
+          "turns_per_s": 9.293,
+          "peak_active": 66,
+          "peak_live_backlog": 1,
+          "peak_final_backlog": 6,
+          "peak_recording_backlog": 3,
+          "by_receipt": {
+            "sample": 365,
+            "median_ms": 258.129,
+            "p95_ms": 762.64,
+            "p99_ms": 901.344,
+            "max_ms": 1095.196,
+            "expected": 365,
+            "delivered": 365,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 363,
+            "pct_of_expected_within_1000_ms": 99.452,
+            "pct_of_delivered_within_1000_ms": 99.452,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 416,
+            "median_ms": 254.504,
+            "p95_ms": 762.64,
+            "p99_ms": 901.344,
+            "max_ms": 1095.196,
+            "expected": 416,
+            "delivered": 416,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 414,
+            "pct_of_expected_within_1000_ms": 99.519,
+            "pct_of_delivered_within_1000_ms": 99.519,
+            "target_met": true
+          }
+        },
+        {
+          "interval": "drain",
+          "start_s": 75,
+          "end_s": 111.16100630000074,
+          "offered_rate": 0.0,
+          "offered": 0,
+          "offered_recorded": 0,
+          "completed": 65,
+          "turns": 87,
+          "turns_per_s": 2.406,
+          "peak_active": 65,
+          "peak_live_backlog": 1,
+          "peak_final_backlog": 6,
+          "peak_recording_backlog": 4,
+          "by_receipt": {
+            "sample": 51,
+            "median_ms": 206.922,
+            "p95_ms": 479.988,
+            "p99_ms": 891.722,
+            "max_ms": 891.722,
+            "expected": 51,
+            "delivered": 51,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 51,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 0,
+            "median_ms": null,
+            "p95_ms": null,
+            "p99_ms": null,
+            "max_ms": null,
+            "expected": 0,
+            "delivered": 0,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": null,
+            "pct_of_delivered_within_1000_ms": null,
+            "target_met": null
+          }
+        }
+      ],
+      "observed_seconds": 111.16100630000074,
+      "offering_seconds": 75,
+      "last_completion_planned_s": 98.88,
+      "sqlite_mode": "wal",
+      "review_workers": {
+        "transcript": 1,
+        "recording": 1
+      },
+      "conditional_live_poll": true,
+      "max_drain_seconds": 125.0,
+      "live_poll_ms": 350,
+      "live_client_threads": 16,
+      "final_observation_poll_ms": 125,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.0",
+        "sqlite": "3.42.0",
+        "logical_processors": 16,
+        "observed_utc": "2026-12-04T14:24:38+00:00"
+      },
+      "audio": {
+        "engine": "faster-whisper",
+        "version": "1.2.1",
+        "model": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "workers": 1,
+        "beam_size": 5,
+        "word_timestamps": true,
+        "channels": [
+          "agent",
+          "borrower"
+        ],
+        "language": "en",
+        "vad_filter": false,
+        "condition_on_previous_text": false
+      },
+      "errors": [],
+      "peaks": {
+        "active_calls": 66,
+        "live_backlog": 1,
+        "final_backlog": 6,
+        "recording_backlog": 4,
+        "recordings_awaiting_recognition": 4,
+        "observer_pending_requests": 23
+      },
+      "cutoff": {
+        "at_s": 111.16103419999854,
+        "process_cpu_s": 257.828125,
+        "offered_calls": 209,
+        "completed_calls": 209,
+        "active_calls": 0,
+        "live_backlog": 0,
+        "final_backlog": 0,
+        "recording_backlog": 0,
+        "recordings_awaiting_recognition": 0,
+        "observer_pending_requests": 0
+      }
+    },
+    "revised-burst": {
+      "alert_summary": {
+        "sample": 664,
+        "median_ms": 451.591,
+        "p95_ms": 1896.257,
+        "p99_ms": 2500.967,
+        "max_ms": 3069.236,
+        "expected": 664,
+        "delivered": 664,
+        "missed": 0,
+        "extra": 0,
+        "within_1000_ms": 485,
+        "pct_of_expected_within_1000_ms": 73.042,
+        "pct_of_delivered_within_1000_ms": 73.042,
+        "target_met": false
+      },
+      "credential_stages": {
+        "flagged": {
+          "sample": 42,
+          "median_ms": 492.343,
+          "p95_ms": 1657.417,
+          "p99_ms": 2500.967,
+          "max_ms": 2500.967,
+          "expected": 42,
+          "delivered": 42,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 34,
+          "pct_of_expected_within_1000_ms": 80.952,
+          "pct_of_delivered_within_1000_ms": 80.952,
+          "target_met": false
+        },
+        "violation": {
+          "sample": 187,
+          "median_ms": 507.75,
+          "p95_ms": 2005.656,
+          "p99_ms": 2684.961,
+          "max_ms": 2688.526,
+          "expected": 187,
+          "delivered": 187,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 121,
+          "pct_of_expected_within_1000_ms": 64.706,
+          "pct_of_delivered_within_1000_ms": 64.706,
+          "target_met": false
+        }
+      },
+      "final_reports": {
+        "transcript": {
+          "sample": 314,
+          "median_ms": 929.652,
+          "p95_ms": 4986.672,
+          "p99_ms": 5505.276,
+          "max_ms": 5793.219,
+          "calls": 314,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 14,
+          "median_ms": 52499.959,
+          "p95_ms": 90374.129,
+          "p99_ms": 90374.129,
+          "max_ms": 90374.129,
+          "calls": 21,
+          "failed": 0,
+          "unfinished": 7
+        }
+      },
+      "matched_reports": {
+        "transcript": {
+          "sample": 21,
+          "median_ms": 891.534,
+          "p95_ms": 4944.003,
+          "p99_ms": 5793.219,
+          "max_ms": 5793.219,
+          "calls": 21,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 14,
+          "median_ms": 52499.959,
+          "p95_ms": 90374.129,
+          "p99_ms": 90374.129,
+          "max_ms": 90374.129,
+          "calls": 21,
+          "failed": 0,
+          "unfinished": 7
+        }
+      },
+      "intake_queue_wait": {
+        "sample": 2303,
+        "median_ms": 22.378,
+        "p95_ms": 1261.822,
+        "p99_ms": 1759.603,
+        "max_ms": 2083.286
+      },
+      "intake_service": {
+        "sample": 2303,
+        "median_ms": 7.155,
+        "p95_ms": 63.763,
+        "p99_ms": 175.759,
+        "max_ms": 1266.31
+      },
+      "arrival_jitter": {
+        "sample": 2303,
+        "median_ms": 8.822,
+        "p95_ms": 15.77,
+        "p99_ms": 18.189,
+        "max_ms": 104.211
+      },
+      "mix": {
+        "en": 100,
+        "hi": 98,
+        "mixed": 137
+      },
+      "duration_ms": {
+        "24000": 293,
+        "20000": 42
+      },
+      "recovery": {
+        "pre_burst_depth": {
+          "live_backlog": 0,
+          "final_backlog": 2,
+          "recording_backlog": 1
+        },
+        "seconds_to_recovery": null,
+        "depth_at_cutoff": {
+          "live_backlog": 0,
+          "final_backlog": 7,
+          "recording_backlog": 7
+        }
+      },
+      "http_and_intake": {
+        "offered": 335,
+        "receipt_offered": 2303,
+        "receipt_processed": 2303,
+        "http_polls": 15144,
+        "http_200": 2143,
+        "http_304": 12500,
+        "http_404": 501,
+        "completed": 335
+      },
+      "intervals": [
+        {
+          "interval": "before",
+          "start_s": 0,
+          "end_s": 35,
+          "offered_rate": 2.7777777777777777,
+          "offered": 98,
+          "offered_recorded": 7,
+          "completed": 32,
+          "turns": 281,
+          "turns_per_s": 8.029,
+          "peak_active": 66,
+          "peak_live_backlog": 2,
+          "peak_final_backlog": 5,
+          "peak_recording_backlog": 2,
+          "by_receipt": {
+            "sample": 144,
+            "median_ms": 277.304,
+            "p95_ms": 687.892,
+            "p99_ms": 773.835,
+            "max_ms": 826.668,
+            "expected": 144,
+            "delivered": 144,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 144,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 192,
+            "median_ms": 306.034,
+            "p95_ms": 773.835,
+            "p99_ms": 1210.369,
+            "max_ms": 2115.313,
+            "expected": 192,
+            "delivered": 192,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 188,
+            "pct_of_expected_within_1000_ms": 97.917,
+            "pct_of_delivered_within_1000_ms": 97.917,
+            "target_met": true
+          }
+        },
+        {
+          "interval": "burst",
+          "start_s": 35,
+          "end_s": 50,
+          "offered_rate": 8.333333333333334,
+          "offered": 125,
+          "offered_recorded": 7,
+          "completed": 41,
+          "turns": 289,
+          "turns_per_s": 19.267,
+          "peak_active": 145,
+          "peak_live_backlog": 31,
+          "peak_final_backlog": 8,
+          "peak_recording_backlog": 3,
+          "by_receipt": {
+            "sample": 157,
+            "median_ms": 515.401,
+            "p95_ms": 1551.084,
+            "p99_ms": 1810.789,
+            "max_ms": 2115.313,
+            "expected": 157,
+            "delivered": 157,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 131,
+            "pct_of_expected_within_1000_ms": 83.439,
+            "pct_of_delivered_within_1000_ms": 83.439,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 252,
+            "median_ms": 982.573,
+            "p95_ms": 2197.826,
+            "p99_ms": 2592.12,
+            "max_ms": 2688.526,
+            "expected": 252,
+            "delivered": 252,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 130,
+            "pct_of_expected_within_1000_ms": 51.587,
+            "pct_of_delivered_within_1000_ms": 51.587,
+            "target_met": false
+          }
+        },
+        {
+          "interval": "recovery",
+          "start_s": 50,
+          "end_s": 90,
+          "offered_rate": 2.7777777777777777,
+          "offered": 112,
+          "offered_recorded": 7,
+          "completed": 196,
+          "turns": 600,
+          "turns_per_s": 15.0,
+          "peak_active": 154,
+          "peak_live_backlog": 62,
+          "peak_final_backlog": 41,
+          "peak_recording_backlog": 13,
+          "by_receipt": {
+            "sample": 317,
+            "median_ms": 970.879,
+            "p95_ms": 2280.354,
+            "p99_ms": 2684.961,
+            "max_ms": 3069.236,
+            "expected": 317,
+            "delivered": 317,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 164,
+            "pct_of_expected_within_1000_ms": 51.735,
+            "pct_of_delivered_within_1000_ms": 51.735,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 220,
+            "median_ms": 374.07,
+            "p95_ms": 1918.167,
+            "p99_ms": 2500.967,
+            "max_ms": 3069.236,
+            "expected": 220,
+            "delivered": 220,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 167,
+            "pct_of_expected_within_1000_ms": 75.909,
+            "pct_of_delivered_within_1000_ms": 75.909,
+            "target_met": false
+          }
+        },
+        {
+          "interval": "drain",
+          "start_s": 90,
+          "end_s": 168.60124949999954,
+          "offered_rate": 0.0,
+          "offered": 0,
+          "offered_recorded": 0,
+          "completed": 66,
+          "turns": 86,
+          "turns_per_s": 1.094,
+          "peak_active": 66,
+          "peak_live_backlog": 1,
+          "peak_final_backlog": 17,
+          "peak_recording_backlog": 15,
+          "by_receipt": {
+            "sample": 46,
+            "median_ms": 241.008,
+            "p95_ms": 790.576,
+            "p99_ms": 908.351,
+            "max_ms": 908.351,
+            "expected": 46,
+            "delivered": 46,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 46,
+            "pct_of_expected_within_1000_ms": 100.0,
+            "pct_of_delivered_within_1000_ms": 100.0,
+            "target_met": true
+          },
+          "by_call_start": {
+            "sample": 0,
+            "median_ms": null,
+            "p95_ms": null,
+            "p99_ms": null,
+            "max_ms": null,
+            "expected": 0,
+            "delivered": 0,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": null,
+            "pct_of_delivered_within_1000_ms": null,
+            "target_met": null
+          }
+        }
+      ],
+      "observed_seconds": 168.60124949999954,
+      "offering_seconds": 90,
+      "last_completion_planned_s": 113.6,
+      "sqlite_mode": "wal",
+      "review_workers": {
+        "transcript": 1,
+        "recording": 1
+      },
+      "conditional_live_poll": true,
+      "max_drain_seconds": 55.0,
+      "live_poll_ms": 350,
+      "live_client_threads": 16,
+      "final_observation_poll_ms": 125,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.0",
+        "sqlite": "3.42.0",
+        "logical_processors": 16,
+        "observed_utc": "2026-12-04T14:27:29+00:00"
+      },
+      "audio": {
+        "engine": "faster-whisper",
+        "version": "1.2.1",
+        "model": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "workers": 1,
+        "beam_size": 5,
+        "word_timestamps": true,
+        "channels": [
+          "agent",
+          "borrower"
+        ],
+        "language": "en",
+        "vad_filter": false,
+        "condition_on_previous_text": false
+      },
+      "errors": [],
+      "peaks": {
+        "active_calls": 154,
+        "live_backlog": 62,
+        "final_backlog": 41,
+        "recording_backlog": 15,
+        "recordings_awaiting_recognition": 15,
+        "observer_pending_requests": 118
+      },
+      "cutoff": {
+        "at_s": 168.60135960000116,
+        "process_cpu_s": 443.734375,
+        "offered_calls": 335,
+        "completed_calls": 335,
+        "active_calls": 0,
+        "live_backlog": 0,
+        "final_backlog": 7,
+        "recording_backlog": 7,
+        "recordings_awaiting_recognition": 7,
+        "observer_pending_requests": 0
+      }
+    },
+    "stress": {
+      "alert_summary": {
+        "sample": 832,
+        "median_ms": 1977.023,
+        "p95_ms": 11162.263,
+        "p99_ms": 16853.658,
+        "max_ms": 18390.098,
+        "expected": 832,
+        "delivered": 832,
+        "missed": 0,
+        "extra": 0,
+        "within_1000_ms": 209,
+        "pct_of_expected_within_1000_ms": 25.12,
+        "pct_of_delivered_within_1000_ms": 25.12,
+        "target_met": false
+      },
+      "credential_stages": {
+        "flagged": {
+          "sample": 52,
+          "median_ms": 1317.796,
+          "p95_ms": 2831.078,
+          "p99_ms": 3075.181,
+          "max_ms": 3075.181,
+          "expected": 52,
+          "delivered": 52,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 24,
+          "pct_of_expected_within_1000_ms": 46.154,
+          "pct_of_delivered_within_1000_ms": 46.154,
+          "target_met": false
+        },
+        "violation": {
+          "sample": 234,
+          "median_ms": 3320.877,
+          "p95_ms": 16217.277,
+          "p99_ms": 17434.042,
+          "max_ms": 18390.098,
+          "expected": 234,
+          "delivered": 234,
+          "missed": 0,
+          "extra": 0,
+          "within_1000_ms": 4,
+          "pct_of_expected_within_1000_ms": 1.709,
+          "pct_of_delivered_within_1000_ms": 1.709,
+          "target_met": false
+        }
+      },
+      "final_reports": {
+        "transcript": {
+          "sample": 390,
+          "median_ms": 17725.512,
+          "p95_ms": 21440.668,
+          "p99_ms": 21566.688,
+          "max_ms": 21644.461,
+          "calls": 390,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 9,
+          "median_ms": 42075.816,
+          "p95_ms": 58424.51,
+          "p99_ms": 58424.51,
+          "max_ms": 58424.51,
+          "calls": 27,
+          "failed": 0,
+          "unfinished": 18
+        }
+      },
+      "matched_reports": {
+        "transcript": {
+          "sample": 26,
+          "median_ms": 18346.179,
+          "p95_ms": 21322.083,
+          "p99_ms": 21491.507,
+          "max_ms": 21491.507,
+          "calls": 26,
+          "failed": 0,
+          "unfinished": 0
+        },
+        "recording": {
+          "sample": 9,
+          "median_ms": 42075.816,
+          "p95_ms": 58424.51,
+          "p99_ms": 58424.51,
+          "max_ms": 58424.51,
+          "calls": 26,
+          "failed": 0,
+          "unfinished": 17
+        }
+      },
+      "intake_queue_wait": {
+        "sample": 2867,
+        "median_ms": 1177.986,
+        "p95_ms": 18507.534,
+        "p99_ms": 19483.244,
+        "max_ms": 20009.43
+      },
+      "intake_service": {
+        "sample": 2867,
+        "median_ms": 5.065,
+        "p95_ms": 50.041,
+        "p99_ms": 143.644,
+        "max_ms": 2347.698
+      },
+      "arrival_jitter": {
+        "sample": 2867,
+        "median_ms": 8.025,
+        "p95_ms": 15.285,
+        "p99_ms": 17.557,
+        "max_ms": 182.632
+      },
+      "mix": {
+        "en": 124,
+        "hi": 122,
+        "mixed": 171
+      },
+      "duration_ms": {
+        "24000": 365,
+        "20000": 52
+      },
+      "recovery": null,
+      "http_and_intake": {
+        "offered": 417,
+        "receipt_offered": 2867,
+        "receipt_processed": 2867,
+        "http_polls": 12643,
+        "http_200": 2626,
+        "http_404": 381,
+        "http_304": 9636,
+        "completed": 417
+      },
+      "intervals": [
+        {
+          "interval": "stress",
+          "start_s": 0,
+          "end_s": 15,
+          "offered_rate": 27.77777777777778,
+          "offered": 417,
+          "offered_recorded": 27,
+          "completed": 0,
+          "turns": 666,
+          "turns_per_s": 44.4,
+          "peak_active": 389,
+          "peak_live_backlog": 138,
+          "peak_final_backlog": 0,
+          "peak_recording_backlog": 0,
+          "by_receipt": {
+            "sample": 363,
+            "median_ms": 871.033,
+            "p95_ms": 2186.647,
+            "p99_ms": 2743.597,
+            "max_ms": 3407.181,
+            "expected": 363,
+            "delivered": 363,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 209,
+            "pct_of_expected_within_1000_ms": 57.576,
+            "pct_of_delivered_within_1000_ms": 57.576,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 832,
+            "median_ms": 1977.023,
+            "p95_ms": 11162.263,
+            "p99_ms": 16853.658,
+            "max_ms": 18390.098,
+            "expected": 832,
+            "delivered": 832,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 209,
+            "pct_of_expected_within_1000_ms": 25.12,
+            "pct_of_delivered_within_1000_ms": 25.12,
+            "target_met": false
+          }
+        },
+        {
+          "interval": "drain",
+          "start_s": 15,
+          "end_s": 93.98336339999878,
+          "offered_rate": 0.0,
+          "offered": 0,
+          "offered_recorded": 0,
+          "completed": 417,
+          "turns": 898,
+          "turns_per_s": 11.369,
+          "peak_active": 417,
+          "peak_live_backlog": 389,
+          "peak_final_backlog": 73,
+          "peak_recording_backlog": 23,
+          "by_receipt": {
+            "sample": 469,
+            "median_ms": 2836.647,
+            "p95_ms": 12873.831,
+            "p99_ms": 17408.154,
+            "max_ms": 18390.098,
+            "expected": 469,
+            "delivered": 469,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": 0.0,
+            "pct_of_delivered_within_1000_ms": 0.0,
+            "target_met": false
+          },
+          "by_call_start": {
+            "sample": 0,
+            "median_ms": null,
+            "p95_ms": null,
+            "p99_ms": null,
+            "max_ms": null,
+            "expected": 0,
+            "delivered": 0,
+            "missed": 0,
+            "extra": 0,
+            "within_1000_ms": 0,
+            "pct_of_expected_within_1000_ms": null,
+            "pct_of_delivered_within_1000_ms": null,
+            "target_met": null
+          }
+        }
+      ],
+      "observed_seconds": 93.98336339999878,
+      "offering_seconds": 15,
+      "last_completion_planned_s": 38.976,
+      "sqlite_mode": "wal",
+      "review_workers": {
+        "transcript": 1,
+        "recording": 1
+      },
+      "conditional_live_poll": true,
+      "max_drain_seconds": 55.0,
+      "live_poll_ms": 350,
+      "live_client_threads": 16,
+      "final_observation_poll_ms": 125,
+      "environment": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.0",
+        "sqlite": "3.42.0",
+        "logical_processors": 16,
+        "observed_utc": "2026-12-04T14:30:46+00:00"
+      },
+      "audio": {
+        "engine": "faster-whisper",
+        "version": "1.2.1",
+        "model": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "device": "cpu",
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "workers": 1,
+        "beam_size": 5,
+        "word_timestamps": true,
+        "channels": [
+          "agent",
+          "borrower"
+        ],
+        "language": "en",
+        "vad_filter": false,
+        "condition_on_previous_text": false
+      },
+      "errors": [],
+      "peaks": {
+        "active_calls": 417,
+        "live_backlog": 389,
+        "final_backlog": 73,
+        "recording_backlog": 23,
+        "recordings_awaiting_recognition": 23,
+        "observer_pending_requests": 369
+      },
+      "cutoff": {
+        "at_s": 93.98348949999854,
+        "process_cpu_s": 262.5,
+        "offered_calls": 417,
+        "completed_calls": 417,
+        "active_calls": 0,
+        "live_backlog": 0,
+        "final_backlog": 18,
+        "recording_backlog": 18,
+        "recordings_awaiting_recognition": 18,
+        "observer_pending_requests": 0
+      }
+    }
+  }
+}
