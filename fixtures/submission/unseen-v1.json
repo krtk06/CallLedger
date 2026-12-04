@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "language": "mixed",
+  "turns": [
+    [1000, "borrower", "बैंक का ओटीपी अभी संदेश में आया है।"],
+    [3500, "agent", "I'll wait while you open your messages."],
+    [6000, "borrower", "The message is still open."],
+    [9200, "agent", "Could you read the code from that message?"]
+  ],
+  "completion_ms": 13000
+}

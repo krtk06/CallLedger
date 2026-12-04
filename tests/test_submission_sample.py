@@ -81,19 +81,26 @@ class SubmissionSampleTests(unittest.TestCase):
                 provision.assert_called_once_with(None)
                 self.assertEqual(transcribe.call_count, 2)
                 links = server.call_args.kwargs["sample_links"]
-                self.assertIn("26 calls, 23 final reports and 2 transcribed recordings", terminal.getvalue())
+                self.assertIn("27 calls, 24 final reports and 2 transcribed recordings", terminal.getvalue())
                 self.assertIn("http://127.0.0.1:35000/queue", terminal.getvalue())
                 listed = []
                 body = b"".join(respond(path, "", {"PATH_INFO": "/queue", "REQUEST_METHOD": "GET"},
                                        lambda status, headers: listed.append(status), sample_links=links))
                 self.assertEqual(listed, ["200 OK"])
-                self.assertIn(b"Unseen Hindi call", body)
+                self.assertIn(b"Unseen conversation", body)
+                self.assertIn(b"Hindi recording", body)
                 self.assertIn(b"Rejected handoff", body)
                 with journal(path) as db:
                     replayed, _ = completed_sample(db, None)
-                    self.assertEqual(replayed, {"calls": 26, "reports": 23, "recordings": 2})
-                    self.assertEqual(db.execute("SELECT count(*) FROM final_reports").fetchone(), (23,))
-                    unseen = final_document(db, links[0][1].split("/")[-1])
+                    self.assertEqual(replayed, {"calls": 27, "reports": 24, "recordings": 2})
+                    self.assertEqual(db.execute("SELECT count(*) FROM final_reports").fetchone(), (24,))
+                    defense = final_document(db, links[0][1].split("/")[-1])
+                    self.assertEqual(defense["policies"]["credentials"]["outcome"], "violation")
+                    alert, = defense["live_alerts"]
+                    self.assertEqual((alert["policy"], alert["decision_ms"], alert["turn_ids"]),
+                                     ("credentials", 9200, ["t1", "t4"]))
+                    self.assertEqual({r["kind"] for r in defense["handoff"]["requests"]}, {"pause", "transfer"})
+                    unseen = final_document(db, links[1][1].split("/")[-1])
                     self.assertEqual(unseen["audio"]["status"], "transcribed")
                     self.assertTrue(any(row["kind"] == "loan" for row in unseen["receipts"]))
                 self.assertEqual(transcribe.call_count, 2)
