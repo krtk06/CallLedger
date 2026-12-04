@@ -63,6 +63,13 @@ def recorded_findings(db, call_id, known, audio: dict) -> tuple[list[dict], list
     return primary, potential
 
 
+def same_moment(spoken: dict, heard: dict) -> bool:
+    start, end = spoken["audio_span"]
+    if start is None:
+        start = end = spoken["decisive_ms"]
+    return start - 750 <= heard["decisive_ms"] <= end + 750
+
+
 def reconcile(transcript: list[dict], recorded: list[dict],
               potential: list[dict], audio: dict | None, alerts: list[dict]) -> dict:
     policies = {}
@@ -92,10 +99,12 @@ def reconcile(transcript: list[dict], recorded: list[dict],
                    any(g["start_ms"] < end and start < g["end_ms"] for start, end in spans)
                    for g in audio["digital_gaps"]):
                 reasons.append("A digital audio interruption overlaps a relevant segment. Decisive words may be missing.")
-            if spoken and sorted(text_states) != sorted(audio_states):
+            pairs = [(t, a) for t in spoken for a in heard if same_moment(t, a)]
+            if spoken and (len(pairs) != len(spoken) or len(heard) != len(spoken) or
+                           any(t["outcome"] != a["outcome"] for t, a in pairs)):
                 reasons.append("Transcript and recording differ on the relevant policy evidence.")
             # Equal policy outcomes can still disagree on the actual quoted or verified value.
-            if spoken and heard and policy != "credentials" and [f["reason"] for f in spoken] != [f["reason"] for f in heard]:
+            if policy != "credentials" and any(t["reason"] != a["reason"] for t, a in pairs):
                 reasons.append("Transcript and recording establish different repayment or verification details.")
         decisive = text_states + audio_states
         if reasons or "inconclusive" in decisive:
@@ -109,10 +118,7 @@ def reconcile(transcript: list[dict], recorded: list[dict],
         reconciled = []
         for a in live:
             linked = [f for f in spoken if set(a["turn_ids"]).intersection(f["turn_ids"])]
-            matched_audio = [f for f in heard if any(
-                (t["audio_span"][0] if t["audio_span"][0] is not None else t["decisive_ms"]) - 750
-                <= f["decisive_ms"] <=
-                (t["audio_span"][1] if t["audio_span"][1] is not None else t["decisive_ms"]) + 750 for t in linked)]
+            matched_audio = [f for f in heard if any(same_moment(t, f) for t in linked)]
             reconciled.append({"alert_id": a["alert_id"], "live_outcome": a["outcome"],
                                "turn_ids": a["turn_ids"], "transcript_outcomes": [f["outcome"] for f in linked],
                                "recording_outcomes": [f["outcome"] for f in matched_audio],

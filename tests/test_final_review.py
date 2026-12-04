@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from src.contracts import Receipt, Turn, Verification
+from src.final_assessment import reconcile
 from src.final_queue import attach_recording, final_document
 from src.final_worker import retry_recording, review_due, review_worker, worker_loop
 from src.fixtures import ROOT, scenario
@@ -176,3 +177,32 @@ class FinalTests(unittest.TestCase):
             self.assertIn("946.60, record USD 945.60", finding["reason"])
             self.assertIn("2015-12-02, record 2015-12-01", finding["reason"])
             self.assertEqual(finding["evidence_ids"], ["recorded-1", key+"/installment"])
+
+    def test_final_comparison_matches_turn_times(self):
+        def finding(at, outcome, key):
+            return {"policy": "credentials", "outcome": outcome, "decisive_ms": at, "audio_span": [None, None],
+                    "turn_ids": [key], "reason": "Example"}
+
+        transcript = [finding(1000, "violation", "t1"), finding(5000, "permitted", "t2")]
+        swapped = [finding(1000, "permitted", "a1"), finding(5000, "violation", "a2")]
+        audio = {"status": "transcribed", "digital_gaps": [],
+                 "segments": [{"id": key, "start_ms": at, "end_ms": at+500, "avg_logprob": -.3}
+                              for key, at in (("a1", 1000), ("a2", 5000))]}
+        self.assertEqual(reconcile(transcript, swapped, [], audio, [])["credentials"]["outcome"], "inconclusive")
+
+    def test_publish_failure_reuses_durable_recognition(self):
+        with journal(self.path) as db:
+            key = review_example(db, "dropout", 18)
+            recognition = {"status": "transcribed", "settings": {}, "segments": [], "digital_gaps": []}
+            with patch("src.final_worker.transcribe_recording", return_value=recognition) as transcribe:
+                db.execute("""CREATE TEMP TRIGGER reject_case BEFORE INSERT ON final_case_policies
+                              BEGIN SELECT RAISE(ABORT, 'simulated publish interruption'); END""")
+                from sqlite3 import IntegrityError
+                with self.assertRaisesRegex(IntegrityError, "publish interruption"):
+                    review_due(db, self.model, now=self.now)
+                self.assertEqual(final_document(db, key)["status"], "pending")
+                self.assertEqual(db.execute("SELECT count(*) FROM review_cases").fetchone(), (0,))
+                db.execute("DROP TRIGGER reject_case")
+                self.assertEqual(review_due(db, self.model, now=self.now), 1)
+                self.assertEqual(final_document(db, key)["revision"], 1)
+                transcribe.assert_called_once()
