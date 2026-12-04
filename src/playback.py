@@ -8,14 +8,16 @@ from .fixtures import Replay
 from .simulator import deliver
 from .reviewer import server
 from .storage import journal
+from .final_worker import review_worker
 
 
-def run_live(path: Path, fixture: Replay, port: int, launch_browser: bool) -> None:
+def run_live(path: Path, fixture: Replay, port: int, launch_browser: bool,
+             model_dir: Path = Path(".audit/models/whisper-tiny")) -> None:
     call_id = fixture.call.call_id
     with journal(path) as db:
         deliver(db, fixture.call, fixture.events[0])
         count, = db.execute("SELECT count(*) FROM simulator_inputs WHERE call_id=?", (call_id,)).fetchone()
-        with server(path, call_id, port) as http:
+        with review_worker(path, model_dir), server(path, call_id, port) as http:
             worker = Thread(target=http.serve_forever, daemon=True)
             worker.start()
             try:

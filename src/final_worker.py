@@ -1,0 +1,120 @@
+"""Process due reviews outside ingestion and publish each revision transactionally."""
+
+from contextlib import contextmanager
+import json
+import logging
+from pathlib import Path
+import sqlite3
+from threading import Event, Thread
+
+from .call_control import handoff_record
+from .final_assessment import assess_turns, reconcile, recorded_findings
+from .final_queue import EVIDENCE_WAIT_MS, wall_ms
+from .journaling import timeline, write_transaction
+from .live import live_feed
+from .recording import transcribe_recording
+from .storage import journal
+
+LOG = logging.getLogger(__name__)
+
+
+def recording_result(db, call_id: str, model_dir: Path) -> dict | None:
+    row = db.execute("SELECT digest,source,channels,wav FROM recordings WHERE call_id=?", (call_id,)).fetchone()
+    if row is None:
+        return None
+    saved = db.execute("SELECT body FROM recording_results WHERE call_id=?", (call_id,)).fetchone()
+    if saved is not None:
+        return json.loads(saved[0])
+    digest, source, channels, wav = row
+    language, = db.execute("SELECT language FROM calls WHERE call_id=?", (call_id,)).fetchone()
+    try:
+        result = transcribe_recording(wav, json.loads(channels), language, model_dir)
+    except (ImportError, OSError, RuntimeError, ValueError) as error:
+        result = {"status": "failed", "error": f"{type(error).__name__}: {error}"}
+    result.update(digest=digest, source=source)
+    with write_transaction(db):
+        db.execute("INSERT INTO recording_results VALUES (?,?) ON CONFLICT DO NOTHING",
+                   (call_id, json.dumps(result, ensure_ascii=False)))
+        saved = db.execute("SELECT body FROM recording_results WHERE call_id=?", (call_id,)).fetchone()
+    return json.loads(saved[0])
+
+
+def review_due(db, model_dir: Path, *, call_id: str | None = None, now: int | None = None) -> int:
+    eligible = wall_ms() if now is None else now
+    jobs = db.execute("""SELECT call_id FROM final_jobs WHERE ready_ms<=? AND requested>published
+                         AND (? IS NULL OR call_id=?) ORDER BY ready_ms,call_id""", (eligible, call_id, call_id)).fetchall()
+    published = 0
+    for key, in jobs:
+        audio = recording_result(db, key, model_dir)
+        with write_transaction(db):
+            requested, previous, completed, ready = db.execute(
+                "SELECT requested,published,completion_ms,ready_ms FROM final_jobs WHERE call_id=?", (key,)).fetchone()
+            if requested == previous:
+                continue
+            registered = db.execute("SELECT digest FROM recordings WHERE call_id=?", (key,)).fetchone()
+            cached = db.execute("SELECT body FROM recording_results WHERE call_id=?", (key,)).fetchone()
+            # Intake or an explicit retry may have arrived while recognition was running.
+            if registered and (audio is None or cached is None or json.loads(cached[0]) != audio):
+                continue
+            known = timeline(db, key)
+            turns = tuple(e for e in known if e.kind == "turn")
+            transcript = assess_turns(db, key, turns, known)
+            recorded, potential = recorded_findings(db, key, known, audio) if audio and audio["status"] == "transcribed" else ([], [])
+            feed = live_feed(db, key)
+            alerts = feed["alerts"] if feed else []
+            policies = reconcile(transcript, recorded, potential, audio, alerts)
+            revision, = db.execute("SELECT COALESCE(MAX(revision),0)+1 FROM final_reports WHERE call_id=?", (key,)).fetchone()
+            uncertain = [name for name, outcome in policies.items() if outcome["outcome"] == "inconclusive"]
+            ended = wall_ms()
+            report = {"call_id": key, "status": "complete", "revision": revision,
+                      "previous_revision": revision-1 if revision > 1 else None,
+                      "through_sequence": known[-1].sequence, "published_at_ms": ended,
+                      "timing": {"completion_received_at_ms": completed or None,
+                                 "available_after_ms": max(0, ended-completed) if completed else None,
+                                 "configured_evidence_wait_ms": EVIDENCE_WAIT_MS if ready else None},
+                      "turns": [e.wire() for e in turns], "receipts": [e.wire() for e in known if e.kind != "turn"],
+                      "policies": policies, "live_alerts": alerts, "handoff": handoff_record(db, key), "audio": audio}
+            exists = db.execute("SELECT 1 FROM review_cases WHERE call_id=?", (key,)).fetchone()
+            report["case_id"] = key if uncertain or exists else None
+            db.execute("INSERT INTO final_reports VALUES (?,?,?,?)",
+                       (key, revision, requested, json.dumps(report, ensure_ascii=False)))
+            if uncertain:
+                db.execute("INSERT INTO review_cases VALUES (?) ON CONFLICT DO NOTHING", (key,))
+                db.executemany("INSERT INTO final_case_policies VALUES (?,?,?) ON CONFLICT DO NOTHING",
+                               [(key, policy, revision) for policy in uncertain])
+            db.execute("UPDATE final_jobs SET published=? WHERE call_id=?", (requested, key))
+            published += 1
+    return published
+
+
+def retry_recording(db, call_id: str) -> bool:
+    with write_transaction(db):
+        row = db.execute("SELECT body FROM recording_results WHERE call_id=?", (call_id,)).fetchone()
+        if not row or json.loads(row[0])["status"] != "failed":
+            return False
+        db.execute("DELETE FROM recording_results WHERE call_id=?", (call_id,))
+        db.execute("UPDATE final_jobs SET requested=requested+1 WHERE call_id=?", (call_id,))
+    return True
+
+
+def worker_loop(path: Path, model_dir: Path, stop: Event) -> None:
+    with journal(path) as db:
+        while not stop.is_set():
+            try:
+                review_due(db, model_dir)
+            except (OSError, ValueError, RuntimeError, sqlite3.Error) as error:
+                LOG.exception("Final review worker could not publish: %s", error)
+            if stop.wait(.2):
+                return
+
+
+@contextmanager
+def review_worker(path: Path, model_dir: Path):
+    stop = Event()
+    thread = Thread(target=worker_loop, args=(path, model_dir, stop), daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        thread.join(timeout=1)

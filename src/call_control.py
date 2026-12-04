@@ -5,6 +5,7 @@ import sqlite3
 
 from .audit_trail import request_command
 from .contracts import Observation, Receipt
+from .final_queue import queue_receipt
 from .journaling import append, write_transaction
 
 
@@ -50,6 +51,7 @@ def observe(db, call_id, command_id, event_id, action, request_id, at_ms, *, occ
                     at_ms, Observation(action, request_id))
     append(db, event)
     db.execute("INSERT INTO handoff_events VALUES (?,?)", (event_id, command_id))
+    queue_receipt(db, call_id, "observation")
 
 
 def apply_command(db: sqlite3.Connection, command_id: str) -> None:

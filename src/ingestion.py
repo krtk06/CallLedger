@@ -6,6 +6,7 @@ from .contracts import Call, Receipt
 from .journaling import append, legacy_call, legacy_receipt, register, write_transaction
 from .simulation import Event
 from .live import RULE_VERSION, audit_receipt
+from .final_queue import queue_receipt
 
 
 def accept(db: sqlite3.Connection, call: Call, event: Receipt) -> None:
@@ -21,6 +22,8 @@ def accept(db: sqlite3.Connection, call: Call, event: Receipt) -> None:
             raise ValueError("Receipt would change the evidence available at a recorded decision time")
         if inserted and call.audit_version == RULE_VERSION:
             audit_receipt(db, event)
+        if inserted:
+            queue_receipt(db, call.call_id, event.kind)
 
 
 def receive(db: sqlite3.Connection, call_id: str, sequence: int, event: Event) -> None:

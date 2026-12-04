@@ -66,10 +66,14 @@ def installment_evidence(db: sqlite3.Connection, call_id: str, turn_id: str, thr
     turn = next((e for e in known if e.kind == "turn" and e.payload.turn_id == turn_id), None)
     if turn is None:
         raise ValueError("Turn unavailable at receipt cutoff")
+    return effective_installments(db, call_id, turn.occurred_ms, known)
+
+
+def effective_installments(db, call_id: str, at_ms: int, known: tuple[Receipt, ...]) -> tuple[Receipt, ...]:
     start, loan, installment = db.execute(
         "SELECT started_utc,loan_id,installment_id FROM calls WHERE call_id=?", (call_id,)).fetchone()
     if start is None:
         return ()
-    day = (datetime.fromisoformat(start) + timedelta(milliseconds=turn.occurred_ms)).date().isoformat()
+    day = (datetime.fromisoformat(start) + timedelta(milliseconds=at_ms)).date().isoformat()
     return tuple(e for e in known if e.kind == "loan" and e.payload.loan_id == loan
                  and e.payload.installment_id == installment and e.payload.valid_from <= day < e.payload.valid_until)

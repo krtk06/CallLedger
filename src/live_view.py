@@ -41,8 +41,9 @@ def fragment(feed: dict) -> str:
         entries.append(f'<li id="{escape(event["event_id"])}"><span class="time">{event["received_ms"]/1000:.3f} s</span>'
                        f'<strong>{escape(event["kind"].title())}</strong><span>{escape(detail)}</span></li>')
     state = "Completed" if feed["completed"] else "Open"
+    final = f'<p><a href="/final/{quote(feed["call_id"], safe="")}">Final review</a></p>' if feed["completed"] else ""
     return (f'<dl><div><dt>Call ID</dt><dd>{escape(feed["call_id"])}</dd></div><div><dt>Call status</dt>'
-            f'<dd>{state}</dd></div></dl><h2>Live alerts</h2>'
+            f'<dd>{state}</dd></div></dl>{final}<h2>Live alerts</h2>'
             + ("".join(articles) or "<p>No alerts received.</p>")
             + trace_section(handoff)
             + "<h2>Received evidence</h2><ol>" + "".join(entries) + "</ol>")

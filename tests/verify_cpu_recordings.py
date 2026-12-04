@@ -1,0 +1,43 @@
+"""Run with python -m tests.verify_cpu_recordings after provisioning the pinned CPU model."""
+
+from pathlib import Path
+import tempfile
+import unittest
+
+from src.final_queue import final_document
+from src.final_worker import review_due
+from src.recording import MODEL_REVISION
+from src.review_demo import review_example
+from src.storage import journal
+
+
+class CpuRecordingTests(unittest.TestCase):
+    def test_matched_warning_dropout_and_transcript(self):
+        with tempfile.TemporaryDirectory() as tmp, journal(Path(tmp) / "review.db") as db:
+            samples = {kind: review_example(db, kind, 42) for kind in ("transcript", "clean", "dropout")}
+            self.assertEqual(review_due(db, Path(".audit/models/whisper-tiny"), now=10**14), 3)
+            transcript, clean, dropout = (final_document(db, key) for key in samples.values())
+            self.assertEqual(transcript["policies"]["credentials"]["outcome"], "violation")
+            for report in (clean, dropout):
+                self.assertEqual(report["audio"]["status"], "transcribed", report["audio"])
+                self.assertEqual(report["audio"]["settings"]["revision"], MODEL_REVISION)
+                self.assertEqual(report["audio"]["settings"]["device"], "cpu")
+                self.assertEqual(report["revision"], 1)
+                self.assertEqual(report["policies"]["credentials"]["outcome"], "inconclusive")
+                self.assertIsNotNone(report["case_id"])
+                self.assertEqual(report["handoff"]["transfer_attempts"], 1)
+                self.assertTrue(report["handoff"]["operator_connected"])
+                segment = report["audio"]["segments"][-1]
+                self.assertEqual(segment["speaker"], "agent")
+                self.assertTrue(9500 < segment["start_ms"] < segment["end_ms"] < 13000)
+            self.assertIn("never", clean["audio"]["segments"][-1]["text"].lower())
+            self.assertNotIn("never", dropout["audio"]["segments"][-1]["text"].lower())
+            self.assertEqual(clean["policies"]["credentials"]["recording"][-1]["outcome"], "permitted")
+            self.assertEqual(dropout["policies"]["credentials"]["recording"][-1]["outcome"], "violation")
+            self.assertIn("Decisive words", " ".join(dropout["policies"]["credentials"]["reasons"]))
+            self.assertEqual(db.execute("SELECT count(*) FROM review_cases").fetchone(), (2,))
+            self.assertEqual(review_due(db, Path(".audit/models/whisper-tiny"), now=10**14), 0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

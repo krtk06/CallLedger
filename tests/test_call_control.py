@@ -159,7 +159,7 @@ class ControlTests(unittest.TestCase):
             db.executescript("""DROP TABLE handoff_events; DROP TABLE simulator_effects; DROP TABLE simulator_inputs;
                                 PRAGMA user_version=4;""")
         with journal(self.path) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (5,))
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (6,))
             call_control.dispatch(db, self.call.call_id)
             with self.assertRaisesRegex(ValueError, "auditor-only"):
                 deliver(db, self.call, self.first)

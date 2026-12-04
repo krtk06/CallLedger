@@ -22,9 +22,14 @@ def simulation_fixture(source: Replay, variant: str = "transcript") -> Replay:
     """Give simulator runs their own journal identity, preserving older auditor-only calls."""
     call_id = str(uuid5(NAMESPACE_URL, f"local-simulator/v1/{source.call.call_id}/{variant}"))
     call = replace(source.call, call_id=call_id)
-    events = tuple(replace(e, call_id=call_id, event_id=f"{call_id}/{e.event_id.removeprefix(source.call.call_id + '/')}")
-                   for e in source.events)
-    return Replay(call, events)
+    events = []
+    for event in source.events:
+        payload = event.payload
+        if isinstance(payload, Observation) and payload.request_id.startswith(source.call.call_id + "/"):
+            payload = replace(payload, request_id=call_id + payload.request_id[len(source.call.call_id):])
+        event_id = f"{call_id}/{event.event_id.removeprefix(source.call.call_id + '/')}"
+        events.append(replace(event, call_id=call_id, event_id=event_id, payload=payload))
+    return Replay(call, tuple(events))
 
 
 def handoff_fixture(branch: str, seed: int | None) -> Replay:

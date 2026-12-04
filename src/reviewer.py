@@ -7,13 +7,15 @@ from pathlib import Path
 import json
 from socketserver import ThreadingMixIn
 import sqlite3
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote
 from wsgiref.simple_server import WSGIServer, make_server
 
 from .final_review import Report, report_for
 from .live import RULE_VERSION, live_feed
 from .live_view import fragment, live_page
 from .handoff_view import navigation
+from .final_queue import final_document
+from .final_view import render_final
 
 STYLE = """
 :root { color-scheme: light; font: 100%/1.55 'Inter', 'Segoe UI', sans-serif;
@@ -58,6 +60,7 @@ def render(report: Report, examples=()) -> bytes:
 <div><dt>Call status</dt><dd>Completed</dd></div>
 <div><dt>Duration</dt><dd>{report.duration_ms / 1000:.3f} s</dd></div>
 <div><dt>Policy assessment</dt><dd>Unevaluated</dd></div></dl>
+<p><a href="/final/{quote(report.call_id, safe="")}">Final review</a></p>
 <h2>Transcript</h2><ol>{turns}</ol>{navigation(examples)}</main></body></html>""".encode("utf-8")
 
 
@@ -74,6 +77,8 @@ def respond(path: Path, default_id: str, environ, start_response, *, examples=()
             row = db.execute("SELECT audit_version FROM calls WHERE call_id=?", (default_id,)).fetchone()
         section = "/live/" if row == (RULE_VERSION,) else "/reports/"
         headers.append(("Location", section + quote(default_id, safe="")))
+    elif route.startswith(("/final/", "/api/final/", "/case/", "/recordings/")):
+        status, body, content_type = final_response(path, route, environ.get("QUERY_STRING", ""))
     elif route.startswith(("/api/live/", "/live/")):
         api = route.startswith("/api/live/")
         call_id = route.removeprefix("/api/live/" if api else "/live/")
@@ -107,6 +112,31 @@ def respond(path: Path, default_id: str, environ, start_response, *, examples=()
     start_response(status, [*headers, ("Content-Type", content_type),
                             ("Content-Length", str(len(body))), ("Cache-Control", "no-store")])
     return [body]
+
+
+def final_response(path: Path, route: str, query: str):
+    prefix, _, call_id = route.removeprefix("/").removeprefix("api/").partition("/")
+    content_type = "text/html; charset=utf-8"
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("BEGIN")
+        if prefix == "recordings":
+            row = db.execute("SELECT wav FROM recordings WHERE call_id=?", (call_id,)).fetchone()
+            return ("200 OK", row[0], "audio/wav") if row else ("404 Not Found", b"Recording unavailable", content_type)
+        if prefix == "case" and not db.execute("SELECT 1 FROM review_cases WHERE call_id=?", (call_id,)).fetchone():
+            return "404 Not Found", b"Case unavailable", content_type
+        try:
+            requested = parse_qs(query, keep_blank_values=True).get("revision")
+            revision = int(requested[0]) if requested is not None else None
+            if revision is not None and not 1 <= revision <= 2**63-1:
+                raise ValueError
+        except ValueError:
+            return "400 Bad Request", b"Invalid report revision", content_type
+        report = final_document(db, call_id, revision)
+    if report is None:
+        return "404 Not Found", b"Final report unavailable", content_type
+    if route.startswith("/api/"):
+        return "200 OK", json.dumps(report, ensure_ascii=False).encode(), "application/json; charset=utf-8"
+    return "200 OK", render_final(report, STYLE), content_type
 
 
 class ReviewerServer(ThreadingMixIn, WSGIServer):

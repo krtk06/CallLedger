@@ -17,11 +17,21 @@ from .live_samples import conversation
 from .playback import run_live
 from .handoff_samples import BRANCHES, handoff_fixture, simulation_fixture
 from .simulator import deliver
+from .final_queue import attach_recording, final_document
+from .final_worker import retry_recording, review_worker
+from .review_demo import review_example
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Replay and review a synthetic reminder call.")
-    parser.add_argument("mode", nargs="?", default="demo", choices=("demo", "live", "handoff", "evaluate", "benchmark", "contracts"))
+    parser.add_argument("mode", nargs="?", default="demo", choices=("demo", "live", "handoff", "review", "evaluate", "benchmark", "contracts"))
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--example", choices=("transcript", "clean", "dropout"), help="matched final-review sample")
+    selection.add_argument("--call", help="completed call ID to review")
+    parser.add_argument("--recording", type=Path, help="16 kHz PCM16 WAV for --call")
+    parser.add_argument("--channels", choices=("agent,borrower", "borrower,agent", "unknown"))
+    parser.add_argument("--retry-audio", action="store_true", help="retry a failed audio review")
+    parser.add_argument("--model-dir", type=Path, default=Path(".audit/models/whisper-tiny"))
     parser.add_argument("--handoff", choices=BRANCHES, help="handoff outcome to open or step through")
     parser.add_argument("--conversation", help="live language replay (default: mixed-request)")
     parser.add_argument("--scenario", choices=SCENARIOS, help="versioned repayment scenario for the demo")
@@ -32,6 +42,10 @@ def main(argv=None) -> int:
     parser.add_argument("--port", type=int, default=8765, help="demo HTTP port (0 selects a free port)")
     parser.add_argument("--no-browser", action="store_true", help="print the demo URL without opening it")
     args = parser.parse_args(argv)
+    if args.mode != "review" and any((args.example, args.call, args.recording, args.channels, args.retry_audio)):
+        parser.error("recording and report options require review mode")
+    if bool(args.recording) != bool(args.channels) or (args.recording and not args.call):
+        parser.error("--recording and --channels must be supplied together for --call")
     if args.handoff and (args.mode not in {"live", "handoff"} or args.scenario or args.conversation):
         parser.error("--handoff requires handoff or live mode without a transcript selector")
     if args.scenario and args.mode not in {"demo", "evaluate", "live"}:
@@ -57,18 +71,28 @@ def main(argv=None) -> int:
             return 0
         examples = []
         if args.mode == "live" and not (args.scenario or args.conversation):
-            run_live(path, handoff_fixture(args.handoff or "answered", args.seed), args.port, not args.no_browser)
+            run_live(path, handoff_fixture(args.handoff or "answered", args.seed), args.port, not args.no_browser,
+                     args.model_dir)
             return 0
         if args.mode == "live" or args.scenario:
             fixture = (scenario(args.scenario, args.verification or "on-time", args.loan or "on-time",
                                 args.seed, audit_version=RULE_VERSION) if args.scenario else
                        conversation(args.conversation or "mixed-request", args.seed))
             if args.mode == "live":
-                run_live(path, simulation_fixture(fixture), args.port, not args.no_browser)
+                run_live(path, simulation_fixture(fixture), args.port, not args.no_browser, args.model_dir)
                 return 0
             with journal(path) as db:
                 persist_fixture(db, fixture)
             call_id = fixture.call.call_id
+        elif args.mode == "review":
+            with journal(path) as db:
+                call_id = args.call or review_example(db, args.example or "transcript", args.seed)
+                if final_document(db, call_id) is None:
+                    raise ValueError("Review requires a completed call in this journal")
+                if args.recording:
+                    attach_recording(db, call_id, args.recording, tuple(args.channels.split(",")))
+                if args.retry_audio and not retry_recording(db, call_id):
+                    raise ValueError("No failed audio processing to retry")
         else:
             with journal(path) as db:
                 for branch, label in BRANCHES.items():
@@ -80,8 +104,8 @@ def main(argv=None) -> int:
                 call_id = dict(examples)[BRANCHES[args.handoff or "answered"]]
             else:
                 call_id = replay(path, args.seed).call_id
-        with server(path, call_id, args.port, examples) as http:
-            section = "live" if args.scenario or args.mode == "handoff" else "reports"
+        with review_worker(path, args.model_dir), server(path, call_id, args.port, examples) as http:
+            section = "final" if args.mode == "review" else "live" if args.scenario or args.mode == "handoff" else "reports"
             url = f"http://127.0.0.1:{http.server_port}/{section}/{call_id}"
             print(url, flush=True)
             if not args.no_browser:
