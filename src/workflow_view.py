@@ -61,7 +61,7 @@ def workspace_page(title: str, body: str, style: str) -> bytes:
             f'{body}</main></body></html>').encode()
 
 
-def queue_page(rows: list[dict], style: str, pending: int = 0) -> bytes:
+def queue_page(rows: list[dict], style: str, pending: int = 0, sample_links=()) -> bytes:
     content = "".join(
         f'<tr><td><a href="/case/{quote(row["call_id"], safe="")}?{urlencode({"policy":row["policy"]})}">'
         f'{escape(row["scenario"].replace("-", " ").capitalize())}</a></td>'
@@ -74,7 +74,9 @@ def queue_page(rows: list[dict], style: str, pending: int = 0) -> bytes:
     note = (f'<p>{pending} {"call is" if pending == 1 else "calls are"} awaiting an automated report.</p>'
             if pending else "")
     empty = "" if pending else "<p>No calls have been referred for review.</p>"
-    return workspace_page("Review queue", note + (table if rows else empty), style)
+    links = "".join(f'<li><a href="{escape(url)}">{escape(label)}</a></li>' for label, url in sample_links)
+    samples = f'<nav aria-label="Sample cases"><ul>{links}</ul></nav>' if links else ""
+    return workspace_page("Review queue", samples + note + (table if rows else empty), style)
 
 
 def case_page(context: dict, style: str, message: str = "") -> bytes:

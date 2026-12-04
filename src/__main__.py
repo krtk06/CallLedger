@@ -20,13 +20,15 @@ from .simulator import deliver
 from .final_queue import attach_recording, final_document
 from .final_worker import retry_recording, review_worker
 from .review_demo import review_example
+from .sample_setup import provision_sample, use_installed_runtime
 from .workflow_samples import sample_run, seed_workspace
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Replay and review a synthetic reminder call.")
     parser.add_argument("mode", nargs="?", default="demo",
-                        choices=("demo", "live", "handoff", "review", "workspace", "evaluate", "qualify", "benchmark", "traffic", "contracts"))
+                        choices=("demo", "live", "handoff", "review", "workspace", "sample", "evaluate", "qualify", "benchmark", "traffic", "contracts"))
+    parser.add_argument("--assets", type=Path, help="offline wheelhouse and model directory for the packaged sample")
     parser.add_argument("--fixture", help="one held-out conversation to qualify")
     parser.add_argument("--condition", choices=("transcript", "clean", "noise", "overlap", "dropout"))
     parser.add_argument("--output", type=Path, help="write qualification or traffic results as JSON")
@@ -53,6 +55,8 @@ def main(argv=None) -> int:
     parser.add_argument("--port", type=int, default=8765, help="demo HTTP port (0 selects a free port)")
     parser.add_argument("--no-browser", action="store_true", help="print the demo URL without opening it")
     args = parser.parse_args(argv)
+    if args.assets and args.mode != "sample":
+        parser.error("--assets requires sample mode")
     if args.mode != "qualify" and any((args.fixture, args.condition)):
         parser.error("--fixture and --condition require qualify mode")
     if args.output and args.mode not in {"qualify", "traffic"}:
@@ -83,9 +87,11 @@ def main(argv=None) -> int:
             parser.error("--pair requires a nonempty scenario label")
     if not 0 <= args.port <= 65535:
         parser.error("port must be between 0 and 65535")
-    default_db = {"contracts": "contracts.sqlite3", "qualify": "qualification.sqlite3", "traffic": "traffic.sqlite3"}
+    default_db = {"contracts": "contracts.sqlite3", "qualify": "qualification.sqlite3", "traffic": "traffic.sqlite3",
+                  "sample": "submission-sample.sqlite3"}
     path = args.db or Path(".audit", default_db.get(args.mode, "demo.sqlite3"))
     try:
+        use_installed_runtime()
         if args.mode == "evaluate":
             focus = (args.scenario, args.verification or "on-time", args.loan or "on-time") if args.scenario else None
             result = evaluate(args.seed, focus)
@@ -124,6 +130,7 @@ def main(argv=None) -> int:
             print(json.dumps(worked_replay(path, args.seed), indent=2))
             return 0
         examples = []
+        sample_links = ()
         if args.mode == "live" and not (args.scenario or args.conversation):
             run_live(path, handoff_fixture(args.handoff or "answered", args.seed), args.port, not args.no_browser,
                      args.model_dir)
@@ -154,6 +161,16 @@ def main(argv=None) -> int:
                     raise ValueError("No failed audio processing to retry")
                 if args.retranscribe_audio and not retry_recording(db, call_id, allow_success=True):
                     raise ValueError("No existing recording transcription to reprocess")
+        elif args.mode == "sample":
+            from .submission_sample import completed_sample
+
+            provision_sample(args.assets)
+            with journal(path) as db:
+                stats, sample_links = completed_sample(db, args.seed)
+            print(f"Sample ready with {stats['calls']} calls, {stats['reports']} final reports and "
+                  f"{stats['recordings']} transcribed recordings.", flush=True)
+            examples = [(label, handoff_fixture(branch, args.seed).call.call_id) for branch, label in BRANCHES.items()]
+            call_id = ""
         elif args.mode == "workspace":
             with journal(path) as db:
                 seed_workspace(db, args.seed)
@@ -169,7 +186,7 @@ def main(argv=None) -> int:
                 call_id = dict(examples)[BRANCHES[args.handoff or "answered"]]
             else:
                 call_id = replay(path, args.seed).call_id
-        with review_worker(path, args.model_dir), server(path, call_id, args.port, examples) as http:
+        with review_worker(path, args.model_dir), server(path, call_id, args.port, examples, sample_links=sample_links) as http:
             section = "final" if args.mode == "review" else "live" if args.scenario or args.mode == "handoff" else "reports"
             route = f"/{section}/{call_id}" if call_id else "/queue"
             url = f"http://127.0.0.1:{http.server_port}{route}"

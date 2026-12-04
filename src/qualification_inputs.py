@@ -33,14 +33,15 @@ def qualification_manifests() -> tuple[dict, dict, dict, dict]:
 
 def recording_variant(layout: dict, spec: dict, condition: str, noise_seed: int, noise_peak: int):
     """Return PCM WAV, physical channel mapping and evaluator-only degradation spans."""
-    import numpy as np
-
     path = ROOT / "heldout" / layout["clean_file"]
     original = path.read_bytes()
     if sha256(original).hexdigest() != layout["sha256"]:
         raise ValueError(f"Clean fixture hash changed: {path.name}")
     if condition == "clean":
         return original, ("agent", "borrower"), []
+
+    import numpy as np
+
     with wave.open(BytesIO(original)) as source:
         if (source.getnchannels(), source.getsampwidth(), source.getframerate()) != (2, 2, SAMPLE_RATE):
             raise ValueError("Expected the canonical stereo PCM format")

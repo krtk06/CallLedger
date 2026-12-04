@@ -71,7 +71,7 @@ def render(report: Report, examples=()) -> bytes:
 <h2>Transcript</h2><ol>{turns}</ol>{navigation(examples)}</main></body></html>""".encode("utf-8")
 
 
-def respond(path: Path, default_id: str, environ, start_response, *, examples=()):
+def respond(path: Path, default_id: str, environ, start_response, *, examples=(), sample_links=()):
     route = environ["PATH_INFO"]
     headers = []
     content_type = "text/html; charset=utf-8"
@@ -96,7 +96,7 @@ def respond(path: Path, default_id: str, environ, start_response, *, examples=()
             status = "200 OK"
             if route == "/queue":
                 pending, = db.execute("SELECT count(*) FROM final_jobs WHERE requested>published").fetchone()
-                body = queue_page(review_queue(db), STYLE, pending)
+                body = queue_page(review_queue(db), STYLE, pending, sample_links)
             else:
                 query = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True)
                 params = {name: values[0] for name, values in query.items()}
@@ -218,5 +218,6 @@ class ReviewerServer(ThreadingMixIn, WSGIServer):
     daemon_threads = True
 
 
-def server(path: Path, default_id: str, port: int, examples=(), handler=WSGIRequestHandler):
-    return make_server("127.0.0.1", port, partial(respond, path, default_id, examples=examples), ReviewerServer, handler)
+def server(path: Path, default_id: str, port: int, examples=(), handler=WSGIRequestHandler, *, sample_links=()):
+    application = partial(respond, path, default_id, examples=examples, sample_links=sample_links)
+    return make_server("127.0.0.1", port, application, ReviewerServer, handler)

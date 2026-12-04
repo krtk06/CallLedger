@@ -35,8 +35,9 @@ def sample_run(db, label: str, quote_case: str, release: str, seed: int, *, pair
     return key
 
 
-def seed_workspace(db, seed: int | None) -> None:
+def seed_workspace(db, seed: int | None) -> tuple[str, ...]:
     seed = 42 if seed is None else seed
+    keys = []
     for label, before, after in (
         ("December reminder", "a", "b"),
         ("Overdue installment", "b", "b"),
@@ -47,8 +48,8 @@ def seed_workspace(db, seed: int | None) -> None:
     ):
         for release, version in ((BASELINE, before), (CANDIDATE, after)):
             if version:
-                sample_run(db, label, version, release, seed, paired=True,
-                           loan="absent" if label == "Missing installment" else "on-time")
+                keys.append(sample_run(db, label, version, release, seed, paired=True,
+                                       loan="absent" if label == "Missing installment" else "on-time"))
     for sample in (
         ("Early reminder", "a", BASELINE, "2015-11-28", "en", "on-time"),
         ("Due-date reminder", "b", BASELINE, "2015-11-29", "en", "on-time"),
@@ -58,6 +59,7 @@ def seed_workspace(db, seed: int | None) -> None:
         ("Second Hindi reminder", "a", CANDIDATE, "2015-12-01", "hi", "on-time"),
     ):
         label, version, release, day, language, verification = sample
-        sample_run(db, label, version, release, seed, paired=False,
-                   day=day, language=language, verification=verification)
-    review_example(db, "dropout", seed)
+        keys.append(sample_run(db, label, version, release, seed, paired=False,
+                               day=day, language=language, verification=verification))
+    keys.append(review_example(db, "dropout", seed))
+    return tuple(keys)

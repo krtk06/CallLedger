@@ -2,8 +2,11 @@
 
 import unittest
 
+from src.sample_setup import use_installed_runtime
+
 
 if __name__ == "__main__":
+    use_installed_runtime()
     loader = unittest.TestLoader()
     suite = loader.discover(".")
     suite.addTests(loader.loadTestsFromName("tests.verify_cpu_recordings"))
