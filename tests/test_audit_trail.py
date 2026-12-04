@@ -4,7 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 
-from src.audit_trail import Decision, refer, request_command, save_decision
+from src.audit_trail import Decision, decision_snapshot, refer, request_command, save_decision
 from src.contracts import Call, Observation, Receipt, Turn, Verification
 from src.ingestion import accept
 from src.journaling import timeline
@@ -45,6 +45,10 @@ class TrailTests(unittest.TestCase):
                                     ("d2", "d1", 2, "permitted", "Prior success", '["turn-1"]', '["t", "v"]')])
             self.assertEqual(timeline(db, "c", rows[0][2]), (self.turn,))
             self.assertEqual(timeline(db, "c", rows[1][2]), (self.turn, verified))
+            with self.assertRaisesRegex(ValueError, "Unknown decision"):
+                decision_snapshot(db, "missing")
+            with self.assertRaisesRegex(ValueError, "already received"):
+                save_decision(db, replace(self.initial, decision_id="stale", decision_ms=8001))
             for changes in ({"previous_id": "missing"}, {"turn_ids": ("other-call-turn",)}, {"evidence_ids": ("v",)},
                             {"through_sequence": 9}, {"decision_ms": 1}, {"reason": "mutated"}, {"policy": "unknown"},
                             {"previous_id": "d2", "decision_id": "backwards"}):
@@ -80,3 +84,14 @@ class TrailTests(unittest.TestCase):
                 request_command(db, "x", "absent", "transfer")
             self.assertEqual(db.execute("SELECT kind,request_id FROM commands ORDER BY rowid").fetchall(),
                              [("transfer", None), ("callback", "offer-1")])
+
+    def test_receipt_cannot_backdate_a_published_snapshot(self):
+        with journal(self.path) as db:
+            accept(db, self.call, self.turn)
+            save_decision(db, replace(self.initial, decision_ms=6000))
+            late = Receipt("v", "c", 2, "verification", 3000, 5999, Verification(True, 3000, "ivr", True))
+            with self.assertRaisesRegex(ValueError, "recorded decision time"):
+                accept(db, self.call, late)
+            self.assertEqual(timeline(db, "c"), (self.turn,))
+            accept(db, self.call, replace(late, received_ms=6000))
+            self.assertEqual(len(decision_snapshot(db, "d1")["known_events"]), 1)

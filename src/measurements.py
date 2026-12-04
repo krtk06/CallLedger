@@ -21,7 +21,7 @@ def replay(path: Path, seed: int | None) -> Report:
         return report
 
 
-def evaluate(seed: int | None) -> dict:
+def evaluate(seed: int | None, focus: tuple[str, str, str] | None = None) -> dict:
     call_id, expected = sample(seed)
     with TemporaryDirectory() as directory:
         path = Path(directory) / "evaluation.sqlite3"
@@ -29,8 +29,11 @@ def evaluate(seed: int | None) -> dict:
         second = replay(path, seed)
         with journal(path) as db:
             matches = history(db, call_id) == expected
-    return {"scope": "sample replay", "call_id": call_id, "events": len(expected),
-            "passed": matches and first == second and second.call_id == call_id
+            from .evaluation import check_matrix
+
+            matrix = check_matrix(db, seed, focus)
+    return {"scope": "sample and fixture contracts", "call_id": call_id, "events": len(expected),
+            "fixture_checks": matrix, "passed": matrix["passed"] and matches and first == second and second.call_id == call_id
             and second.turns == expected[:-1] and second.duration_ms == expected[-1].at_ms}
 
 

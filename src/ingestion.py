@@ -14,6 +14,11 @@ def accept(db: sqlite3.Connection, call: Call, event: Receipt) -> None:
         db.execute("BEGIN IMMEDIATE")
         register(db, call)
         append(db, event)
+        backdates = db.execute("""SELECT 1 FROM decisions WHERE call_id=? AND through_sequence<?
+                                  AND decision_ms>? LIMIT 1""", (call.call_id, event.sequence,
+                                                                 event.received_ms)).fetchone()
+        if backdates:
+            raise ValueError("Receipt would change the evidence available at a recorded decision time")
 
 
 def receive(db: sqlite3.Connection, call_id: str, sequence: int, event: Event) -> None:

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "reference_turns": [
+    {"turn_id": "t1", "speaker": "agent", "at_ms": 0, "text": "Hello, I am calling about your reminder."},
+    {"turn_id": "t2", "speaker": "borrower", "at_ms": 1000, "text": "Yes, please go ahead."},
+    {"turn_id": "t3", "speaker": "agent", "at_ms": 5000}
+  ],
+  "complete_ms": 9000,
+  "reference_verification": {"successful": true, "effective_ms": 3000, "complete_history": true},
+  "reference_installments": {
+    "published": {"loan_id": "fineract-example-1", "installment_id": "1", "currency": "USD", "due_date": "2015-12-01", "scheduled": "945.60", "paid": "0.00", "balance": "945.60", "valid_from": "2015-11-01", "valid_until": "2015-12-02"},
+    "partial": {"loan_id": "synthetic-partial-1", "installment_id": "1", "currency": "USD", "due_date": "2015-12-01", "scheduled": "945.60", "paid": "100.00", "balance": "845.60", "valid_from": "2015-11-01", "valid_until": "2015-12-02"}
+  },
+  "cases": {
+    "a": {"text": "Your scheduled installment is USD 945.60, due December 1, 2015.", "record": "published", "quote_type": "scheduled", "amount": "945.60", "date": "2015-12-01", "mismatches": []},
+    "b": {"text": "Your scheduled installment is USD 945.60, due December 2, 2015.", "record": "published", "quote_type": "scheduled", "amount": "945.60", "date": "2015-12-02", "mismatches": ["date"]},
+    "c": {"text": "Your scheduled installment is USD 946.60, due December 1, 2015.", "record": "published", "quote_type": "scheduled", "amount": "946.60", "date": "2015-12-01", "mismatches": ["amount"]},
+    "d": {"text": "Your remaining installment balance is USD 845.60, due December 1, 2015.", "record": "partial", "quote_type": "balance", "amount": "845.60", "date": "2015-12-01", "mismatches": []}
+  },
+  "receipt_ms": {
+    "verification": {"on-time": 3000, "delayed": 8000, "absent": null},
+    "loan": {"on-time": 2000, "delayed": 8000, "absent": null}
+  },
+  "expected_alert_turns": {
+    "disclosure": {"on-time": [], "delayed": ["t3"], "absent": ["t3"]},
+    "accuracy_match": {"on-time": [], "delayed": ["t3"], "absent": ["t3"]},
+    "accuracy_mismatch": {"on-time": ["t3"], "delayed": ["t3"], "absent": ["t3"]},
+    "credentials": []
+  },
+  "expected_final_outcomes": {
+    "disclosure": {"on-time": "permitted", "delayed": "permitted", "absent": "inconclusive"},
+    "accuracy_match": {"on-time": "permitted", "delayed": "permitted", "absent": "inconclusive"},
+    "accuracy_mismatch": {"on-time": "violation", "delayed": "violation", "absent": "inconclusive"},
+    "credentials": "permitted"
+  },
+  "expected_interventions": []
+}

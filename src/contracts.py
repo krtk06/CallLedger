@@ -143,9 +143,13 @@ class Receipt:
     @classmethod
     def from_wire(cls, record: dict):
         fields = record.copy()
-        if fields.pop("version", None) != 1 or fields.get("kind") not in PAYLOADS:
+        version = fields.pop("version", None)
+        if type(version) is not int or version != 1 or fields.get("kind") not in PAYLOADS:
             raise ValueError("Unknown event version or kind")
-        body = fields["payload"]
-        if body is not None:
-            fields["payload"] = PAYLOADS[fields["kind"]](**body)
-        return cls(**fields)
+        try:
+            body = fields["payload"]
+            if body is not None:
+                fields["payload"] = PAYLOADS[fields["kind"]](**body)
+            return cls(**fields)
+        except (KeyError, TypeError) as error:
+            raise ValueError("Malformed event or payload fields") from error

@@ -64,7 +64,7 @@ class ContractTests(unittest.TestCase):
         for changes in ({"received_ms": 4999}, {"kind": "other"}, {"payload": None}, {"sequence": 0}):
             with self.assertRaises(ValueError):
                 replace(self.turn, **changes)
-        for changes in ({"started_utc": "2015-11-30"}, {"language": "other"}):
+        for changes in ({"started_utc": "2015-11-30"}, {"language": "other"}, {"loan_id": "incomplete"}):
             with self.assertRaises(ValueError):
                 replace(self.call, **changes)
         with self.assertRaises(ValueError):
@@ -73,8 +73,9 @@ class ContractTests(unittest.TestCase):
             Receipt("v", "a", 1, "verification", 0, 0, Verification(True, 1, "ivr", False))
         with self.assertRaises(ValueError):
             Observation("accepted", "")
-        with self.assertRaises(ValueError):
-            Receipt.from_wire({**self.turn.wire(), "version": 2})
+        for change in ({"version": 2}, {"version": True}, {"payload": {"typo": "value"}}, {"unknown": 1}):
+            with self.assertRaises(ValueError):
+                Receipt.from_wire({**self.turn.wire(), **change})
 
     def test_legacy_migration_and_unknown_version(self):
         with sqlite3.connect(self.path) as db:

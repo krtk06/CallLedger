@@ -33,6 +33,7 @@ class ApplicationTests(unittest.TestCase):
             if mode == "evaluate":
                 self.assertTrue(result["passed"])
                 self.assertEqual(result["events"], 4)
+                self.assertEqual(result["fixture_checks"], {"variants": 36, "failures": [], "passed": True})
             else:
                 self.assertEqual((result["calls"], result["turns"]), (1, 3))
                 self.assertGreater(result["elapsed_ms"], 0)

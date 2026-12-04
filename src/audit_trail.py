@@ -2,7 +2,7 @@
 
 import json
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from .contracts import nonnegative, require_text
 from .journaling import timeline
@@ -34,6 +34,10 @@ def save_decision(db: sqlite3.Connection, d: Decision) -> None:
         known = timeline(db, d.call_id, d.through_sequence)
         if not known or known[-1].sequence != d.through_sequence or known[-1].received_ms > d.decision_ms:
             raise ValueError("Invalid decision receipt cutoff")
+        following = db.execute("SELECT received_ms FROM receipts WHERE call_id=? AND sequence=?",
+                               (d.call_id, d.through_sequence + 1)).fetchone()
+        if following and following[0] < d.decision_ms:
+            raise ValueError("Cutoff excludes evidence already received at decision time")
         turns = {e.payload.turn_id for e in known if e.kind == "turn"}
         if not d.turn_ids or not set(d.turn_ids) <= turns or not set(d.evidence_ids) <= {e.event_id for e in known}:
             raise ValueError("Decision cites an unavailable turn or receipt")
@@ -51,6 +55,17 @@ def save_decision(db: sqlite3.Connection, d: Decision) -> None:
                       ON CONFLICT(decision_id) DO NOTHING""", values)
         if db.execute("SELECT * FROM decisions WHERE decision_id=?", (d.decision_id,)).fetchone() != values:
             raise ValueError("Conflicting decision replay")
+
+
+def decision_snapshot(db: sqlite3.Connection, decision_id: str) -> dict:
+    row = db.execute("""SELECT decision_id,call_id,policy,outcome,reason,turn_ids,evidence_ids,
+                               decision_ms,through_sequence,previous_id
+                        FROM decisions WHERE decision_id=?""", (decision_id,)).fetchone()
+    if row is None:
+        raise ValueError("Unknown decision ID")
+    decision = Decision(*row[:5], tuple(json.loads(row[5])), tuple(json.loads(row[6])), *row[7:])
+    receipts = timeline(db, decision.call_id, decision.through_sequence)
+    return {"decision": asdict(decision), "known_events": [event.wire() for event in receipts]}
 
 
 def request_command(db: sqlite3.Connection, command_id: str, decision_id: str, kind: str,
