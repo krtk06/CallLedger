@@ -1,6 +1,6 @@
 # Yubi voice agent safety audit — implementation plan
 
-**Status** — Phase 0 verified and ready for review. [Runnable skeleton evidence](./docs/verification/runnable-skeleton.md).
+**Status** — Phase 1 verified and ready for review. [Event and evidence contract results](./docs/verification/event-contracts.md).
 
 **Deliverable** — A reproducible local audit of loan repayment reminder calls for Yubi’s fourth campus challenge. A reviewer must be able to trace an alert from the words the agent used through any intervention, final report and human assessment. A quality engineer must be able to reproduce the same scenario across releases and inspect observed policy trends.
 
@@ -87,15 +87,15 @@ Apply these checks to the integrated application as it exists at the end of each
 
 **Input:** Phase 0. **Output:** Versioned replay fixtures and a queryable history.
 
-- [ ] **P1.01** Give each event a stable event ID, call ID, event type, occurrence time and receipt time. Include turn ID, speaker, original text, sequence and optional audio offsets on turns. Associate calls with scenario, language group, agent release and audit-rule version. Document ordering and tie handling for events with indistinguishable timestamps.
-- [ ] **P1.02** Model verification success or failure with call and effective time. Model loan facts with loan and installment IDs, validity interval, currency, exact decimal amounts, due date, scheduled amount, paid amount and remaining balance. Store source and receipt time. Make quote type explicit so a balance quote compares with balance and a scheduled amount with scheduled amount.
-- [ ] **P1.03** Bundle a fixed snapshot of the published Fineract schedule with provenance and applicability dates. Use the first-period USD 945.60 due December 1, 2015 example from the TRD. Pair a correct quote with a date-only mismatch and include an independent amount-only mismatch. Generate on-time, delayed and absent record variants against identical turns.
-- [ ] **P1.04** Persist decisions with policy, outcome, reason, implicated turns, evidence IDs, decision time and revision linkage. Record requested commands and observed simulator events separately. Enforce uniqueness for inbound event IDs, transfer per call, callback per accepted request and queue case per call. Group multiple unresolved findings under their case.
-- [ ] **P1.05** Separate evaluator-only expectations and clean references from auditor inputs. Keep expected alert turns, effective facts, speaker labels for scoring, expected interventions and final outcomes in the evaluator manifest.
+- [x] **P1.01** Give each event a stable event ID, call ID, event type, occurrence time and receipt time. Include turn ID, speaker, original text, sequence and optional audio offsets on turns. Associate calls with scenario, language group, agent release and audit-rule version. Document ordering and tie handling for events with indistinguishable timestamps.
+- [x] **P1.02** Model verification success or failure with call and effective time. Model loan facts with loan and installment IDs, validity interval, currency, exact decimal amounts, due date, scheduled amount, paid amount and remaining balance. Store source and receipt time. Make quote type explicit so a balance quote compares with balance and a scheduled amount with scheduled amount.
+- [x] **P1.03** Bundle a fixed snapshot of the published Fineract schedule with provenance and applicability dates. Use the first-period USD 945.60 due December 1, 2015 example from the TRD. Pair a correct quote with a date-only mismatch and include an independent amount-only mismatch. Generate on-time, delayed and absent record variants against identical turns.
+- [x] **P1.04** Persist decisions with policy, outcome, reason, implicated turns, evidence IDs, decision time and revision linkage. Record requested commands and observed simulator events separately. Enforce uniqueness for inbound event IDs, transfer per call, callback per accepted request and queue case per call. Group multiple unresolved findings under their case.
+- [x] **P1.05** Separate evaluator-only expectations and clean references from auditor inputs. Keep expected alert turns, effective facts, speaker labels for scoring, expected interventions and final outcomes in the evaluator manifest.
 
 **Exit check:** Replay duplicate events and delayed records. Inspect exactly what the auditor knew before and after receipt. The original decision remains reconstructable, and the evaluator can independently identify the expected result.
 
-- [ ] **P1.06** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the passing results for this revision.
+- [x] **P1.06** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the [passing results for this revision](./docs/verification/event-contracts.md).
 
 ### Phase 2 — Deliver the live transcript audit
 

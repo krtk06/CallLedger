@@ -19,10 +19,15 @@ The sample contains three turns and a completion event at 7.2 simulated seconds.
 | Command | Current scope |
 |---|---|
 | `python -m unittest discover -v` | Cumulative regression suite from the repository root. A failure returns a nonzero exit status. |
-| `python -m src evaluate` | Replay the bundled fixture twice, check persisted events and report identity, and return a failing status on a discrepancy. |
+| `python -m src evaluate` | Replay the original sample twice and check 36 repayment variants against independent transcript, delivery and installment references. A discrepancy returns a failing exit status. |
+| `python -m src contracts` | Inspect two scripted decision revisions, their linked evidence and the exact history available to each. Repeating the command reuses the same journal. |
 | `python -m src benchmark` | Time one fresh sample replay from fixture loading through report assembly with a monotonic clock. |
 
 Evaluation and benchmark modes use disposable databases. Both accept `--seed`. Their scope will expand with the held-out evaluation and traffic benchmarks in the implementation plan.
+
+## Inspect the repayment fixtures
+
+Run `python -m src demo --scenario b --verification absent --loan delayed` to open the date-only mismatch in the browser. Run `python -m src evaluate --scenario b --verification absent --loan delayed` to inspect the expected alert turns and final policy labels for that delivery pair. The [contract guide](docs/event-contracts.md) describes all four conversations, source provenance, validity dates and receipt ordering. The [Phase 1 verification record](docs/verification/event-contracts.md) includes the acceptance results and worked replay.
 
 ## Follow a call through the code
 
