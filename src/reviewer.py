@@ -111,16 +111,28 @@ def respond(path: Path, default_id: str, environ, start_response, *, examples=()
             status, body, headers = recording_range(body, environ.get("HTTP_RANGE", ""))
     elif route.startswith(("/api/live/", "/live/")):
         api = route.startswith("/api/live/")
+        html_poll = api and environ.get("HTTP_ACCEPT") == "text/html"
         call_id = route.removeprefix("/api/live/" if api else "/live/")
+        unchanged = False
         with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("BEGIN")
-            feed = live_feed(db, call_id)
+            if html_poll:
+                row = db.execute("""SELECT max(sequence) FROM receipts JOIN calls USING(call_id)
+                                    WHERE call_id=? AND audit_version=?""", (call_id, RULE_VERSION)).fetchone()
+                if row[0] is not None:
+                    etag = f'"{RULE_VERSION}-{row[0]}"'
+                    headers.append(("ETag", etag))
+                    # The HTML fragment changes through delivered receipts and their atomic decisions.
+                    unchanged = environ.get("HTTP_IF_NONE_MATCH") == etag
+            feed = None if unchanged else live_feed(db, call_id)
         status, body = "404 Not Found", b"Unknown live call"
-        if feed is not None:
+        if unchanged:
+            status, body = "304 Not Modified", b""
+        elif feed is not None:
             status = "200 OK"
             if not api:
                 body = live_page(feed, STYLE, examples)
-            elif environ.get("HTTP_ACCEPT") == "text/html":
+            elif html_poll:
                 body = fragment(feed).encode("utf-8")
             else:
                 content_type = "application/json; charset=utf-8"

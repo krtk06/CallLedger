@@ -89,6 +89,7 @@ class TrafficTests(unittest.TestCase):
         self.assertEqual(result["errors"], [])
         self.assertEqual(result["sqlite_mode"], "wal")
         self.assertEqual(result["review_workers"], {"transcript": 1, "recording": 1})
+        self.assertTrue(result["conditional_live_poll"])
         self.assertEqual(result["alert_summary"]["delivered"], 2)
         self.assertEqual(result["alert_summary"]["extra"], 0)
         self.assertEqual(result["final_reports"]["transcript"]["sample"], 1)

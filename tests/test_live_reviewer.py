@@ -56,12 +56,19 @@ class ReviewerTests(unittest.TestCase):
             if env["PATH_INFO"] == "/":
                 start("200 OK", [("Content-Type", "text/html; charset=utf-8")])
                 return [live_page(initial, "")]
-            polls.append((env["PATH_INFO"], env["HTTP_ACCEPT"]))
-            start("503 Unavailable" if len(polls) == 1 else "200 OK", [("Content-Type", "text/html")])
+            polls.append((env["PATH_INFO"], env["HTTP_ACCEPT"], env.get("HTTP_IF_NONE_MATCH")))
+            if len(polls) == 1:
+                start("503 Unavailable", [("Content-Type", "text/html")])
+                return [b"Temporarily unavailable"]
+            if env.get("HTTP_IF_NONE_MATCH") == '"version-1"':
+                start("304 Not Modified", [("ETag", '"version-1"')])
+                return [b""]
+            start("200 OK", [("Content-Type", "text/html"), ("ETag", '"version-1"')])
             return [b"<article>New live decision</article>"]
 
         page = self.chromium_dom(application)
-        self.assertGreaterEqual(polls.count(("/api/live/browser", "text/html")), 2)
+        self.assertEqual(polls[:2], [("/api/live/browser", "text/html", None)] * 2)
+        self.assertIn(("/api/live/browser", "text/html", '"version-1"'), polls)
         self.assertIn(b'<article>New live decision</article>', page)
         self.assertIn(b'<p role="status" id="connection"></p>', page)
 
@@ -134,6 +141,12 @@ sample.addEventListener("seeked", () => {
                     initial = json.load(response)
                 self.assertFalse(initial["completed"])
                 self.assertEqual([a["outcome"] for a in initial["alerts"]], ["flagged"])
+                with urlopen(Request(endpoint, headers={"Accept": "text/html"}), timeout=4) as response:
+                    etag = response.headers["ETag"]
+                with self.assertRaises(HTTPError) as unchanged:
+                    urlopen(Request(endpoint, headers={"Accept": "text/html", "If-None-Match": etag}), timeout=4)
+                self.assertEqual(unchanged.exception.code, 304)
+                unchanged.exception.close()
                 # Advance the service receipt, suppressed agent slot and delayed answer before completion.
                 for expected in ("violation", "completed"):
                     if expected == "completed":
@@ -149,8 +162,10 @@ sample.addEventListener("seeked", () => {
                     self.assertEqual(feed["completed"], expected == "completed")
                     self.assertEqual(feed["alerts"][-1]["outcome"], "violation")
                     self.assertEqual(feed["alerts"][0], initial["alerts"][0])
-                    with urlopen(Request(endpoint, headers={"Accept": "text/html"}), timeout=4) as response:
+                    with urlopen(Request(endpoint, headers={"Accept": "text/html", "If-None-Match": etag}), timeout=4) as response:
                         html = response.read().decode()
+                        self.assertNotEqual(response.headers["ETag"], etag)
+                        etag = response.headers["ETag"]
                     for detail in ("बैंक से आया OTP मुझे बताइए", "pause, transfer", "<mark>", "Evidence", "t2"):
                         self.assertIn(detail, html)
                 with self.assertRaises(HTTPError) as missing:

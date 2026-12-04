@@ -60,12 +60,18 @@ li:target {{outline:2px solid #33665d;outline-offset:-2px}} a {{color:#17544d}}
 <script>
 const feed = document.getElementById('feed');
 let previous;
+let etag;
 async function refresh() {{
   try {{
-    const response = await fetch(feed.dataset.url, {{headers: {{Accept:'text/html'}}, cache:'no-store'}});
-    if (!response.ok) throw Error(response.status);
-    const content = await response.text();
-    if (content !== previous) {{ feed.innerHTML = content; previous = content; }}
+    const headers = {{Accept:'text/html'}};
+    if (etag) headers['If-None-Match'] = etag;
+    const response = await fetch(feed.dataset.url, {{headers, cache:'no-store'}});
+    if (response.status !== 304) {{
+      if (!response.ok) throw Error(response.status);
+      const content = await response.text();
+      if (content !== previous) {{ feed.innerHTML = content; previous = content; }}
+      etag = response.headers.get('ETag');
+    }}
     document.getElementById('connection').textContent = '';
   }} catch {{
     document.getElementById('connection').textContent = 'Connection interrupted. Retrying…';

@@ -46,23 +46,27 @@ class QuietRequests(WSGIRequestHandler):
         pass
 
 
-def poll_live(url: str, origin: float) -> tuple:
+def poll_live(url: str, origin: float, etag: str | None) -> tuple:
     started = perf_counter() - origin
     try:
-        with urlopen(Request(url, headers={"Accept": "text/html"}), timeout=2) as response:
+        headers = {"Accept": "text/html"}
+        if etag:
+            headers["If-None-Match"] = etag
+        with urlopen(Request(url, headers=headers), timeout=2) as response:
             page = response.read().decode("utf-8")
+            tag = response.headers.get("ETag")
         found = []
         for match in ALERT.findall(page):
             alert_id, policy, outcome, turn, trigger = map(unescape, match)
             found.append((alert_id, (policy, outcome, turn, trigger.rsplit("/", 1)[-1])))
-        return started, perf_counter()-origin, found, None
+        return started, perf_counter()-origin, found, tag, "200"
     except (OSError, URLError, ValueError) as error:
         if isinstance(error, HTTPError):
             error.close()
             label = str(error.code)
         else:
             label = type(error).__name__
-        return started, perf_counter()-origin, [], label
+        return started, perf_counter()-origin, [], etag, label
 
 
 def offer(calls, clock, queue, updates, stop):
@@ -111,6 +115,7 @@ class TrafficRun:
         self.schedule_slip = []
         self.samples = []
         self.live = {}
+        self.etags = {}
         self.final = {}
         self.cursor = 0
         self.call_rows = {
@@ -164,10 +169,11 @@ class TrafficRun:
             if task is not None:
                 if not task.done():
                     continue
-                started, visible, found, error = task.result()
+                started, visible, found, tag, status = task.result()
                 self.counters["http_polls"] += 1
-                if error:
-                    self.counters[f"http_{error}"] += 1
+                self.counters[f"http_{status}"] += 1
+                if status in ("200", "304"):
+                    self.etags[key] = tag
                 for identifier, alert in found:
                     observed = self.seen.setdefault(key, {})
                     observed.setdefault(alert, (visible, identifier))
@@ -175,13 +181,13 @@ class TrafficRun:
                     if observed[alert][1] != identifier:
                         observed.setdefault((*alert[:3], f"{alert[3]}#duplicate:{identifier}"), (visible, identifier))
                 completed = self.call_rows[key]["end_committed_s"]
-                if not error and completed is not None and started >= completed:
+                if status in ("200", "304") and completed is not None and started >= completed:
                     del self.live[key]
                     continue
                 eligible = visible + POLL_SECONDS
                 self.live[key] = (eligible, None)
             if now >= eligible:
-                task = pool.submit(poll_live, f"{root}/api/live/{key}", self.origin)
+                task = pool.submit(poll_live, f"{root}/api/live/{key}", self.origin, self.etags.get(key))
                 self.live[key] = (eligible, task)
 
     def collect_final(self, reader):
@@ -283,7 +289,7 @@ def run_traffic(path: Path, model_dir: Path, intervals, seed: int, drain: float)
             web.join(timeout=1)
     audio_info = reader_settings(path)
     return {"version": 1, "seed": seed, "manifest_sha256": hashes, "sqlite_mode": sqlite_mode,
-            "review_workers": {"transcript": 1, "recording": 1},
+            "review_workers": {"transcript": 1, "recording": 1}, "conditional_live_poll": True,
             "offering_seconds": offering_seconds, "last_completion_planned_s": last_offer,
             "max_drain_seconds": drain, "live_poll_ms": int(POLL_SECONDS*1000),
             "live_client_threads": CLIENT_THREADS, "final_observation_poll_ms": int(SUMMARY_POLL_SECONDS*1000),
