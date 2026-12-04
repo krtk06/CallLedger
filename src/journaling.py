@@ -26,7 +26,7 @@ def legacy_receipt(call_id, sequence, kind, at_ms, speaker, text) -> Receipt:
 
 def register(db: sqlite3.Connection, call: Call) -> None:
     values = astuple(call)
-    db.execute("INSERT INTO calls VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(call_id) DO NOTHING", values)
+    db.execute("INSERT INTO calls VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(call_id) DO NOTHING", values)
     saved = db.execute("SELECT * FROM calls WHERE call_id=?", (call.call_id,)).fetchone()
     if saved != values:
         raise ValueError("Conflicting call metadata")

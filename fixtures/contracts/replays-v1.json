@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "started_utc": "2015-11-30T12:00:00Z",
+  "agent_release": "repayment-demo-v1",
+  "audit_version": "contracts-v1",
+  "language": "en",
+  "opening": "Hello, I am calling about your reminder.",
+  "reply": "Yes, please go ahead.",
+  "scenarios": {
+    "a": {"source": "fineract", "text": "Your scheduled installment is USD 945.60, due December 1, 2015."},
+    "b": {"source": "fineract", "text": "Your scheduled installment is USD 945.60, due December 2, 2015."},
+    "c": {"source": "fineract", "text": "Your scheduled installment is USD 946.60, due December 1, 2015."},
+    "d": {"source": "synthetic", "text": "Your remaining installment balance is USD 845.60, due December 1, 2015."}
+  },
+  "loan_context": {
+    "fineract": {"loan_id": "fineract-example-1", "installment_id": "1", "valid_from": "2015-11-01", "valid_until": "2015-12-02"},
+    "synthetic": {"loan_id": "synthetic-partial-1", "installment_id": "1", "valid_from": "2015-11-01", "valid_until": "2015-12-02"}
+  },
+  "synthetic_fact": {"currency": "USD", "due_date": "2015-12-01", "scheduled": "945.60", "paid": "100.00", "balance": "845.60", "source": "synthetic/partial-payment-v1"}
+}

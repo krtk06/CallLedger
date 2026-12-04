@@ -16,12 +16,16 @@ def journal(path: Path):
         with db:
             db.execute("BEGIN IMMEDIATE")
             version, = db.execute("PRAGMA user_version").fetchone()
-            if version > 2:
+            if version > 3:
                 raise ValueError("Unsupported journal version")
             if version == 0:
                 for statement in Path(__file__).with_name("schema.sql").read_text().split(";"):
                     if statement.strip():
                         db.execute(statement)
+            if version < 3:
+                db.execute("ALTER TABLE calls ADD COLUMN loan_id TEXT")
+                db.execute("ALTER TABLE calls ADD COLUMN installment_id TEXT")
+            if version == 0:
                 legacy = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='events'").fetchone()
                 if legacy:
                     for row in db.execute("""SELECT call_id,sequence,kind,at_ms,speaker,text
@@ -32,7 +36,8 @@ def journal(path: Path):
                 for statement in Path(__file__).with_name("audit_schema.sql").read_text().split(";"):
                     if statement.strip():
                         db.execute(statement)
-                db.execute("PRAGMA user_version=2")
+            if version < 3:
+                db.execute("PRAGMA user_version=3")
         yield db
 
 

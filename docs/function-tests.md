@@ -36,3 +36,5 @@ The cumulative suite checks this table against Python definitions under `src/` a
 | `src.audit_trail.save_decision` | `tests.test_audit_trail.TrailTests.test_reconstruct_and_group_revisions` | Reconstruct immutable revision chains and reject unavailable inputs, forks and conflicting retries. |
 | `src.audit_trail.refer` | `tests.test_audit_trail.TrailTests.test_reconstruct_and_group_revisions` | Group unresolved findings in one durable case. |
 | `src.audit_trail.request_command` | `tests.test_audit_trail.TrailTests.test_command_intents_and_observations` | Link intents to their cause, require observed acceptance for callbacks and enforce uniqueness. |
+| `src.fixtures.scenario` | `tests.test_fixtures.FixtureTests.test_source_snapshot_and_isolated_transcripts` | Preserve published amounts, paired quotes and identical transcripts across independent delivery variants. |
+| `src.fixtures.installment_evidence` | `tests.test_fixtures.FixtureTests.test_receipt_and_effective_date_filter` | Intersect receipt visibility, effective date and installment identity, retaining overlapping candidates. |

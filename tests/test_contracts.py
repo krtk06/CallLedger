@@ -36,7 +36,7 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(timeline(db, "a"), events)
             self.assertEqual(report_for(db, "a").duration_ms, 5100)
             self.assertEqual(db.execute("SELECT * FROM calls").fetchall(),
-                             [("a", "reminder", "mixed", "release-A", "rules-v1", self.call.started_utc)])
+                             [("a", "reminder", "mixed", "release-A", "rules-v1", self.call.started_utc, None, None)])
             for call, event in [
                 (replace(self.call, agent_release="B"), self.turn),
                 (replace(self.call, call_id="b"), self.turn),

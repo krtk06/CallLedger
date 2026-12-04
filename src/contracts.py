@@ -24,9 +24,13 @@ class Call:
     agent_release: str
     audit_version: str
     started_utc: str | None = None
+    loan_id: str | None = None
+    installment_id: str | None = None
 
     def __post_init__(self):
         require_text(self.call_id, self.scenario, self.agent_release, self.audit_version)
+        if self.loan_id is not None or self.installment_id is not None:
+            require_text(self.loan_id, self.installment_id)
         if self.language not in {"en", "hi", "mixed", "unknown"}:
             raise ValueError("Unknown language group")
         if self.started_utc is not None:

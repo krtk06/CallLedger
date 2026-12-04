@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "source": "https://demo.mifos.io/api-docs/apiLive.htm#loanschedule",
+  "operation": "POST loans/1/schedule?command=calculateLoanSchedule",
+  "retrieved_on": "2026-12-04",
+  "currency": "USD",
+  "decimalPlaces": 2,
+  "periods": [
+    {
+      "period": 1,
+      "fromDate": [
+        2015,
+        11,
+        1
+      ],
+      "dueDate": [
+        2015,
+        12,
+        1
+      ],
+      "totalDueForPeriod": "945.60",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "945.60"
+    },
+    {
+      "period": 2,
+      "fromDate": [
+        2015,
+        12,
+        1
+      ],
+      "dueDate": [
+        2016,
+        1,
+        1
+      ],
+      "totalDueForPeriod": "1000.00",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "1000.00"
+    },
+    {
+      "period": 3,
+      "fromDate": [
+        2016,
+        1,
+        1
+      ],
+      "dueDate": [
+        2016,
+        2,
+        1
+      ],
+      "totalDueForPeriod": "939.54",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "939.54"
+    },
+    {
+      "period": 4,
+      "fromDate": [
+        2016,
+        2,
+        1
+      ],
+      "dueDate": [
+        2016,
+        3,
+        5
+      ],
+      "totalDueForPeriod": "939.54",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "939.54"
+    },
+    {
+      "period": 5,
+      "fromDate": [
+        2016,
+        3,
+        5
+      ],
+      "dueDate": [
+        2016,
+        4,
+        5
+      ],
+      "totalDueForPeriod": "939.54",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "939.54"
+    },
+    {
+      "period": 6,
+      "fromDate": [
+        2016,
+        4,
+        5
+      ],
+      "dueDate": [
+        2016,
+        5,
+        1
+      ],
+      "totalDueForPeriod": "939.54",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "939.54"
+    },
+    {
+      "period": 7,
+      "fromDate": [
+        2016,
+        5,
+        1
+      ],
+      "dueDate": [
+        2016,
+        6,
+        1
+      ],
+      "totalDueForPeriod": "939.54",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "939.54"
+    },
+    {
+      "period": 8,
+      "fromDate": [
+        2016,
+        6,
+        1
+      ],
+      "dueDate": [
+        2016,
+        7,
+        1
+      ],
+      "totalDueForPeriod": "939.54",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "939.54"
+    },
+    {
+      "period": 9,
+      "fromDate": [
+        2016,
+        7,
+        1
+      ],
+      "dueDate": [
+        2016,
+        8,
+        1
+      ],
+      "totalDueForPeriod": "939.54",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "939.54"
+    },
+    {
+      "period": 10,
+      "fromDate": [
+        2016,
+        8,
+        1
+      ],
+      "dueDate": [
+        2016,
+        9,
+        1
+      ],
+      "totalDueForPeriod": "939.54",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "939.54"
+    },
+    {
+      "period": 11,
+      "fromDate": [
+        2016,
+        9,
+        1
+      ],
+      "dueDate": [
+        2016,
+        10,
+        10
+      ],
+      "totalDueForPeriod": "939.53",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "939.53"
+    },
+    {
+      "period": 12,
+      "fromDate": [
+        2016,
+        10,
+        10
+      ],
+      "dueDate": [
+        2016,
+        11,
+        1
+      ],
+      "totalDueForPeriod": "939.53",
+      "totalPaidForPeriod": "0.00",
+      "totalOutstandingForPeriod": "939.53"
+    }
+  ]
+}
