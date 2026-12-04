@@ -39,13 +39,18 @@ def recording_result(db, call_id: str, model_dir: Path) -> dict | None:
     return json.loads(saved[0])
 
 
-def review_due(db, model_dir: Path, *, call_id: str | None = None, now: int | None = None) -> int:
+def review_due(db, model_dir: Path, *, call_id: str | None = None, now: int | None = None,
+               recorded: bool | None = None, stop: Event | None = None) -> int:
     eligible = wall_ms() if now is None else now
-    jobs = db.execute("""SELECT call_id FROM final_jobs WHERE ready_ms<=? AND requested>published
-                         AND (? IS NULL OR call_id=?) ORDER BY ready_ms,call_id""", (eligible, call_id, call_id)).fetchall()
+    jobs = db.execute("""SELECT j.call_id FROM final_jobs j LEFT JOIN recordings r USING(call_id)
+                         WHERE ready_ms<=? AND requested>published AND (? IS NULL OR j.call_id=?)
+                           AND (? IS NULL OR (r.call_id IS NOT NULL)=?)
+                         ORDER BY ready_ms,j.call_id""", (eligible, call_id, call_id, recorded, recorded)).fetchall()
     published = 0
     for key, in jobs:
-        audio = recording_result(db, key, model_dir)
+        if stop is not None and stop.is_set():
+            break
+        audio = recording_result(db, key, model_dir) if recorded is not False else None
         with write_transaction(db):
             requested, previous, completed, ready = db.execute(
                 "SELECT requested,published,completion_ms,ready_ms FROM final_jobs WHERE call_id=?", (key,)).fetchone()
@@ -97,11 +102,11 @@ def retry_recording(db, call_id: str) -> bool:
     return True
 
 
-def worker_loop(path: Path, model_dir: Path, stop: Event) -> None:
+def worker_loop(path: Path, model_dir: Path, stop: Event, recorded: bool | None = None) -> None:
     with journal(path) as db:
         while not stop.is_set():
             try:
-                review_due(db, model_dir)
+                review_due(db, model_dir, recorded=recorded, stop=stop)
             except (OSError, ValueError, RuntimeError, sqlite3.Error) as error:
                 LOG.exception("Final review worker could not publish: %s", error)
             if stop.wait(.2):
@@ -111,10 +116,14 @@ def worker_loop(path: Path, model_dir: Path, stop: Event) -> None:
 @contextmanager
 def review_worker(path: Path, model_dir: Path):
     stop = Event()
-    thread = Thread(target=worker_loop, args=(path, model_dir, stop), daemon=True)
-    thread.start()
+    # Recognition can block on CPU for many seconds. Transcript reviews use an independent lane.
+    threads = [Thread(target=worker_loop, args=(path, model_dir, stop, recorded), daemon=True)
+               for recorded in (False, True)]
+    for thread in threads:
+        thread.start()
     try:
         yield
     finally:
         stop.set()
-        thread.join(timeout=1)
+        for thread in threads:
+            thread.join(timeout=1)

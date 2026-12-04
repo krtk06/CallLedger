@@ -2,6 +2,7 @@ from pathlib import Path
 from array import array
 from io import BytesIO
 from threading import Event
+from time import monotonic, sleep
 import tempfile
 import unittest
 import wave
@@ -161,7 +162,6 @@ class FinalTests(unittest.TestCase):
             db.execute("UPDATE final_jobs SET ready_ms=0")
             db.commit()
         with review_worker(self.path, self.model):
-            from time import monotonic, sleep
             until = monotonic() + 5
             while monotonic() < until:
                 with journal(self.path) as db:
@@ -173,6 +173,41 @@ class FinalTests(unittest.TestCase):
         stop = Event()
         stop.set()
         worker_loop(self.path, self.model, stop)
+
+    def test_transcript_worker_publishes_while_recording_waits(self):
+        started, release = Event(), Event()
+
+        def blocked_recognition(*args):
+            started.set()
+            if not release.wait(5):
+                raise RuntimeError("Timed out waiting for test recognition release")
+            return {"status": "transcribed", "settings": {}, "segments": [], "digital_gaps": []}
+
+        with journal(self.path) as db:
+            recording = review_example(db, "clean", 503)
+            db.execute("UPDATE final_jobs SET ready_ms=0")
+            db.commit()
+        with patch("src.final_worker.transcribe_recording", side_effect=blocked_recognition) as transcribe:
+            with review_worker(self.path, self.model):
+                try:
+                    self.assertTrue(started.wait(3))
+                    with journal(self.path) as db:
+                        plain = review_example(db, "transcript", 503)
+                        until = monotonic() + 3
+                        while monotonic() < until and final_document(db, plain)["status"] == "pending":
+                            sleep(.025)
+                        self.assertEqual(final_document(db, plain)["status"], "complete")
+                        self.assertEqual(final_document(db, recording)["status"], "pending")
+                        release.set()
+                        until = monotonic() + 3
+                        while monotonic() < until and final_document(db, recording)["status"] == "pending":
+                            sleep(.025)
+                        self.assertEqual(final_document(db, recording)["audio"]["status"], "transcribed")
+                        self.assertEqual(final_document(db, recording)["revisions"], [1])
+                        self.assertEqual(final_document(db, plain)["revisions"], [1])
+                finally:
+                    release.set()
+            transcribe.assert_called_once()
 
     def test_unattributed_recording_cannot_establish_speaker(self):
         with journal(self.path) as db:

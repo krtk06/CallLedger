@@ -87,6 +87,8 @@ class TrafficTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Drain window"):
                     run_traffic(path, Path(d), (("short", Fraction(1), 1),), 7021, 0)
         self.assertEqual(result["errors"], [])
+        self.assertEqual(result["sqlite_mode"], "wal")
+        self.assertEqual(result["review_workers"], {"transcript": 1, "recording": 1})
         self.assertEqual(result["alert_summary"]["delivered"], 2)
         self.assertEqual(result["alert_summary"]["extra"], 0)
         self.assertEqual(result["final_reports"]["transcript"]["sample"], 1)

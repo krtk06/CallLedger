@@ -13,6 +13,8 @@ def journal(path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path)) as db:
         db.execute("PRAGMA foreign_keys=ON")
+        if db.execute("PRAGMA user_version").fetchone() == (0,):
+            db.execute("PRAGMA journal_mode=WAL")
         with db:
             db.execute("BEGIN IMMEDIATE")
             version, = db.execute("PRAGMA user_version").fetchone()

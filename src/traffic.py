@@ -283,6 +283,7 @@ def run_traffic(path: Path, model_dir: Path, intervals, seed: int, drain: float)
             web.join(timeout=1)
     audio_info = reader_settings(path)
     return {"version": 1, "seed": seed, "manifest_sha256": hashes, "sqlite_mode": sqlite_mode,
+            "review_workers": {"transcript": 1, "recording": 1},
             "offering_seconds": offering_seconds, "last_completion_planned_s": last_offer,
             "max_drain_seconds": drain, "live_poll_ms": int(POLL_SECONDS*1000),
             "live_client_threads": CLIENT_THREADS, "final_observation_poll_ms": int(SUMMARY_POLL_SECONDS*1000),
