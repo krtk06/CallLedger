@@ -1,0 +1,11 @@
+{
+  "fixture_id": "reminder-en-v1",
+  "source": "Synthetic transcript written for the local replay",
+  "default_seed": 42,
+  "events": [
+    {"kind": "turn", "at_ms": 0, "speaker": "agent", "text": "Hello. Is this a good time to talk?"},
+    {"kind": "turn", "at_ms": 2500, "speaker": "borrower", "text": "Yes, I have a moment."},
+    {"kind": "turn", "at_ms": 5000, "speaker": "agent", "text": "Thank you. I will explain the verification process."},
+    {"kind": "completed", "at_ms": 7200}
+  ]
+}
