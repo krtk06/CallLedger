@@ -32,6 +32,8 @@ def deliver(db: sqlite3.Connection, call: Call, event: Receipt) -> bool:
             dispatch(db, call.call_id)
             tail = db.execute("""SELECT position,received_ms FROM simulator_inputs WHERE call_id=?
                                  ORDER BY position DESC LIMIT 1""", (call.call_id,)).fetchone() or (0, 0)
+            if not tail[0] and db.execute("SELECT 1 FROM receipts WHERE call_id=? LIMIT 1", (call.call_id,)).fetchone():
+                raise ValueError("Existing auditor-only history requires a separate simulator call ID")
             if event.sequence != tail[0] + 1 or event.received_ms < tail[1]:
                 raise ValueError("Simulator inputs must follow source delivery order")
             state = handoff_record(db, call.call_id)

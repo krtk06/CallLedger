@@ -58,10 +58,12 @@ def apply_command(db: sqlite3.Connection, command_id: str) -> None:
             return
         row = db.execute("""SELECT c.call_id,c.kind,c.request_id,COALESCE(r.received_ms,d.decision_ms)
                             FROM commands c JOIN decisions d USING(decision_id)
+                            JOIN live_findings l USING(decision_id)
+                            JOIN simulator_inputs i ON i.event_id=l.cause_event
                             LEFT JOIN receipts r ON r.event_id=c.acceptance_id WHERE c.command_id=?""",
                          (command_id,)).fetchone()
         if not row:
-            raise ValueError("Unknown simulator command")
+            raise ValueError("Command has no simulator-delivered cause")
         call_id, kind, request, at_ms = row
         if kind == "transfer":
             state = handoff_record(db, call_id)
@@ -80,7 +82,9 @@ def acknowledge(db: sqlite3.Connection, command_id: str) -> None:
 
 
 def dispatch(db: sqlite3.Connection, call_id: str) -> None:
-    pending = db.execute("""SELECT c.command_id FROM commands c LEFT JOIN simulator_effects s USING(command_id)
+    pending = db.execute("""SELECT c.command_id FROM commands c JOIN live_findings l USING(decision_id)
+                            JOIN simulator_inputs i ON i.event_id=l.cause_event
+                            LEFT JOIN simulator_effects s USING(command_id)
                             WHERE c.call_id=? AND COALESCE(s.acknowledged,0)=0 ORDER BY c.rowid""",
                          (call_id,)).fetchall()
     for command_id, in pending:

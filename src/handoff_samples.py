@@ -22,7 +22,7 @@ def simulation_fixture(source: Replay, variant: str = "transcript") -> Replay:
     """Give simulator runs their own journal identity, preserving older auditor-only calls."""
     call_id = str(uuid5(NAMESPACE_URL, f"local-simulator/v1/{source.call.call_id}/{variant}"))
     call = replace(source.call, call_id=call_id)
-    events = tuple(replace(e, call_id=call_id, event_id=f"{call_id}/{e.event_id.rsplit('/', 1)[-1]}")
+    events = tuple(replace(e, call_id=call_id, event_id=f"{call_id}/{e.event_id.removeprefix(source.call.call_id + '/')}")
                    for e in source.events)
     return Replay(call, events)
 

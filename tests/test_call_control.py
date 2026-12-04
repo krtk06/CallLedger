@@ -9,6 +9,7 @@ from src import call_control
 from src.call_control import acknowledge, apply_command, handoff_record
 from src.contracts import Observation, Receipt, Turn
 from src.journaling import timeline
+from src.ingestion import accept
 from src.live_samples import conversation
 from src.simulator import deliver
 from src.storage import journal
@@ -149,3 +150,21 @@ class ControlTests(unittest.TestCase):
             self.assertTrue(state["borrower_connected"])
             self.assertEqual((state["callbacks"], state["stage"]), (0, "callback_offered"))
             self.assertNotIn("completed", [e.kind for e in timeline(db, self.call.call_id)])
+
+    def test_migrated_audit_only_intents_are_not_applied_retroactively(self):
+        # Build an isolated pre-simulator journal with a historical, completed call.
+        with journal(self.path) as db:
+            for event in self.fixture.events:
+                accept(db, self.call, event)
+            db.executescript("""DROP TABLE handoff_events; DROP TABLE simulator_effects; DROP TABLE simulator_inputs;
+                                PRAGMA user_version=4;""")
+        with journal(self.path) as db:
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (5,))
+            call_control.dispatch(db, self.call.call_id)
+            with self.assertRaisesRegex(ValueError, "auditor-only"):
+                deliver(db, self.call, self.first)
+            self.assertEqual(timeline(db, self.call.call_id), self.fixture.events)
+            record = handoff_record(db, self.call.call_id)
+            self.assertEqual(record["trace"], [])
+            self.assertFalse(record["operator_connected"])
+            self.assertFalse(any(c["acknowledged"] for c in record["requests"]))
