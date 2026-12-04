@@ -33,3 +33,6 @@ The cumulative suite checks this table against Python definitions under `src/` a
 | `src.journaling.append` | `tests.test_contracts.ContractTests.test_receipt_order_and_cutoff` | Keep call metadata immutable and return the exact committed delivery prefix. |
 | `src.journaling.timeline` | `tests.test_contracts.ContractTests.test_receipt_order_and_cutoff` | Keep call metadata immutable and return the exact committed delivery prefix. |
 | `src.ingestion.accept` | `tests.test_contracts.ContractTests.test_receipt_order_and_cutoff` | Atomically accept a receipt and reject conflicts without partial calls. |
+| `src.audit_trail.save_decision` | `tests.test_audit_trail.TrailTests.test_reconstruct_and_group_revisions` | Reconstruct immutable revision chains and reject unavailable inputs, forks and conflicting retries. |
+| `src.audit_trail.refer` | `tests.test_audit_trail.TrailTests.test_reconstruct_and_group_revisions` | Group unresolved findings in one durable case. |
+| `src.audit_trail.request_command` | `tests.test_audit_trail.TrailTests.test_command_intents_and_observations` | Link intents to their cause, require observed acceptance for callbacks and enforce uniqueness. |

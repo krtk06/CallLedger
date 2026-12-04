@@ -16,7 +16,7 @@ def journal(path: Path):
         with db:
             db.execute("BEGIN IMMEDIATE")
             version, = db.execute("PRAGMA user_version").fetchone()
-            if version > 1:
+            if version > 2:
                 raise ValueError("Unsupported journal version")
             if version == 0:
                 for statement in Path(__file__).with_name("schema.sql").read_text().split(";"):
@@ -28,7 +28,11 @@ def journal(path: Path):
                                              FROM events ORDER BY call_id,sequence"""):
                         register(db, legacy_call(row[0]))
                         append(db, legacy_receipt(*row))
-                db.execute("PRAGMA user_version=1")
+            if version < 2:
+                for statement in Path(__file__).with_name("audit_schema.sql").read_text().split(";"):
+                    if statement.strip():
+                        db.execute(statement)
+                db.execute("PRAGMA user_version=2")
         yield db
 
 
