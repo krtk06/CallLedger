@@ -10,7 +10,7 @@ Provision the pinned CPU model and dependencies using the [recording setup](fina
 
 ```powershell
 $env:PYTHONPATH = (Resolve-Path .audit/audio-deps).Path
-python -m src qualify --db .audit/qualification-fresh.sqlite3 --output .audit/qualification-fresh.json
+python -m src qualify --model-dir .audit/models/whisper-tiny --db .audit/qualification-fresh.sqlite3 --output .audit/qualification-fresh.json
 python -m tests.run_regression
 ```
 

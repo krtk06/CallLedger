@@ -10,7 +10,7 @@ Provision the pinned CPU recognizer and set `PYTHONPATH` using the [recording se
 $env:PYTHONPATH = (Resolve-Path .audit/audio-deps).Path
 foreach ($loadProfile in 'baseline', 'window', 'burst', 'repeat', 'stress') {
     $drain = if ($loadProfile -in 'window', 'repeat') { 125 } else { 55 }
-    python -m src traffic --profile $loadProfile --seed 7021 --drain-seconds $drain --db ".audit/capacity/$loadProfile.sqlite3" --output ".audit/capacity/$loadProfile.json"
+    python -m src traffic --profile $loadProfile --seed 7021 --drain-seconds $drain --model-dir .audit/models/whisper-tiny --db ".audit/capacity/$loadProfile.sqlite3" --output ".audit/capacity/$loadProfile.json"
 }
 ```
 
