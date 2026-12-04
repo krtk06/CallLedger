@@ -1,7 +1,10 @@
 from pathlib import Path
+from array import array
+from io import BytesIO
 from threading import Event
 import tempfile
 import unittest
+import wave
 from unittest.mock import patch
 
 from src.contracts import Receipt, Turn, Verification
@@ -83,7 +86,8 @@ class FinalTests(unittest.TestCase):
                      "avg_logprob": -.5},
                     {"id": "r2", "speaker": "agent", "start_ms": 10000, "end_ms": 12200, "text": "Please share your one-time password.",
                      "avg_logprob": -.5}]
-        recognition = {"status": "transcribed", "settings": {"device": "cpu"}, "segments": segments,
+        recognition = {"status": "transcribed", "settings": {"device": "cpu", "engine": "faster-whisper",
+                                                            "revision": "internal-model-hash"}, "segments": segments,
                        "digital_gaps": [{"speaker": "agent", "start_ms": 10500, "end_ms": 10900}]}
         with journal(self.path) as db:
             plain = review_example(db, "transcript", 42)
@@ -93,6 +97,9 @@ class FinalTests(unittest.TestCase):
                 review_due(db, self.model, now=self.now)
             failed = final_document(db, audio, 1)
             self.assertEqual((failed["status"], failed["audio"]["status"]), ("complete", "failed"))
+            _, failure_page, _ = final_response(self.path, "/final/"+audio, "revision=1")
+            self.assertIn(b"Transcription failed.", failure_page)
+            self.assertNotIn(b"RuntimeError", failure_page)
             self.assertEqual(final_document(db, plain)["policies"]["credentials"]["outcome"], "violation")
             self.assertTrue(retry_recording(db, audio))
             self.assertFalse(retry_recording(db, audio))
@@ -119,10 +126,20 @@ class FinalTests(unittest.TestCase):
                 attach_recording(db, audio, bad, ("agent", "borrower"))
         status, body, mime = final_response(self.path, "/recordings/"+audio, "")
         self.assertEqual((status, mime, body), ("200 OK", "audio/wav", sample.read_bytes()))
+        status, body, mime = final_response(self.path, "/recordings/"+audio, "mix=mono")
+        with wave.open(BytesIO(body)) as mix, wave.open(str(sample)) as source:
+            self.assertEqual((status, mime, mix.getnchannels()), ("200 OK", "audio/wav", 1))
+            self.assertEqual(mix.getnframes(), source.getnframes())
+            stereo = array("h")
+            stereo.frombytes(source.readframes(source.getnframes()))
+            self.assertEqual(mix.readframes(mix.getnframes()), stereo[::2].tobytes())
         status, html, _ = final_response(self.path, "/final/"+audio, "")
         self.assertEqual(status, "200 OK")
-        for text in (b"Credentials", b"inconclusive", b"Human operator connected", b"Recording", b"<audio"):
+        for text in (b"Credentials", b"inconclusive", b"Human operator connected", b"Call recording", b"<audio", b"Recording at 10.000 s"):
             self.assertIn(text, html)
+        for metadata in (b"faster-whisper", b"internal-model-hash", b"handoff-dropout.wav"):
+            self.assertNotIn(metadata, html)
+        self.assertEqual(assessed["audio"]["settings"]["revision"], "internal-model-hash")
 
     def test_worker_publishes_and_stops(self):
         with journal(self.path) as db:
@@ -177,6 +194,10 @@ class FinalTests(unittest.TestCase):
             self.assertIn("946.60, record USD 945.60", finding["reason"])
             self.assertIn("2015-12-02, record 2015-12-01", finding["reason"])
             self.assertEqual(finding["evidence_ids"], ["recorded-1", key+"/installment"])
+        _, page, _ = final_response(self.path, "/final/"+key, "")
+        self.assertIn(b"Scheduled USD 945.60", page)
+        self.assertIn(b"Verification succeeded", page)
+        self.assertNotIn(b"valid_from", page)
 
     def test_final_comparison_matches_turn_times(self):
         def finding(at, outcome, key):

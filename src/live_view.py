@@ -3,6 +3,7 @@
 from html import escape
 from urllib.parse import quote
 from .handoff_view import navigation, trace_section
+from .evidence_view import evidence_text
 
 
 def fragment(feed: dict) -> str:
@@ -31,15 +32,9 @@ def fragment(feed: dict) -> str:
     for event in receipts.values():
         if event["event_id"] in traced:
             continue
-        body = event["payload"]
-        if event["kind"] == "turn":
-            detail = body["speaker"].title() + " · " + body["text"]
-        elif body:
-            detail = " · ".join(f"{k} = {v}" for k, v in body.items())
-        else:
-            detail = "Call completed"
+        label, detail = evidence_text(event)
         entries.append(f'<li id="{escape(event["event_id"])}"><span class="time">{event["received_ms"]/1000:.3f} s</span>'
-                       f'<strong>{escape(event["kind"].title())}</strong><span>{escape(detail)}</span></li>')
+                       f'<strong>{label}</strong><span>{detail}</span></li>')
     state = "Completed" if feed["completed"] else "Open"
     final = f'<p><a href="/final/{quote(feed["call_id"], safe="")}">Final review</a></p>' if feed["completed"] else ""
     return (f'<dl><div><dt>Call ID</dt><dd>{escape(feed["call_id"])}</dd></div><div><dt>Call status</dt>'

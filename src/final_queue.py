@@ -1,10 +1,12 @@
 """Durable call-end jobs, immutable report revisions, and local recording intake."""
 
 from hashlib import sha256
+from array import array
 from io import BytesIO
 import json
 from pathlib import Path
 import sqlite3
+import sys
 from time import time_ns
 import wave
 
@@ -57,6 +59,27 @@ def attach_recording(db: sqlite3.Connection, call_id: str, path: Path, channels:
             db.execute("INSERT INTO recordings VALUES (?,?,?,?,?)", (call_id, digest, path.name, mapping, data))
             db.execute("UPDATE final_jobs SET requested=requested+1 WHERE call_id=?", (call_id,))
     return digest
+
+
+def playback_mix(data: bytes) -> bytes:
+    """Center the playback while retaining the original channels for review."""
+    with wave.open(BytesIO(data)) as source:
+        if source.getnchannels() == 1:
+            return data
+        samples = array("h")
+        samples.frombytes(source.readframes(source.getnframes()))
+        sample_rate = source.getframerate()
+    if sys.byteorder != "little":
+        samples.byteswap()
+    mixed = array("h", (max(-32768, min(32767, left + right))
+                        for left, right in zip(samples[::2], samples[1::2], strict=True)))
+    if sys.byteorder != "little":
+        mixed.byteswap()
+    output = BytesIO()
+    with wave.open(output, "wb") as wav:
+        wav.setparams((1, 2, sample_rate, len(mixed), "NONE", "not compressed"))
+        wav.writeframes(mixed.tobytes())
+    return output.getvalue()
 
 
 def final_document(db: sqlite3.Connection, call_id: str, revision: int | None = None) -> dict | None:

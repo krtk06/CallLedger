@@ -4,6 +4,7 @@ from html import escape
 from urllib.parse import quote
 
 from .handoff_view import trace_section
+from .evidence_view import evidence_text
 
 
 def render_final(report: dict, style: str) -> bytes:
@@ -14,13 +15,22 @@ def render_final(report: dict, style: str) -> bytes:
         body = '<meta http-equiv="refresh" content="1"><p>Review pending. This page refreshes automatically.</p>'
     else:
         history = " · ".join(f'<a href="/final/{slug}?revision={n}">Revision {n}</a>' for n in report.get("revisions", []))
-        notices = [f'<p>Revision {report["revision"]}</p>']
+        notices = []
         if report.get("reassessment_pending"):
             notices.append('<meta http-equiv="refresh" content="1"><p>Reassessment pending.</p>')
         if report["case_id"]:
-            notices.append(f'<p>Review case <a href="/case/{slug}">{escape(call_id)}</a></p>')
-        if history:
-            notices.append(f'<nav aria-label="Report revisions">{history}</nav>')
+            notices.append(f'<p><a href="/case/{slug}">Review case</a></p>')
+        if len(report.get("revisions", [])) > 1:
+            notices.append(f'<p>Revision {report["revision"]}</p><nav aria-label="Report revisions">{history}</nav>')
+        elif report["revision"] > 1:
+            notices.append(f'<p>Revision {report["revision"]}</p>')
+        audio = report["audio"]
+        links = {turn["event_id"]: f'{turn["payload"]["speaker"].title()} at {turn["occurred_ms"]/1000:.3f} s'
+                 for turn in report["turns"]}
+        links.update({event["event_id"]: evidence_text(event)[0] for event in report["receipts"]})
+        links.update({segment["id"]: f'Recording at {segment["start_ms"]/1000:.3f} s'
+                      for segment in audio.get("segments", [])} if audio else {})
+        causes = {alert["alert_id"]: alert["cause_event"] for alert in report["live_alerts"]}
         outcomes = []
         for policy, result in report["policies"].items():
             reasons = "".join(f"<p>{escape(reason)}</p>" for reason in result["reasons"])
@@ -28,36 +38,38 @@ def render_final(report: dict, style: str) -> bytes:
             for label, key in (("Transcript", "transcript"), ("Recording", "recording"),
                                ("Unattributed audio", "unattributed_recording")):
                 for finding in result[key]:
-                    refs = " · ".join(f'<a href="#{quote(ref, safe="")}">{escape(ref.rsplit("/", 1)[-1])}</a>'
-                                      for ref in finding["evidence_ids"])
+                    refs = " · ".join(f'<a href="#{quote(ref, safe="")}">{escape(links.get(ref, "Evidence"))}</a>'
+                                      for ref in finding["evidence_ids"] if ref in links)
                     findings.append(f"<p>{label} · {escape(finding['reason'])} {refs}</p>")
-            causes = {a["alert_id"]: a["cause_event"] for a in report["live_alerts"]}
             linked = " ".join(f'<a href="/live/{slug}#{quote(causes[a["alert_id"]], safe="")}">Live {escape(a["live_outcome"])}</a>'
                               for a in result["live_reconciliation"])
             new = f"<p>New violations in final review · {len(result['new_violations'])}</p>" if result["new_violations"] else ""
             outcomes.append(f"<section><h2>{escape(policy.title())} · {escape(result['outcome'])}</h2>"
                             f"{reasons}{''.join(findings)}{new}{linked}</section>")
-        audio = report["audio"]
         playback = ""
         if audio:
-            details = (" · ".join(escape(str(v)) for v in audio.get("settings", {}).values())
-                       if audio["status"] == "transcribed" else escape(audio["error"]))
+            message = ("<p>Transcription failed. The original recording is available to play.</p>"
+                       if audio["status"] == "failed" else "")
             entries = "".join(f'<li id="{escape(s["id"])}"><span>{s["start_ms"]/1000:.3f} s</span>'
                               f'<strong>{escape(s["speaker"].title())}</strong><span>{escape(s["text"])}</span></li>'
                               for s in audio.get("segments", []))
-            playback = (f'<section><h2>Recording · {escape(audio["status"])}</h2><p>{escape(audio["source"])}</p>'
-                        f'<audio controls preload="metadata" src="/recordings/{slug}"></audio>'
-                        f'<p>{details}</p><ol>{entries}</ol></section>')
+            playback = ('<section><h2>Call recording</h2>'
+                        f'<audio aria-label="Call recording" controls preload="metadata" src="/recordings/{slug}?mix=mono"></audio>'
+                        f'{message}{f"<h3>Recording transcript</h3><ol>{entries}</ol>" if entries else ""}</section>')
         transcript = "".join(f'<li id="{escape(t["event_id"])}"><span>{t["occurred_ms"]/1000:.3f} s</span>'
                              f'<strong>{escape(t["payload"]["speaker"].title())}</strong>'
                              f'<span>{escape(t["payload"]["text"])}</span></li>' for t in report["turns"])
-        receipts = "".join(f'<li id="{escape(e["event_id"])}"><span>{e["received_ms"]/1000:.3f} s</span>'
-                           f'<strong>{escape(e["kind"].title())}</strong>'
-                           f'<span>{escape(str(e["payload"] or "Call completed"))}</span></li>'
-                           for e in report["receipts"] if e["kind"] != "observation")
-        body = ("".join(notices + outcomes) + trace_section(report["handoff"]) + playback
-                + f"<h2>Transcript</h2><ol>{transcript}</ol><h2>Received records</h2><ol>{receipts}</ol>")
+        receipts = []
+        for event in report["receipts"]:
+            if event["kind"] not in {"loan", "verification"}:
+                continue
+            label, detail = evidence_text(event)
+            receipts.append(f'<li id="{escape(event["event_id"])}"><span>{event["received_ms"]/1000:.3f} s</span>'
+                            f'<strong>{label}</strong><span>{detail}</span></li>')
+        records = "<h2>Received records</h2><ol>" + "".join(receipts) + "</ol>" if receipts else ""
+        body = (playback + "".join(notices + outcomes) + trace_section(report["handoff"])
+                + f"<h2>Live transcript</h2><ol>{transcript}</ol>" + records)
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
             f'<link rel="icon" href="data:,"><title>{title}</title><style>{style}</style>'
             f'<body><header><strong>Yubi</strong> Call review</header><main><h1>{title}</h1>'
-            f'<p>{escape(call_id)}</p>{body}</main></body></html>').encode()
+            f'{body}</main></body></html>').encode()

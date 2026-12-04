@@ -14,7 +14,7 @@ from .final_review import Report, report_for
 from .live import RULE_VERSION, live_feed
 from .live_view import fragment, live_page
 from .handoff_view import navigation
-from .final_queue import final_document
+from .final_queue import final_document, playback_mix
 from .final_view import render_final
 
 STYLE = """
@@ -121,7 +121,10 @@ def final_response(path: Path, route: str, query: str):
         db.execute("BEGIN")
         if prefix == "recordings":
             row = db.execute("SELECT wav FROM recordings WHERE call_id=?", (call_id,)).fetchone()
-            return ("200 OK", row[0], "audio/wav") if row else ("404 Not Found", b"Recording unavailable", content_type)
+            if row is None:
+                return "404 Not Found", b"Recording unavailable", content_type
+            data = playback_mix(row[0]) if parse_qs(query).get("mix") == ["mono"] else row[0]
+            return "200 OK", data, "audio/wav"
         if prefix == "case" and not db.execute("SELECT 1 FROM review_cases WHERE call_id=?", (call_id,)).fetchone():
             return "404 Not Found", b"Case unavailable", content_type
         try:
