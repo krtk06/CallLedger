@@ -1,6 +1,7 @@
 # Yubi voice agent safety audit — implementation plan
 
-**Status** — Approved requirements, proposed implementation, no phases verified yet.  
+**Status** — Phase 0 verified and ready for review. [Runnable skeleton evidence](./docs/verification/runnable-skeleton.md).
+
 **Deliverable** — A reproducible local audit of loan repayment reminder calls for Yubi’s fourth campus challenge. A reviewer must be able to trace an alert from the words the agent used through any intervention, final report and human assessment. A quality engineer must be able to reproduce the same scenario across releases and inspect observed policy trends.
 
 **Sources** — [Product requirements](./PRD.md), [technical requirements](./TRD.md), and the approved decisions in the Codex chat “Yubi voice agent safety audit”. The challenge sets the daily scale and submission constraints. The repayment policies, languages, intervention behavior and measurement protocol come from the project review.
@@ -74,13 +75,13 @@ Apply these checks to the integrated application as it exists at the end of each
 
 **Input:** Approved PRD and TRD. **Output:** A clean-start skeleton and repeatable event replay.
 
-- [ ] **P0.01** Create modules under `src/` for simulation, ingestion, policy decisions, call control, final review, storage, reviewer UI and measurements. Put automated checks under `tests/`. Pin runtime dependencies and document the local setup.
-- [ ] **P0.02** Define one project entry point with a small default demo, reproducible sample data and separate full evaluation and benchmark modes. Keep model acquisition, asset sizes and cold-start assumptions explicit. Start a timer around the complete sample build-and-run command from the first working build.
-- [ ] **P0.03** Pass one synthetic call through turn receipt, durable storage, call completion and browser-visible report. Include a fixture manifest and an AI assistance log with the task, assistance used and how the result was verified.
+- [x] **P0.01** Create modules under `src/` for simulation, ingestion, policy decisions, call control, final review, storage, reviewer UI and measurements. Put automated checks under `tests/`. Pin runtime dependencies and document the local setup.
+- [x] **P0.02** Define one project entry point with a small default demo, reproducible sample data and separate full evaluation and benchmark modes. Keep model acquisition, asset sizes and cold-start assumptions explicit. Start a timer around the complete sample build-and-run command from the first working build.
+- [x] **P0.03** Pass one synthetic call through turn receipt, durable storage, call completion and browser-visible report. Include a fixture manifest and an AI assistance log with the task, assistance used and how the result was verified.
 
 **Exit check:** A second run with the same seed reproduces the same call events and report identity. A new developer can locate the entry point, tests and evidence for that run.
 
-- [ ] **P0.04** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the passing results for this revision.
+- [x] **P0.04** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the [passing results for this revision](./docs/verification/runnable-skeleton.md).
 
 ### Phase 1 — Build event, evidence and fixture contracts
 

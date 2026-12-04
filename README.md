@@ -28,4 +28,4 @@ Evaluation and benchmark modes use disposable databases. Both accept `--seed`. T
 
 The [fixture manifest](fixtures/reminder-en-v1.json) supplies the sample to [simulation](src/simulation.py). [Ingestion](src/ingestion.py) commits each received event to the [SQLite journal](src/storage.py). [Final review](src/final_review.py) assembles a report from committed events after completion. The [reviewer](src/reviewer.py) reads this report each time its URL is opened. [Run modes](src/measurements.py) share the same replay path.
 
-The [implementation plan](implementation.md) tracks phase gates. Automated checks live under [tests](tests/).
+The [implementation plan](implementation.md) tracks phase gates. Automated checks live under [tests](tests/). The [runnable skeleton verification record](docs/verification/runnable-skeleton.md) links the function inventory, observed results and AI assistance log.

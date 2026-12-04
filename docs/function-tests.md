@@ -1,0 +1,18 @@
+# Application function inventory
+
+The cumulative suite checks this table against Python definitions under `src/` and resolves each named test. Update the behavior column when the contract changes. The policy and call-control modules currently reserve component boundaries and define no functions. Python supplies the dataclass methods for Event and Report.
+
+| Application function | Automated test | Verified behavior |
+|---|---|---|
+| `src.simulation.sample` | `tests.test_replay.ReplayTests.test_manifest_identity_and_transcript` | Default and explicit seeds identify repeatable calls. The event sequence matches the bundled fixture. |
+| `src.storage.journal` | `tests.test_replay.ReplayTests.test_restart_replay_and_publication` | Create a nested store, close and reopen it, retain accepted turns and reuse the schema. |
+| `src.storage.history` | `tests.test_replay.ReplayTests.test_restart_replay_and_publication` | Recover the ordered transcript and completion after restart. Isolate call IDs. |
+| `src.ingestion.receive` | `tests.test_replay.ReplayTests.test_invalid_events_preserve_journal`, `tests.test_replay.ReplayTests.test_restart_replay_and_publication` | Commit each receipt, accept identical retries, reject conflicts, sequence gaps, invalid speech, reversal of time and post-completion changes. |
+| `src.final_review.report_for` | `tests.test_replay.ReplayTests.test_restart_replay_and_publication` | Publish after completion with the durable identity, duration and all original turns. Unknown and active calls have no published report. |
+| `src.measurements.replay` | `tests.test_application.ApplicationTests.test_command_to_report_and_restart`, `tests.test_application.ApplicationTests.test_incomplete_fixture_fails` | Drive the real fixture through ingestion and report assembly, replay after restart, fail for a missing completion. |
+| `src.measurements.evaluate` | `tests.test_application.ApplicationTests.test_evaluation_and_benchmark_modes`, `tests.test_application.ApplicationTests.test_failed_evaluation_is_visible` | Check events and report across two replays. Surface journal discrepancies in the result and exit status. |
+| `src.measurements.benchmark` | `tests.test_application.ApplicationTests.test_evaluation_and_benchmark_modes` | Measure a fresh replay and report elapsed wall-clock milliseconds, sample size and identity. |
+| `src.reviewer.render` | `tests.test_application.ApplicationTests.test_safe_original_text_and_time`, `tests.test_application.ApplicationTests.test_command_to_report_and_restart` | Preserve Unicode, escape markup in IDs and speech, show speaker, precise offsets, duration, completion and assessment state. |
+| `src.reviewer.respond` | `tests.test_application.ApplicationTests.test_command_to_report_and_restart` | Root redirects to the seed-specific report. The report survives restart. Unknown routes and reports return 404. An unsupported method returns 405. |
+| `src.reviewer.server` | `tests.test_application.ApplicationTests.test_command_to_report_and_restart` | Serve on an allocated loopback port and respond while another tab holds an idle connection. |
+| `src.__main__.main` | `tests.test_application.ApplicationTests.test_cli_errors_and_browser_launch`, `tests.test_application.ApplicationTests.test_command_to_report_and_restart`, `tests.test_application.ApplicationTests.test_evaluation_and_benchmark_modes`, `tests.test_application.ApplicationTests.test_failed_evaluation_is_visible` | Launch the report, dispatch each mode, print the correct URL, stop on interrupt, and distinguish successful checks, invalid arguments, failed evaluation and storage errors. |
