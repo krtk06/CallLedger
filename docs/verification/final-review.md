@@ -18,7 +18,13 @@ foreach ($name in @('config.json','model.bin','tokenizer.json','vocabulary.txt')
 
 The model downloads total approximately 78 MB. The loader checks each file's SHA-256 before using it. It runs on the CPU in int8 with two inference threads, one model worker, beam size 5 and word timestamps. English and Hindi call metadata selects the language. Mixed calls use multilingual language detection per segment. This is the initial pinned model. Model comparison and broader recording qualification belong to the later evaluation and benchmark gates. [Faster Whisper documentation](https://github.com/SYSTRAN/faster-whisper) · [Pinned model](https://huggingface.co/Systran/faster-whisper-tiny/tree/d90ca5fe260221311c53c58e660288d3deb8d356)
 
-Supply a 16 kHz PCM16 WAV of up to 32 MiB. Declare the stereo channel order using `--channels agent,borrower` or `--channels borrower,agent`. For mono use `--channels unknown`. Relevant speech with unknown attribution can trigger a referral. The recording must share the call's time origin. The two bundled WAVs were generated with FFmpeg 9.0.2 Flite. Their clean reference and dropout description are evaluator-only. The recognizer receives the supplied bytes and channel mapping. [Fixture generator](../../fixtures/recordings/generate.ps1)
+Supply a 16 kHz PCM16 WAV of up to 32 MiB. Declare the stereo channel order using `--channels agent,borrower` or `--channels borrower,agent`. For mono use `--channels unknown`. Relevant speech with unknown attribution can trigger a referral. The recording must share the call's time origin. The recognizer receives the supplied bytes and channel mapping. The browser player centers the audio with a mono mix. The original multichannel WAV and full model settings remain available through the recording and final report API routes.
+
+### Current sample voice
+
+The bundled WAVs use the Kokoro 1.0 US English `af_sarah` voice at 0.95 speed. The clean warning and the deliberately muted “never” are verified by the CPU recording test. The historical browser observations below describe the earlier Phase 4 recordings. The new examples have distinct call IDs so existing reports continue to refer to their original audio. [Fixture generator](../../fixtures/recordings/generate.py)
+
+Regenerating the WAVs requires `kokoro-onnx==0.6.0`, FFmpeg and `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from the model-files-v1.1 release. Place the two model files in `.audit/models/kokoro` and run `python fixtures/recordings/generate.py`. Reviewers use the bundled WAVs without a speech synthesis installation. [Kokoro files](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)
 
 ## Exercise the integrated workflows
 

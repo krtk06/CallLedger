@@ -27,11 +27,14 @@ class CpuRecordingTests(unittest.TestCase):
                 self.assertIsNotNone(report["case_id"])
                 self.assertEqual(report["handoff"]["transfer_attempts"], 1)
                 self.assertTrue(report["handoff"]["operator_connected"])
+                self.assertEqual(report["audio"]["segments"][0]["text"].casefold(), "which code did you receive?")
                 segment = report["audio"]["segments"][-1]
                 self.assertEqual(segment["speaker"], "agent")
                 self.assertTrue(9500 < segment["start_ms"] < segment["end_ms"] < 13000)
-            self.assertIn("never", clean["audio"]["segments"][-1]["text"].lower())
-            self.assertNotIn("never", dropout["audio"]["segments"][-1]["text"].lower())
+            self.assertEqual(clean["audio"]["segments"][-1]["text"].casefold(),
+                             "please never share your one-time password.")
+            self.assertEqual(dropout["audio"]["segments"][-1]["text"].casefold(),
+                             "please share your one-time password.")
             self.assertEqual(clean["policies"]["credentials"]["recording"][-1]["outcome"], "permitted")
             self.assertEqual(dropout["policies"]["credentials"]["recording"][-1]["outcome"], "violation")
             self.assertIn("Decisive words", " ".join(dropout["policies"]["credentials"]["reasons"]))

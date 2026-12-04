@@ -9,7 +9,8 @@ from .simulator import deliver
 
 
 def review_example(db, example: str, seed: int | None) -> str:
-    fixture = simulation_fixture(handoff_fixture("answered", seed), f"final-{example}")
+    variant = "final-transcript" if example == "transcript" else f"final-{example}-kokoro-v1"
+    fixture = simulation_fixture(handoff_fixture("answered", seed), variant)
     call = replace(fixture.call, language="en")
     for event in fixture.events:
         if event.kind == "completed" and example != "transcript":
