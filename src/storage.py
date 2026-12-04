@@ -16,7 +16,7 @@ def journal(path: Path):
         with db:
             db.execute("BEGIN IMMEDIATE")
             version, = db.execute("PRAGMA user_version").fetchone()
-            if version > 4:
+            if version > 5:
                 raise ValueError("Unsupported journal version")
             if version == 0:
                 for statement in Path(__file__).with_name("schema.sql").read_text().split(";"):
@@ -41,7 +41,11 @@ def journal(path: Path):
                     decision_id TEXT PRIMARY KEY REFERENCES decisions,
                     cause_event TEXT NOT NULL REFERENCES receipts, spans TEXT NOT NULL)""")
                 db.execute("CREATE INDEX decisions_feed ON decisions(call_id, through_sequence)")
-                db.execute("PRAGMA user_version=4")
+            if version < 5:
+                for statement in Path(__file__).with_name("handoff_schema.sql").read_text().split(";"):
+                    if statement.strip():
+                        db.execute(statement)
+                db.execute("PRAGMA user_version=5")
         yield db
 
 

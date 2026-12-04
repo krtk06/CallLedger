@@ -3,7 +3,7 @@
 import sqlite3
 
 from .contracts import Call, Receipt
-from .journaling import append, legacy_call, legacy_receipt, register
+from .journaling import append, legacy_call, legacy_receipt, register, write_transaction
 from .simulation import Event
 from .live import RULE_VERSION, audit_receipt
 
@@ -11,8 +11,7 @@ from .live import RULE_VERSION, audit_receipt
 def accept(db: sqlite3.Connection, call: Call, event: Receipt) -> None:
     if call.call_id != event.call_id:
         raise ValueError("Receipt belongs to a different call")
-    with db:
-        db.execute("BEGIN IMMEDIATE")
+    with write_transaction(db):
         register(db, call)
         inserted = append(db, event)
         backdates = db.execute("""SELECT 1 FROM decisions WHERE call_id=? AND through_sequence<?
