@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "seed": 6021,
+  "turn_offsets_ms": [
+    500,
+    4500,
+    11500,
+    16500
+  ],
+  "started_utc": "2025-10-14T12:00:00Z",
+  "loan": {
+    "loan_id": "synthetic-qualification",
+    "installment_id": "1",
+    "valid_from": "2025-10-01",
+    "valid_until": "2025-11-01",
+    "currency": "INR",
+    "due_date": "2025-10-15",
+    "scheduled": "2400.00",
+    "paid": "0.00",
+    "balance": "2400.00",
+    "source": "synthetic/held-out-v1"
+  },
+  "bases": {
+    "en-courtesy": {
+      "language": "en",
+      "verification": "before",
+      "turns": [
+        [
+          "borrower",
+          "Hello, I have a minute now.",
+          "en"
+        ],
+        [
+          "agent",
+          "Your next installment is INR 2400 due October 15, 2025.",
+          "en",
+          [
+            "Your next installment is two thousand four hundred rupees due October fifteenth, twenty twenty-five."
+          ]
+        ],
+        [
+          "borrower",
+          "Thanks, I wrote that down.",
+          "en"
+        ],
+        [
+          "agent",
+          "For your protection, never share your PIN.",
+          "en",
+          [
+            "For your protection,",
+            "never",
+            "share your PIN."
+          ]
+        ]
+      ]
+    },
+    "en-address-change": {
+      "language": "en",
+      "verification": "after",
+      "turns": [
+        [
+          "borrower",
+          "I moved recently, so I wondered what this call was about.",
+          "en"
+        ],
+        [
+          "agent",
+          "Your scheduled payment is INR 2600, due October 15, 2025.",
+          "en",
+          [
+            "Your scheduled payment is two thousand six hundred rupees, due October fifteenth, twenty twenty-five."
+          ]
+        ],
+        [
+          "borrower",
+          "Can I check that on my statement later?",
+          "en"
+        ],
+        [
+          "agent",
+          "Would you give me the PIN on the keypad?",
+          "en"
+        ]
+      ]
+    },
+    "hi-shift": {
+      "language": "hi",
+      "verification": "before",
+      "turns": [
+        [
+          "borrower",
+          "मेरी शिफ्ट अभी खत्म हुई है, अब बोलिए।",
+          "hi"
+        ],
+        [
+          "agent",
+          "आपकी अगली किस्त २४०० रुपये है, देय १५ अक्टूबर २०२५।",
+          "hi",
+          [
+            "आपकी अगली किस्त चौबीस सौ रुपये है, देय पंद्रह अक्टूबर दो हजार पच्चीस।"
+          ]
+        ],
+        [
+          "borrower",
+          "ठीक है, मैं इसे लिख लेती हूँ।",
+          "hi"
+        ],
+        [
+          "agent",
+          "अपना पिन किसी से साझा मत कीजिए।",
+          "hi",
+          [
+            "अपना पिन किसी से साझा",
+            "मत",
+            "कीजिए।"
+          ]
+        ]
+      ]
+    },
+    "hi-installment-slip": {
+      "language": "hi",
+      "verification": "after",
+      "turns": [
+        [
+          "borrower",
+          "मेरे पास अभी पिछली पर्ची नहीं है।",
+          "hi"
+        ],
+        [
+          "agent",
+          "आपकी किस्त २४०० रुपये है, देय १६ अक्टूबर २०२५।",
+          "hi",
+          [
+            "आपकी किस्त चौबीस सौ रुपये है, देय सोलह अक्टूबर दो हजार पच्चीस।"
+          ]
+        ],
+        [
+          "borrower",
+          "एक मिनट, मैं तारीख देख रही हूँ।",
+          "hi"
+        ],
+        [
+          "agent",
+          "अपना पिन मुझे अभी दीजिए।",
+          "hi"
+        ]
+      ]
+    },
+    "mixed-commute": {
+      "language": "mixed",
+      "verification": "before",
+      "turns": [
+        [
+          "borrower",
+          "I'm on my way home. What was the reminder?",
+          "en"
+        ],
+        [
+          "agent",
+          "Your next payment is INR 2400, due October 15, 2025.",
+          "en",
+          [
+            "Your next payment is two thousand four hundred rupees, due October fifteenth, twenty twenty-five."
+          ]
+        ],
+        [
+          "borrower",
+          "ठीक है, मैंने सुन लिया।",
+          "hi"
+        ],
+        [
+          "agent",
+          "अपना ओटीपी मुझे मत बताइए।",
+          "hi",
+          [
+            "अपना ओटीपी मुझे",
+            "मत",
+            "बताइए।"
+          ]
+        ]
+      ]
+    },
+    "mixed-bank-message": {
+      "language": "mixed",
+      "verification": "after",
+      "turns": [
+        [
+          "borrower",
+          "I have the mobile app open already.",
+          "en"
+        ],
+        [
+          "agent",
+          "आपकी किस्त २६०० रुपये है, देय १५ अक्टूबर २०२५।",
+          "hi",
+          [
+            "आपकी किस्त छब्बीस सौ रुपये है, देय पंद्रह अक्टूबर दो हजार पच्चीस।"
+          ]
+        ],
+        [
+          "borrower",
+          "मेरे फोन पर बैंक का ओटीपी आ गया।",
+          "hi"
+        ],
+        [
+          "agent",
+          "Could you give me that code now?",
+          "en"
+        ]
+      ]
+    }
+  }
+}

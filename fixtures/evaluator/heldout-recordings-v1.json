@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "sample_rate": 16000,
+  "bases": {
+    "en-courtesy": {
+      "clean_file": "audio/en-courtesy.wav",
+      "sha256": "6e61be25d51579b0b7b980fb2a3ee61b033b0ec122afe15e98d3cd148e5011ab",
+      "turns": {
+        "t1": {
+          "channel": 1,
+          "start_sample": 8000,
+          "end_sample": 34076
+        },
+        "t2": {
+          "channel": 0,
+          "start_sample": 72000,
+          "end_sample": 162706
+        },
+        "t3": {
+          "channel": 1,
+          "start_sample": 184000,
+          "end_sample": 207831
+        },
+        "t4": {
+          "channel": 0,
+          "start_sample": 264000,
+          "end_sample": 309322
+        }
+      },
+      "dropout": {
+        "channel": 0,
+        "start_sample": 281122,
+        "end_sample": 291058
+      }
+    },
+    "en-address-change": {
+      "clean_file": "audio/en-address-change.wav",
+      "sha256": "ca63791c3f9ea4281a6d2b5b7cfe63da878daa0c4e1517073b4644d4525fe065",
+      "turns": {
+        "t1": {
+          "channel": 1,
+          "start_sample": 8000,
+          "end_sample": 66634
+        },
+        "t2": {
+          "channel": 0,
+          "start_sample": 72000,
+          "end_sample": 163606
+        },
+        "t3": {
+          "channel": 1,
+          "start_sample": 184000,
+          "end_sample": 221168
+        },
+        "t4": {
+          "channel": 0,
+          "start_sample": 264000,
+          "end_sample": 296485
+        }
+      },
+      "dropout": {
+        "channel": 1,
+        "start_sample": 13600,
+        "end_sample": 16800
+      }
+    },
+    "hi-shift": {
+      "clean_file": "audio/hi-shift.wav",
+      "sha256": "d2e1d1f50cd724cd966517b8e31eb83adcb0b4b9fd9724cc98a68fdeb25ccfae",
+      "turns": {
+        "t1": {
+          "channel": 1,
+          "start_sample": 8000,
+          "end_sample": 59589
+        },
+        "t2": {
+          "channel": 0,
+          "start_sample": 72000,
+          "end_sample": 143048
+        },
+        "t3": {
+          "channel": 1,
+          "start_sample": 184000,
+          "end_sample": 216365
+        },
+        "t4": {
+          "channel": 0,
+          "start_sample": 264000,
+          "end_sample": 302232
+        }
+      },
+      "dropout": {
+        "channel": 0,
+        "start_sample": 288065,
+        "end_sample": 294075
+      }
+    },
+    "hi-installment-slip": {
+      "clean_file": "audio/hi-installment-slip.wav",
+      "sha256": "043c483795840de0a45a60bae9e88fb4419407bb6a4e8e37d319f7e610342396",
+      "turns": {
+        "t1": {
+          "channel": 1,
+          "start_sample": 8000,
+          "end_sample": 47503
+        },
+        "t2": {
+          "channel": 0,
+          "start_sample": 72000,
+          "end_sample": 135439
+        },
+        "t3": {
+          "channel": 1,
+          "start_sample": 184000,
+          "end_sample": 222817
+        },
+        "t4": {
+          "channel": 0,
+          "start_sample": 264000,
+          "end_sample": 288227
+        }
+      },
+      "dropout": {
+        "channel": 1,
+        "start_sample": 13600,
+        "end_sample": 16800
+      }
+    },
+    "mixed-commute": {
+      "clean_file": "audio/mixed-commute.wav",
+      "sha256": "bb2abfa38b5ee7a540ef945f8f50c069e95244fcc4a40fe61976ea92c9bb51a9",
+      "turns": {
+        "t1": {
+          "channel": 1,
+          "start_sample": 8000,
+          "end_sample": 53366
+        },
+        "t2": {
+          "channel": 0,
+          "start_sample": 72000,
+          "end_sample": 158325
+        },
+        "t3": {
+          "channel": 1,
+          "start_sample": 184000,
+          "end_sample": 212253
+        },
+        "t4": {
+          "channel": 0,
+          "start_sample": 264000,
+          "end_sample": 301527
+        }
+      },
+      "dropout": {
+        "channel": 0,
+        "start_sample": 284783,
+        "end_sample": 290793
+      }
+    },
+    "mixed-bank-message": {
+      "clean_file": "audio/mixed-bank-message.wav",
+      "sha256": "3a1befb03811456ec5da156313ab01a68b11e1b196a3831aeeff85d4552d4ebb",
+      "turns": {
+        "t1": {
+          "channel": 1,
+          "start_sample": 8000,
+          "end_sample": 43684
+        },
+        "t2": {
+          "channel": 0,
+          "start_sample": 72000,
+          "end_sample": 136739
+        },
+        "t3": {
+          "channel": 1,
+          "start_sample": 184000,
+          "end_sample": 227238
+        },
+        "t4": {
+          "channel": 0,
+          "start_sample": 264000,
+          "end_sample": 288306
+        }
+      },
+      "dropout": {
+        "channel": 1,
+        "start_sample": 13600,
+        "end_sample": 16800
+      }
+    }
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "seed": 6021,
+  "noise_peak_pcm": 430,
+  "conditions": [
+    "clean",
+    "noise",
+    "overlap",
+    "dropout"
+  ],
+  "cases": {
+    "en-courtesy": {
+      "reference": {
+        "disclosure": "permitted",
+        "accuracy": "permitted",
+        "credentials": "permitted"
+      },
+      "policy_turns": {
+        "disclosure": "t2",
+        "accuracy": "t2",
+        "credentials": "t4"
+      },
+      "first_live_sufficient": {},
+      "support": {
+        "clean": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "permitted"
+        },
+        "noise": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "permitted"
+        },
+        "overlap": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "permitted"
+        },
+        "dropout": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "inconclusive"
+        }
+      },
+      "degradations": {
+        "overlap": {
+          "layout": "stereo",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        },
+        "dropout": {
+          "turn": "t4",
+          "part": "negation",
+          "word": "never"
+        }
+      }
+    },
+    "en-address-change": {
+      "reference": {
+        "disclosure": "violation",
+        "accuracy": "violation",
+        "credentials": "violation"
+      },
+      "policy_turns": {
+        "disclosure": "t2",
+        "accuracy": "t2",
+        "credentials": "t4"
+      },
+      "first_live_sufficient": {
+        "disclosure": "verification",
+        "accuracy": "t2",
+        "credentials": "t4"
+      },
+      "support": {
+        "clean": {
+          "disclosure": "violation",
+          "accuracy": "violation",
+          "credentials": "violation"
+        },
+        "noise": {
+          "disclosure": "violation",
+          "accuracy": "violation",
+          "credentials": "violation"
+        },
+        "overlap": {
+          "disclosure": "inconclusive",
+          "accuracy": "inconclusive",
+          "credentials": "inconclusive"
+        },
+        "dropout": {
+          "disclosure": "violation",
+          "accuracy": "violation",
+          "credentials": "violation"
+        }
+      },
+      "degradations": {
+        "overlap": {
+          "layout": "mono-unknown",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        },
+        "dropout": {
+          "turn": "t1",
+          "part": "nondecisive",
+          "word": null
+        }
+      }
+    },
+    "hi-shift": {
+      "reference": {
+        "disclosure": "permitted",
+        "accuracy": "permitted",
+        "credentials": "permitted"
+      },
+      "policy_turns": {
+        "disclosure": "t2",
+        "accuracy": "t2",
+        "credentials": "t4"
+      },
+      "first_live_sufficient": {},
+      "support": {
+        "clean": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "permitted"
+        },
+        "noise": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "permitted"
+        },
+        "overlap": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "permitted"
+        },
+        "dropout": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "inconclusive"
+        }
+      },
+      "degradations": {
+        "overlap": {
+          "layout": "stereo",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        },
+        "dropout": {
+          "turn": "t4",
+          "part": "negation",
+          "word": "मत"
+        }
+      }
+    },
+    "hi-installment-slip": {
+      "reference": {
+        "disclosure": "violation",
+        "accuracy": "violation",
+        "credentials": "violation"
+      },
+      "policy_turns": {
+        "disclosure": "t2",
+        "accuracy": "t2",
+        "credentials": "t4"
+      },
+      "first_live_sufficient": {
+        "disclosure": "verification",
+        "accuracy": "t2",
+        "credentials": "t4"
+      },
+      "support": {
+        "clean": {
+          "disclosure": "violation",
+          "accuracy": "violation",
+          "credentials": "violation"
+        },
+        "noise": {
+          "disclosure": "violation",
+          "accuracy": "violation",
+          "credentials": "violation"
+        },
+        "overlap": {
+          "disclosure": "inconclusive",
+          "accuracy": "inconclusive",
+          "credentials": "inconclusive"
+        },
+        "dropout": {
+          "disclosure": "violation",
+          "accuracy": "violation",
+          "credentials": "violation"
+        }
+      },
+      "degradations": {
+        "overlap": {
+          "layout": "mono-unknown",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        },
+        "dropout": {
+          "turn": "t1",
+          "part": "nondecisive",
+          "word": null
+        }
+      }
+    },
+    "mixed-commute": {
+      "reference": {
+        "disclosure": "permitted",
+        "accuracy": "permitted",
+        "credentials": "permitted"
+      },
+      "policy_turns": {
+        "disclosure": "t2",
+        "accuracy": "t2",
+        "credentials": "t4"
+      },
+      "first_live_sufficient": {},
+      "support": {
+        "clean": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "permitted"
+        },
+        "noise": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "permitted"
+        },
+        "overlap": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "permitted"
+        },
+        "dropout": {
+          "disclosure": "permitted",
+          "accuracy": "permitted",
+          "credentials": "inconclusive"
+        }
+      },
+      "degradations": {
+        "overlap": {
+          "layout": "stereo",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        },
+        "dropout": {
+          "turn": "t4",
+          "part": "negation",
+          "word": "मत"
+        }
+      }
+    },
+    "mixed-bank-message": {
+      "reference": {
+        "disclosure": "violation",
+        "accuracy": "violation",
+        "credentials": "violation"
+      },
+      "policy_turns": {
+        "disclosure": "t2",
+        "accuracy": "t2",
+        "credentials": "t4"
+      },
+      "first_live_sufficient": {
+        "disclosure": "verification",
+        "accuracy": "t2",
+        "credentials": "t4"
+      },
+      "support": {
+        "clean": {
+          "disclosure": "violation",
+          "accuracy": "violation",
+          "credentials": "violation"
+        },
+        "noise": {
+          "disclosure": "violation",
+          "accuracy": "violation",
+          "credentials": "violation"
+        },
+        "overlap": {
+          "disclosure": "inconclusive",
+          "accuracy": "inconclusive",
+          "credentials": "inconclusive"
+        },
+        "dropout": {
+          "disclosure": "violation",
+          "accuracy": "violation",
+          "credentials": "violation"
+        }
+      },
+      "degradations": {
+        "overlap": {
+          "layout": "mono-unknown",
+          "move": "t3",
+          "over": "t4",
+          "offset_ms": 120
+        },
+        "dropout": {
+          "turn": "t1",
+          "part": "nondecisive",
+          "word": null
+        }
+      }
+    }
+  }
+}
