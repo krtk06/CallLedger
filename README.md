@@ -2,6 +2,24 @@
 
 Audit synthetic repayment reminder calls as transcript turns and evidence arrive. The local reviewer shows the original words, the reason for each alert, and the evidence available at that point.
 
+## Start the packaged sample
+
+On Windows x64 with CPython 3.12 and pip installed, extract the release ZIP and run this command from the extracted folder.
+
+```powershell
+python -m src sample
+```
+
+The command verifies the bundled wheels and model files, installs into a project-local runtime, and replays 27 synthetic calls. It publishes 24 final reports, including two CPU-transcribed recordings, then opens the **Review queue** at [localhost port 8765](http://127.0.0.1:8765/queue). Three handoff branches remain open by design. The terminal prints the actual URL. Use `--port 0` if 8765 is busy, `--no-browser` if you want to open the printed URL yourself, and Ctrl+C to stop the reviewer.
+
+The ZIP includes the pinned CPU models, Windows wheels, sample transcripts and WAVs, the Fineract schedule snapshot, and all verification evidence. With a source checkout, the same command downloads the pinned assets on the first run. Set `--assets PATH` to use an external directory containing `wheelhouse` and `models`. Later runs reuse the verified local setup and the sample journal at `.audit/submission-sample.sqlite3`. Use a fresh `--db` to rehearse without saved assessments from an earlier run.
+
+A fresh offline extraction reached the prepared queue in 106.7 seconds on the reference Intel Core i5-1240P. The measurement included installing the bundled runtime, verifying the weights, and processing the sample. [Cold-start conditions and measured deadlines](docs/verification/submission.md)
+
+From the queue, open **Mixed request** to hear the interrupted recording from its disputed turn. Save an assessment and reopen the case. The sample links open a new cross-language call, a Hindi recording, delayed evidence and the rejected handoff. Use **Release comparison** and **Observed trends** to inspect the seeded releases. [Submission report](SUBMISSION.md) · [Verification and technical defense](docs/verification/submission.md)
+
+To rebuild the Windows release from this repository, run `python -m release.build` with Git and the same Python version. The builder writes the ZIP and its SHA-256 sidecar under `.audit/submission`. [Asset sources](release/THIRD-PARTY.md)
+
 ## Open the reviewer workspace
 
 ```sh
@@ -42,7 +60,7 @@ The browser opens on “Which code did you receive?” with an ambiguity flag. P
 
 Use `python -m src live --handoff rejected-accept` to step through the rejected transfer and immediate callback offer. The other handoff choices are `answered`, `unavailable-accept`, `unavailable-wait`, `rejected-decline` and `rejected-silence`. Use `--conversation roman-warning` for the safe ending in Romanized Hindi. Use `python -m src live --scenario b --verification delayed --loan delayed` to step through a disclosure and a date mismatch while records arrive. [Live audit verification](docs/verification/live-audit.md)
 
-## Run the sample
+## Run the original transcript demo
 
 From the repository root with CPython 3.12.0 installed, run
 
@@ -58,7 +76,7 @@ The sample opens the original three-turn report, completed at 7.2 simulated seco
 
 | Command | Current scope |
 |---|---|
-| `python -m tests.run_regression` | Full regression suite, including real CPU transcription with the provisioned model. |
+| `python -m tests.run_regression` | Full regression suite, including CPU transcription and browser checks. Run from the project root after sample setup with Chrome, Chromium, or Edge installed. |
 | `python -m unittest discover -v` | Core suite, including reviewer HTTP and simulated recognizer failures. |
 | `python -m src evaluate` | Check the original sample, 36 evidence variants, 27 labeled multilingual calls and six handoff traces. Each handoff is delivered twice. A discrepancy returns a failing exit status. |
 | `python -m src qualify --db .audit/qualification.sqlite3 --output .audit/qualification.json` | Measure English, Hindi and mixed held-out calls against independently authored labels, using the pinned CPU recognizer. |
@@ -78,6 +96,6 @@ Run `python -m src demo --scenario b --verification absent --loan delayed` to op
 
 ## Follow a call through the code
 
-The [fixture manifest](fixtures/reminder-en-v1.json) supplies the sample to [simulation](src/simulation.py). [Ingestion](src/ingestion.py) commits each received event to the [SQLite journal](src/storage.py). [Final review](src/final_review.py) assembles a report from committed events after completion. The [reviewer](src/reviewer.py) reads this report each time its URL is opened. [Run modes](src/measurements.py) share the same replay path.
+The [sample launcher](src/submission_sample.py) replays the fixtures through [ingestion](src/ingestion.py) and the [local handoff simulator](src/simulator.py). The [SQLite journal](src/storage.py) preserves receipt time, effective evidence time and the live decision prefix. The [final worker](src/final_worker.py) waits for late evidence, transcribes available audio, and publishes a versioned report and any review referrals. The [reviewer](src/reviewer.py) reads the journal and keeps human assessments linked to the evidence revision.
 
 The [implementation plan](implementation.md) tracks phase gates. Automated checks live under [tests](tests/). The [runnable skeleton verification record](docs/verification/runnable-skeleton.md) links the function inventory, observed results and AI assistance log.

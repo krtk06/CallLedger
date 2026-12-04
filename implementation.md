@@ -1,6 +1,6 @@
 # Yubi voice agent safety audit — implementation plan
 
-**Status** — Phase 7 verified and ready for review. The steady-rate samples met the live alert target. The burst and 10× limits are recorded. [Capacity and deadline results](./docs/verification/capacity.md).
+**Status** — All eight phases are verified. The release includes the timed offline sample, reviewer defense, and measured workload limits. [Submission verification](./docs/verification/submission.md).
 
 **Deliverable** — A reproducible local audit of loan repayment reminder calls for Yubi’s fourth campus challenge. A reviewer must be able to trace an alert from the words the agent used through any intervention, final report and human assessment. A quality engineer must be able to reproduce the same scenario across releases and inspect observed policy trends.
 
@@ -189,11 +189,11 @@ Apply these checks to the integrated application as it exists at the end of each
 
 **Input:** Passing acceptance checks and measured results, with remaining limitations documented. **Output:** Reproducible sample and technical defense materials.
 
-- [ ] **P8.01** Pin dependencies and model artifacts. Package the sample fixtures, published schedule snapshot and minimum assets needed for the full sample path. Document the exact build-and-run command, prerequisites, asset provisioning, sample size and expected browser location in `README.md`.
-- [ ] **P8.02** Time the command in the documented clean environment. Include build, startup and sample processing. Record any cached assets or setup assumptions explicitly. Verify completion within 180 seconds and report this separately from the daily traffic benchmark.
-- [ ] **P8.03** Document the audit flow, evidence timing, intervention trace, test and benchmark commands, reviewer walkthrough and known limitations. Write `SUBMISSION.md` within 800 words, including the mandatory AI assistance audit log and measured results.
-- [ ] **P8.04** Rehearse a defense using an unseen conversation, delayed evidence, a rejected handoff, an inconclusive recording and a burst plot. Show the original turn, timing, action, final decision and supporting measurement for each relevant claim.
+- [x] **P8.01** Pin dependencies and model artifacts. Package the sample fixtures, published schedule snapshot and minimum assets needed for the full sample path. Document the exact build-and-run command, prerequisites, asset provisioning, sample size and expected browser location in `README.md`.
+- [x] **P8.02** Time the command in the documented clean environment. Include build, startup and sample processing. Record any cached assets or setup assumptions explicitly. Verify completion within 180 seconds and report this separately from the daily traffic benchmark.
+- [x] **P8.03** Document the audit flow, evidence timing, intervention trace, test and benchmark commands, reviewer walkthrough and known limitations. Write `SUBMISSION.md` within 800 words, including the mandatory AI assistance audit log and measured results.
+- [x] **P8.04** Rehearse a defense using an unseen conversation, delayed evidence, a rejected handoff, an inconclusive recording and a burst plot. Show the original turn, timing, action, final decision and supporting measurement for each relevant claim.
 
 **Exit check:** A fresh evaluator can run one command, observe the sample results, review a case, rerun the tests and locate the benchmark evidence. Verify the submission word count including the AI log. Close the plan only when the two measured deadlines, sample runtime and remaining limitations are recorded.
 
-- [ ] **P8.05** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the passing results for this revision.
+- [x] **P8.05** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the [passing results for this revision](./docs/verification/submission.md).
