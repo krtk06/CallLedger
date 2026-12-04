@@ -31,12 +31,14 @@ def evaluate(seed: int | None, focus: tuple[str, str, str] | None = None) -> dic
             matches = history(db, call_id) == expected
             from .evaluation import check_matrix
             from .live_evaluation import evaluate_live
+            from .handoff_evaluation import evaluate_handoffs
 
             matrix = check_matrix(db, seed, focus)
             live = evaluate_live(db, seed)
-    return {"scope": "fixture contracts and live acceptance", "call_id": call_id, "events": len(expected),
-            "fixture_checks": matrix, "live_checks": live,
-            "passed": live["passed"] and matrix["passed"] and matches and first == second and second.call_id == call_id
+            handoffs = evaluate_handoffs(db, seed)
+    return {"scope": "fixture, live audit and handoff acceptance", "call_id": call_id, "events": len(expected),
+            "fixture_checks": matrix, "live_checks": live, "handoff_checks": handoffs,
+            "passed": handoffs["passed"] and live["passed"] and matrix["passed"] and matches and first == second and second.call_id == call_id
             and second.turns == expected[:-1] and second.duration_ms == expected[-1].at_ms}
 
 

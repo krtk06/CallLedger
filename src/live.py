@@ -4,6 +4,7 @@ import json
 import sqlite3
 
 from .audit_trail import Decision, request_command, save_decision
+from .call_control import handoff_record
 from .contracts import Receipt
 from .fixtures import installment_evidence
 from .journaling import timeline
@@ -88,4 +89,5 @@ def live_feed(db: sqlite3.Connection, call_id: str) -> dict | None:
     commands = [dict(kind=kind, decision_id=did) for kind, did in db.execute(
         "SELECT kind,decision_id FROM commands WHERE call_id=? ORDER BY rowid", (call_id,))]
     return {"call_id": call_id, "audit_version": call[0], "completed": any(e.kind == "completed" for e in receipts),
-            "alerts": alerts, "commands": commands, "receipts": [e.wire() for e in receipts]}
+            "alerts": alerts, "commands": commands, "receipts": [e.wire() for e in receipts],
+            "handoff": handoff_record(db, call_id)}

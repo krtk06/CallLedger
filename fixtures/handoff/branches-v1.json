@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "branches": {
+    "answered": [["queue_entered", 10000], ["operator_connected", 18000], ["completed", 20000]],
+    "unavailable-accept": [["queue_entered", 10000], ["operator_unavailable", 12500], ["callback_accepted", 15500], ["completed", 17000]],
+    "unavailable-wait": [["queue_entered", 10000], ["operator_unavailable", 12500], ["keep_waiting", 15500]],
+    "rejected-accept": [["transfer_rejected", 10000], ["callback_accepted", 15500], ["completed", 17000]],
+    "rejected-decline": [["transfer_rejected", 10000], ["callback_declined", 15500]],
+    "rejected-silence": [["transfer_rejected", 10000], ["no_response", 15500]]
+  }
+}

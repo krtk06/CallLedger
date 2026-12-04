@@ -1,0 +1,8 @@
+{
+  "answered": ["agent_paused", "transfer_started", "queue_entered", "operator_connected"],
+  "unavailable-accept": ["agent_paused", "transfer_started", "queue_entered", "operator_unavailable", "callback_or_wait_offered", "callback_accepted", "callback_requested"],
+  "unavailable-wait": ["agent_paused", "transfer_started", "queue_entered", "operator_unavailable", "callback_or_wait_offered", "keep_waiting"],
+  "rejected-accept": ["agent_paused", "transfer_started", "transfer_rejected", "callback_offered", "callback_accepted", "callback_requested"],
+  "rejected-decline": ["agent_paused", "transfer_started", "transfer_rejected", "callback_offered", "callback_declined"],
+  "rejected-silence": ["agent_paused", "transfer_started", "transfer_rejected", "callback_offered", "no_response"]
+}
