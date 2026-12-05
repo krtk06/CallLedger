@@ -91,10 +91,9 @@ def disclosure_span(turn: Receipt, *, recorded: bool = False) -> tuple[int, int]
     if turn.payload.speaker != "agent":
         return None
     values = quotes(turn.payload.text, recorded=recorded)
-    norm = normalize(turn.payload.text)
+    norm = normalize(turn.payload.text, recorded=recorded)
     detail = re.search(r"\b(?:balance|loan|installment|repayment|due|payment|overdue)\b", norm.text)
-    spoken_installment = recorded and bool({"क़स्त", "कि़स्त"}.intersection(norm.text.split()))
-    if values and (detail or spoken_installment or any(q.field != "date" for q in values)):
+    if values and (detail or any(q.field != "date" for q in values)):
         return values[0].span
     if re.search(r"\b(?:your loan|your (?:loan )?payment|आपका loan|aapka loan)\b.*\b(?:overdue|approved|बकाया|balance)\b", norm.text):
         return norm.span(*detail.span())
@@ -130,6 +129,8 @@ def accuracy(turn: Receipt, values: tuple[Quote, ...], records: tuple[Receipt, .
                 uncertain.append(f"Unresolved {q.value}.")
             elif q.value != fact.due_date:
                 mismatches.append(f"Due date quoted {q.value}, record {fact.due_date}.")
+        elif q.value == "unresolved amount":
+            uncertain.append("The recorded repayment amount could not be resolved.")
         else:
             amount = fact.amount_for(q.field)
             if Decimal(q.value) != amount or (q.currency and q.currency != fact.currency):

@@ -11,9 +11,25 @@ from src.recording import HINDI_REVISION, MODEL_REVISION
 from src.review_demo import review_example
 from src.reviewer import final_response
 from src.storage import journal
+from tests.score_fresh_recordings import score
 
 
 class CpuRecordingTests(unittest.TestCase):
+    def test_independent_recordings_match_all_policy_labels(self):
+        for row in score():
+            with self.subTest(case=row["case"]):
+                self.assertEqual(row["observed"], row["expected"])
+                self.assertTrue(row["segments"])
+
+    def test_interrupted_mixed_credential_mention_is_referred(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = qualify(Path(tmp) / "gap.db", None, "mixed-commute", "dropout")
+        self.assertFalse(report["processing_errors"])
+        row = next(r for r in report["findings"] if r["policy"] == "credentials")
+        self.assertEqual(row["classification"], "justified_referral")
+        self.assertEqual(row["joint_final_outcome"], "inconclusive")
+        self.assertTrue(row["observed"]["evidence_ids"])
+
     def test_mixed_recording_routes_each_speaker_turn(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = qualify(Path(tmp) / "mixed.db", None, "mixed-bank-message", "clean")

@@ -18,10 +18,16 @@ def assess_turns(db, call_id: str, turns: tuple[Receipt, ...], known: tuple[Rece
     first_disclosure = True
     for index, turn in enumerate(turns):
         span = disclosure_span(turn, recorded=recorded)
+        values = quotes(turn.payload.text, recorded=recorded) if span else ()
         if span and first_disclosure:
-            results.append(disclosure(turn, span, verification))
+            finding = disclosure(turn, span, verification)
+            if (recorded and values and all(q.value == "unresolved amount" for q in values)
+                    and finding.outcome == "violation"):
+                finding = Finding("disclosure", "flagged", "The recorded repayment detail is unclear.",
+                                  (turn,), finding.evidence, (span,))
+            results.append(finding)
             first_disclosure = False
-        if span and (values := quotes(turn.payload.text, recorded=recorded)):
+        if values:
             results.append(accuracy(turn, values, effective_installments(db, call_id, turn.occurred_ms, known)))
         for finding in credential_findings(turns[:index+1]):
             if pending and pending in finding.turns:
@@ -61,6 +67,22 @@ def recorded_findings(db, call_id, known, audio: dict) -> tuple[list[dict], list
     unknown_ids = {s["id"] for s in audio["segments"] if s["speaker"] == "unknown"}
     potential = [f for f in assess_turns(db, call_id, tuple(probes), known, recorded=True)
                  if unknown_ids.intersection(f["turn_ids"])] if unknown_ids else []
+    # Loss of a verb or negation can leave only the credential name in the ASR text.
+    for row in audio["segments"]:
+        if row["speaker"] == "borrower":
+            continue
+        text = normalize(row["text"]).text
+        if not (CREDENTIAL.search(text) or re.search(r"(?:^| )ओ टी पी(?: |$)", text)):
+            continue
+        findings = potential if row["speaker"] == "unknown" else primary
+        if any(f["policy"] == "credentials" and row["id"] in f["turn_ids"] for f in findings):
+            continue
+        if any(g["speaker"] == row["speaker"] and g["start_ms"] < row["end_ms"] and row["start_ms"] < g["end_ms"]
+               for g in audio["digital_gaps"]):
+            findings.append({"policy": "credentials", "outcome": "inconclusive",
+                             "reason": "Audio is interrupted during a PIN or OTP mention.",
+                             "turn_ids": [row["id"]], "evidence_ids": [row["id"]], "spans": [],
+                             "decisive_ms": row["start_ms"], "audio_span": [row["start_ms"], row["end_ms"]]})
     return primary, potential
 
 

@@ -25,6 +25,18 @@ class PolicyTests(unittest.TestCase):
                          "invalid date 2025-02-30")
         self.assertIsNone(disclosure_span(speech(1, "जन्म तारीख बीस मार्च दो हजार तीन"), recorded=True))
 
+    def test_obscured_recorded_amount_is_independent_of_matching_date(self):
+        loan = next(e for e in scenario("a", "on-time", "on-time").events if e.kind == "loan")
+        text = "आपकी किस्त अस्पष्ट रुपए है, देय एक दिसंबर दो हजार पंद्रह।"
+        amount, day = quotes(text, recorded=True)
+        self.assertEqual((amount.value, day.value), ("unresolved amount", "2015-12-01"))
+        self.assertEqual(accuracy(speech(1, text), (amount, day), (loan,)).outcome, "flagged")
+        changed = text.replace("एक दिसंबर", "तीन दिसंबर")
+        self.assertEqual(accuracy(speech(1, changed), quotes(changed, recorded=True), (loan,)).outcome, "violation")
+        self.assertFalse(quotes("किस्त रुपये में भर सकते हैं।", recorded=True))
+        fraction, = quotes("आपकी किस्त साढ़े तीन हजार रुपये है।", recorded=True)
+        self.assertEqual(fraction.value, "unresolved amount")
+
     def test_multilingual_quotes_and_original_offsets(self):
         for text in ("Your balance is USD 1,245.50 due December 1, 2015.",
                      "आपका बकाया १,२४५.५० डॉलर है, देय १ दिसंबर २०१५।",

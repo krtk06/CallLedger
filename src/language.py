@@ -26,6 +26,8 @@ GROUPS = {
     "november": "नवंबर नवम्बर nov", "december": "दिसंबर दिसम्बर dec disambar disamber december",
 }
 ALIASES = {alias: word for word, aliases in GROUPS.items() for alias in aliases.split()}
+RECORDED_ALIASES = {**ALIASES, "क़स्त": "installment", "कि़स्त": "installment", "अक्तूबर": "october",
+                    "रुपय": "inr", "रूपए": "inr", "रूपये": "inr"}
 MONTHS = "january february march april may june july august september october november december".split()
 MONTH = "(?:" + "|".join(MONTHS) + ")"
 TOKENS = re.compile(r"\d+(?:[,.]\d+)*|[^\W\d_]+(?:['’][^\W\d_]+)?|[^\s]", re.UNICODE)
@@ -42,12 +44,13 @@ class Normalized:
         return self.offsets[start][0], self.offsets[end - 1][1]
 
 
-def normalize(original: str) -> Normalized:
+def normalize(original: str, *, recorded: bool = False) -> Normalized:
     parts, offsets = [], []
+    aliases = RECORDED_ALIASES if recorded else ALIASES
     for match in TOKENS.finditer(original):
         word = unicodedata.normalize("NFKC", match[0]).casefold().replace("’", "'")
         word = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in word)
-        word = ALIASES.get(word, word)
+        word = aliases.get(word, word)
         if parts:
             offsets.append((match.start(), match.start()))
         parts.append(word)
@@ -75,7 +78,9 @@ HINDI_UNITS = {word: value for value, word in enumerate("""
 """.split())}
 HINDI_UNITS.update({"पांच": 5, "छः": 6, "पन्द्रह": 15})
 HINDI_SCALES = {"सौ": 100, "हजार": 1000, "हज़ार": 1000, "लाख": 100000, "करोड़": 10000000}
-HINDI_NUMBERS = HINDI_UNITS.keys() | HINDI_SCALES.keys()
+# Keep fractional expressions together so a following integer cannot be mistaken for the full amount.
+HINDI_FRACTIONS = {"साढ़े", "पौने", "सवा", "डेढ़", "ढाई", "दशमलव"}
+HINDI_NUMBERS = HINDI_UNITS.keys() | HINDI_SCALES.keys() | HINDI_FRACTIONS
 
 
 def hindi_number(words: list[str]) -> int | None:
@@ -85,12 +90,14 @@ def hindi_number(words: list[str]) -> int | None:
             if unit is not None:
                 return None
             unit = HINDI_UNITS[word]
-        else:
+        elif word in HINDI_SCALES:
             scale = HINDI_SCALES[word]
             if not unit or scale >= previous_scale:
                 return None
             total += unit * scale
             previous_scale, unit = scale, None
+        else:
+            return None
     return total + (unit or 0)
 
 
@@ -123,10 +130,11 @@ MONEY = re.compile(rf"(?:(?P<pre>\busd\b|\binr\b|\$|₹)(?: \.)? (?P<a>{NUMBER})
 TYPE = re.compile(r"\b(balance|remaining|outstanding|scheduled|installment|payment|repayment)\b")
 BARE = re.compile(rf"\b(?P<kind>balance|installment|payment|repayment)(?: amount)?(?: is| equals| of| hai| है| :){{0,2}} (?P<amount>{NUMBER})\b")
 NUMERIC_DATE = re.compile(r"\b(\d{1,2}) / (\d{1,2}) / (\d{4})\b")
+SPOKEN_RUPEES = re.compile(r"\b(?P<kind>installment|balance) (?:[^ ,.!?।]+ ){1,5}?(?P<unit>inr) है(?: |$)")
 
 
 def quotes(original: str, *, recorded: bool = False) -> tuple[Quote, ...]:
-    norm = normalize(original)
+    norm = normalize(original, recorded=recorded)
     if recorded:
         norm = spoken_hindi_values(norm)
     found = []
@@ -169,4 +177,10 @@ def quotes(original: str, *, recorded: bool = False) -> tuple[Quote, ...]:
             continue
         field = "balance" if m["kind"] == "balance" else "scheduled"
         found.append(Quote(field, m["amount"].replace(",", ""), None, span))
+    if recorded:
+        for m in SPOKEN_RUPEES.finditer(norm.text):
+            unit_start, unit_end = norm.span(*m.span("unit"))
+            if not any(q.span[0] <= unit_start and q.span[1] >= unit_end for q in found):
+                field = "balance" if m["kind"] == "balance" else "scheduled"
+                found.append(Quote(field, "unresolved amount", "INR", norm.span(*m.span())))
     return tuple(sorted(found, key=lambda q: q.span))
