@@ -1,4 +1,4 @@
-"""Score frozen, audio-only calls via normal intake and final publication."""
+"""Score independent recording evidence with the production final-review rules."""
 
 from hashlib import sha256
 import json
@@ -6,10 +6,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from src.contracts import Call, LoanFact, Receipt, Verification
-from src.final_queue import attach_recording, final_document
-from src.final_worker import review_due
+from src.final_assessment import reconcile, recorded_findings
+from src.final_queue import attach_recording
+from src.final_worker import recording_result
 from src.fixtures import ROOT
 from src.ingestion import accept
+from src.journaling import timeline
 from src.live import RULE_VERSION
 from src.sample_setup import use_installed_runtime
 from src.storage import journal
@@ -38,16 +40,16 @@ def score():
             accept(db, call, Receipt(key+"/verified", key, 2, "verification", effective, effective, verify))
             path = ROOT / "recorded_accuracy" / (key + ".wav")
             attach_recording(db, key, path, ("agent", "borrower"))
-            accept(db, call, Receipt(key+"/end", key, 3, "completed", 15000, 15000, None))
-            review_due(db, None, call_id=key, now=10**14)
-            report = final_document(db, key)
-            if report["audio"]["status"] != "transcribed":
-                raise RuntimeError(report["audio"]["error"])
-            observed = {p: report["policies"][p]["outcome"] for p in ("disclosure", "accuracy", "credentials")}
+            audio = recording_result(db, key, None)
+            if audio["status"] != "transcribed":
+                raise RuntimeError(audio["error"])
+            attributed, uncertain = recorded_findings(db, key, timeline(db, key), audio)
+            policies = reconcile([], attributed, uncertain, audio, [])
+            observed = {p: policies[p]["outcome"] for p in ("disclosure", "accuracy", "credentials")}
             results.append({"case": key, "sha256": sha256(path.read_bytes()).hexdigest(),
                             "expected": dict(zip(observed, expected, strict=True)), "observed": observed,
                             "segments": [{k: s[k] for k in ("speaker", "language", "text", "start_ms", "end_ms")}
-                                         for s in report["audio"]["segments"]]})
+                                         for s in audio["segments"]]})
     return results
 
 
