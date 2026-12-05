@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 import re
 import unicodedata
+from itertools import groupby
 
 
 # Each alias maps one original token. Expansions retain that token's source span.
@@ -62,6 +63,57 @@ class Quote:
     span: tuple[int, int]
 
 
+# Hindi uses distinct words for the integers below one hundred.
+HINDI_UNITS = {word: value for value, word in enumerate("""
+शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस
+बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस
+पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस
+सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ
+इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर
+पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्नासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी
+अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे
+""".split())}
+HINDI_UNITS.update({"पांच": 5, "छः": 6, "पन्द्रह": 15})
+HINDI_SCALES = {"सौ": 100, "हजार": 1000, "हज़ार": 1000, "लाख": 100000, "करोड़": 10000000}
+HINDI_NUMBERS = HINDI_UNITS.keys() | HINDI_SCALES.keys()
+
+
+def hindi_number(words: list[str]) -> int | None:
+    total, unit, previous_scale = 0, None, float("inf")
+    for word in words:
+        if word in HINDI_UNITS:
+            if unit is not None:
+                return None
+            unit = HINDI_UNITS[word]
+        else:
+            scale = HINDI_SCALES[word]
+            if not unit or scale >= previous_scale:
+                return None
+            total += unit * scale
+            previous_scale, unit = scale, None
+    return total + (unit or 0)
+
+
+def spoken_hindi_values(norm: Normalized) -> Normalized:
+    """Fold spoken integers for quote matching, retaining the original evidence offsets."""
+    parts, offsets = [], []
+    tokens = re.finditer(r"\S+", norm.text)
+    for numeric, group in groupby(tokens, key=lambda m: m[0] in HINDI_NUMBERS):
+        run = list(group)
+        value = hindi_number([m[0] for m in run]) if numeric else None
+        start, end = run[0].start(), run[-1].end()
+        if parts:
+            offsets.append(norm.offsets[start-1])
+        if value is None:
+            parts.append(norm.text[start:end])
+            offsets.extend(norm.offsets[start:end])
+        else:
+            digits = str(value)
+            parts.append(digits)
+            offsets.extend([norm.span(start, end)] * len(digits))
+    return Normalized(" ".join(parts), tuple(offsets))
+
+
 DATE = re.compile(rf"\b(?:(?P<iso>\d{{4}}) - (?P<num>\d{{1,2}}) - (?P<day>\d{{1,2}})"
                   rf"|(?P<month>{MONTH}) (?P<md>\d{{1,2}})(?: (?:st|nd|rd|th))?(?: ,)? (?P<my>\d{{4}})"
                   rf"|(?P<dm>\d{{1,2}})(?: (?:st|nd|rd|th))? (?P<mon>{MONTH}) (?P<dy>\d{{4}}))\b")
@@ -73,8 +125,10 @@ BARE = re.compile(rf"\b(?P<kind>balance|installment|payment|repayment)(?: amount
 NUMERIC_DATE = re.compile(r"\b(\d{1,2}) / (\d{1,2}) / (\d{4})\b")
 
 
-def quotes(original: str) -> tuple[Quote, ...]:
+def quotes(original: str, *, recorded: bool = False) -> tuple[Quote, ...]:
     norm = normalize(original)
+    if recorded:
+        norm = spoken_hindi_values(norm)
     found = []
     for m in NUMERIC_DATE.finditer(norm.text):
         a, b, year = map(int, m.groups())

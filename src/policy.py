@@ -87,13 +87,14 @@ def credential_findings(turns: tuple[Receipt, ...]) -> tuple[Finding, ...]:
     return tuple(results)
 
 
-def disclosure_span(turn: Receipt) -> tuple[int, int] | None:
+def disclosure_span(turn: Receipt, *, recorded: bool = False) -> tuple[int, int] | None:
     if turn.payload.speaker != "agent":
         return None
-    values = quotes(turn.payload.text)
+    values = quotes(turn.payload.text, recorded=recorded)
     norm = normalize(turn.payload.text)
     detail = re.search(r"\b(?:balance|loan|installment|repayment|due|payment|overdue)\b", norm.text)
-    if values and (detail or any(q.field != "date" for q in values)):
+    spoken_installment = recorded and bool({"क़स्त", "कि़स्त"}.intersection(norm.text.split()))
+    if values and (detail or spoken_installment or any(q.field != "date" for q in values)):
         return values[0].span
     if re.search(r"\b(?:your loan|your (?:loan )?payment|आपका loan|aapka loan)\b.*\b(?:overdue|approved|बकाया|balance)\b", norm.text):
         return norm.span(*detail.span())

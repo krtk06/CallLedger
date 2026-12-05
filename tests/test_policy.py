@@ -11,6 +11,20 @@ def speech(n, text, speaker="agent"):
 
 
 class PolicyTests(unittest.TestCase):
+    def test_recorded_hindi_numbers_preserve_evidence_and_ambiguity(self):
+        text = "बकाया चार लाख सात हजार आठ सौ छत्तीस रुपये, देय उनतीस मार्च दो हज़ार छब्बीस।"
+        amount, day = quotes(text, recorded=True)
+        self.assertEqual((amount.field, amount.currency, amount.value), ("balance", "INR", "407836"))
+        self.assertEqual(day.value, "2026-03-29")
+        self.assertEqual(text[slice(*amount.span)], "चार लाख सात हजार आठ सौ छत्तीस रुपये")
+        self.assertEqual(text[slice(*day.span)], "उनतीस मार्च दो हज़ार छब्बीस")
+        for phrase in ("दो तीन रुपये", "दो सौ तीन हजार रुपये", "सौ सौ रुपये"):
+            self.assertFalse(quotes(phrase, recorded=True), phrase)
+        self.assertFalse(quotes(text))
+        self.assertEqual(quotes("देय तीस फरवरी दो हजार पच्चीस", recorded=True)[0].value,
+                         "invalid date 2025-02-30")
+        self.assertIsNone(disclosure_span(speech(1, "जन्म तारीख बीस मार्च दो हजार तीन"), recorded=True))
+
     def test_multilingual_quotes_and_original_offsets(self):
         for text in ("Your balance is USD 1,245.50 due December 1, 2015.",
                      "आपका बकाया १,२४५.५० डॉलर है, देय १ दिसंबर २०१५।",

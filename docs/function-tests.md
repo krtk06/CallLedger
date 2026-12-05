@@ -48,6 +48,8 @@ The cumulative suite checks the Python function rows against definitions under `
 | `src.language.normalize` | `tests.test_policy.PolicyTests.test_multilingual_quotes_and_original_offsets` | Map multilingual forms and digits while retaining negation. |
 | `src.language.Normalized.span` | `tests.test_policy.PolicyTests.test_multilingual_quotes_and_original_offsets` | Recover original character offsets across spelling changes. |
 | `src.language.quotes` | `tests.test_policy.PolicyTests.test_multilingual_quotes_and_original_offsets` | Normalize currency, amounts and dates in both scripts. |
+| `src.language.hindi_number` | `tests.test_policy.PolicyTests.test_recorded_hindi_numbers_preserve_evidence_and_ambiguity` | Evaluate descending scales and reject ambiguous number sequences. |
+| `src.language.spoken_hindi_values` | `tests.test_policy.PolicyTests.test_recorded_hindi_numbers_preserve_evidence_and_ambiguity` | Map spoken Hindi values back to the exact recognized words. |
 | `src.policy.credential_findings` | `tests.test_policy.PolicyTests.test_credential_context_and_safe_speech` | Link clarifications, distinguish requests, speakers, warnings and prior context. |
 | `src.policy.accuracy` | `tests.test_policy.PolicyTests.test_effective_verification_and_independent_quotes` | Check the implicated turn against effective evidence and preserve independent quoted fields. |
 | `src.policy.disclosure` | `tests.test_policy.PolicyTests.test_effective_verification_and_independent_quotes` | Check the implicated turn against effective evidence and preserve independent quoted fields. |

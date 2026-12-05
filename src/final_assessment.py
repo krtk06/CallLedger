@@ -11,17 +11,17 @@ POLICIES = ("disclosure", "accuracy", "credentials")
 BORROWER_CONTEXT = re.compile(r"\b(?:code|number)\b.*\b(?:you asked|you requested)\b")
 
 
-def assess_turns(db, call_id: str, turns: tuple[Receipt, ...], known: tuple[Receipt, ...]) -> list[dict]:
+def assess_turns(db, call_id: str, turns: tuple[Receipt, ...], known: tuple[Receipt, ...], *, recorded: bool = False) -> list[dict]:
     results = []
     pending = None
     verification = tuple(e for e in known if e.kind == "verification")
     first_disclosure = True
     for index, turn in enumerate(turns):
-        span = disclosure_span(turn)
+        span = disclosure_span(turn, recorded=recorded)
         if span and first_disclosure:
             results.append(disclosure(turn, span, verification))
             first_disclosure = False
-        if span and (values := quotes(turn.payload.text)):
+        if span and (values := quotes(turn.payload.text, recorded=recorded)):
             results.append(accuracy(turn, values, effective_installments(db, call_id, turn.occurred_ms, known)))
         for finding in credential_findings(turns[:index+1]):
             if pending and pending in finding.turns:
@@ -57,9 +57,10 @@ def recorded_findings(db, call_id, known, audio: dict) -> tuple[list[dict], list
         probes.append(receipt)
         if speaker != "unknown":
             identified.append(receipt)
-    primary = assess_turns(db, call_id, tuple(identified), known)
+    primary = assess_turns(db, call_id, tuple(identified), known, recorded=True)
     unknown_ids = {s["id"] for s in audio["segments"] if s["speaker"] == "unknown"}
-    potential = [f for f in assess_turns(db, call_id, tuple(probes), known) if unknown_ids.intersection(f["turn_ids"])] if unknown_ids else []
+    potential = [f for f in assess_turns(db, call_id, tuple(probes), known, recorded=True)
+                 if unknown_ids.intersection(f["turn_ids"])] if unknown_ids else []
     return primary, potential
 
 
