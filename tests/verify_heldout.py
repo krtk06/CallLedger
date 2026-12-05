@@ -8,6 +8,7 @@ import wave
 
 from src.qualification import qualify
 from src.qualification_inputs import CONDITIONS, LANGUAGES, qualification_manifests, recording_variant
+from tests import save_evidence
 
 
 class HeldOutTests(unittest.TestCase):
@@ -43,7 +44,7 @@ class HeldOutTests(unittest.TestCase):
 
     def test_cpu_held_out_all_groups(self):
         with tempfile.TemporaryDirectory() as d:
-            report = qualify(Path(d) / "qualification.sqlite3", Path(".audit/models/whisper-tiny"))
+            report = qualify(Path(d) / "qualification.sqlite3", None)
         self.assertFalse(report["processing_errors"], report["processing_errors"])
         groups = report["summary"]["recording_groups"]
         self.assertEqual(set(groups), {f"{lang}/{condition}" for lang in LANGUAGES for condition in CONDITIONS})
@@ -51,7 +52,13 @@ class HeldOutTests(unittest.TestCase):
         self.assertEqual(len(report["findings"]), 90)
         for item in groups.values():
             self.assertEqual((item["sample_calls"], item["policy_checks"]), (2, 6))
+        self.assertEqual(sum(item["supported_violations"] for item in groups.values()), 27)
+        self.assertLessEqual(sum(item["missed_violations"] for item in groups.values()), 1)
+        self.assertLessEqual(sum(item["incorrect_clear_findings"] for item in groups.values()), 3)
         for lang in LANGUAGES:
-            self.assertEqual(report["summary"]["transcript_groups"][lang]["sample_calls"], 2)
+            live = report["summary"]["transcript_groups"][lang]
+            self.assertEqual(live["sample_calls"], 2)
+            self.assertEqual((live["missed_violations"], live["false_interventions"]), (0, 0))
         self.assertEqual(report["recognizer"]["device"], "cpu")
         self.assertTrue(any(r["classification"] == "justified_referral" for r in report["findings"]))
+        save_evidence("qualification", report)

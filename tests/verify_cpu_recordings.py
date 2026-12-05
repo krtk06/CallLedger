@@ -11,15 +11,18 @@ from src.recording import HINDI_REVISION, MODEL_REVISION
 from src.review_demo import review_example
 from src.reviewer import final_response
 from src.storage import journal
+from tests import save_evidence
 from tests.score_fresh_recordings import score
 
 
 class CpuRecordingTests(unittest.TestCase):
     def test_independent_recordings_match_all_policy_labels(self):
-        for row in score():
+        recordings = score()
+        for row in recordings:
             with self.subTest(case=row["case"]):
                 self.assertEqual(row["observed"], row["expected"])
                 self.assertTrue(row["segments"])
+        save_evidence("fresh-recordings", recordings)
 
     def test_interrupted_mixed_credential_mention_is_referred(self):
         with tempfile.TemporaryDirectory() as tmp:

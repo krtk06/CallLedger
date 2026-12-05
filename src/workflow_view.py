@@ -56,8 +56,8 @@ def form_token(call_id: str, policy: str, revision: int, version: int) -> str:
 def workspace_page(title: str, body: str, style: str) -> bytes:
     name = escape(title)
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-            f'<link rel="icon" href="data:,"><title>{name} · Yubi</title><style>{style}{WORKFLOW_STYLE}</style>'
-            f'<body><header><strong>Yubi</strong>{NAV}</header><main class="workspace"><h1>{name}</h1>'
+            f'<link rel="icon" href="data:,"><title>{name} · CallLedger</title><style>{style}{WORKFLOW_STYLE}</style>'
+            f'<body><header><strong>CallLedger</strong>{NAV}</header><main class="workspace"><h1>{name}</h1>'
             f'{body}</main></body></html>').encode()
 
 

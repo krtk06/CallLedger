@@ -1,6 +1,7 @@
 """Read-only, loopback reviewer for completed transcript reports."""
 
 from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from html import escape
 from pathlib import Path
@@ -8,6 +9,7 @@ import json
 import re
 from socketserver import ThreadingMixIn
 import sqlite3
+from threading import Lock
 from urllib.parse import parse_qs, quote
 from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 
@@ -21,6 +23,9 @@ from .case_review import case_context, review_queue
 from .case_routes import submit_assessment
 from .workflow_view import NAV, case_page, queue_page, workspace_page
 from .release_view import comparison_page, trends_page
+
+LIVE_SEQUENCE = """SELECT max(sequence) FROM receipts JOIN calls USING(call_id)
+                   WHERE call_id=? AND audit_version=?"""
 
 STYLE = """
 :root { color-scheme: light; font: 100%/1.55 'Inter', 'Segoe UI', sans-serif;
@@ -61,8 +66,8 @@ def render(report: Report, examples=()) -> bytes:
     )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<link rel="icon" href="data:,"><title>Call report · Yubi</title><style>{STYLE}</style></head>
-<body><header><strong>Yubi</strong>{NAV}</header><main><h1>Call report</h1>
+<link rel="icon" href="data:,"><title>Call report · CallLedger</title><style>{STYLE}</style></head>
+<body><header><strong>CallLedger</strong>{NAV}</header><main><h1>Call report</h1>
 <dl><div><dt>Call ID</dt><dd>{escape(report.call_id)}</dd></div>
 <div><dt>Call status</dt><dd>Completed</dd></div>
 <div><dt>Duration</dt><dd>{report.duration_ms / 1000:.3f} s</dd></div>
@@ -71,7 +76,7 @@ def render(report: Report, examples=()) -> bytes:
 <h2>Transcript</h2><ol>{turns}</ol>{navigation(examples)}</main></body></html>""".encode("utf-8")
 
 
-def respond(path: Path, default_id: str, environ, start_response, *, examples=(), sample_links=()):
+def respond(path: Path, default_id: str, environ, start_response, *, examples=(), sample_links=(), poll_version=None):
     route = environ["PATH_INFO"]
     headers = []
     content_type = "text/html; charset=utf-8"
@@ -113,12 +118,15 @@ def respond(path: Path, default_id: str, environ, start_response, *, examples=()
         api = route.startswith("/api/live/")
         html_poll = api and environ.get("HTTP_ACCEPT") == "text/html"
         call_id = route.removeprefix("/api/live/" if api else "/live/")
+        client_tag = environ.get("HTTP_IF_NONE_MATCH")
+        if html_poll and client_tag and poll_version is not None and poll_version(call_id) == client_tag:
+            start_response("304 Not Modified", [("ETag", client_tag), ("Content-Length", "0")])
+            return [b""]
         unchanged = False
         with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("BEGIN")
             if html_poll:
-                row = db.execute("""SELECT max(sequence) FROM receipts JOIN calls USING(call_id)
-                                    WHERE call_id=? AND audit_version=?""", (call_id, RULE_VERSION)).fetchone()
+                row = db.execute(LIVE_SEQUENCE, (call_id, RULE_VERSION)).fetchone()
                 if row[0] is not None:
                     etag = f'"{RULE_VERSION}-{row[0]}"'
                     headers.append(("ETag", etag))
@@ -212,12 +220,58 @@ def final_response(path: Path, route: str, query: str):
     return "200 OK", render_final(report, STYLE), content_type
 
 
+class ReviewerRequestHandler(WSGIRequestHandler):
+    def handle(self) -> None:
+        try:
+            super().handle()
+        except TimeoutError:
+            # Browsers may open a speculative connection and never send a request.
+            return
+
+
 class ReviewerServer(ThreadingMixIn, WSGIServer):
     """An idle browser preconnection must not block requests from another tab."""
 
     daemon_threads = True
+    live_reader = None
+    request_pool = None
+    request_queue_size = 64
+
+    def process_request(self, request, client_address) -> None:
+        if self.request_pool is None:
+            super().process_request(request, client_address)
+            return
+        # A preconnected tab can leave a socket idle without holding a worker indefinitely.
+        request.settimeout(5)
+        self.request_pool.submit(self.process_request_thread, request, client_address)
+
+    def poll_version(self, call_id: str) -> str | None:
+        with self.live_reader_lock:
+            if self.live_reader is None:
+                return None
+            sequence, = self.live_reader.execute(LIVE_SEQUENCE, (call_id, RULE_VERSION)).fetchone()
+        return f'"{RULE_VERSION}-{sequence}"' if sequence is not None else None
+
+    def server_close(self) -> None:
+        super().server_close()
+        if self.request_pool is not None:
+            self.request_pool.shutdown()
+            self.request_pool = None
+        if self.live_reader is not None:
+            with self.live_reader_lock:
+                self.live_reader.close()
+                self.live_reader = None
 
 
-def server(path: Path, default_id: str, port: int, examples=(), handler=WSGIRequestHandler, *, sample_links=()):
-    application = partial(respond, path, default_id, examples=examples, sample_links=sample_links)
-    return make_server("127.0.0.1", port, application, ReviewerServer, handler)
+def server(path: Path, default_id: str, port: int, examples=(), handler=ReviewerRequestHandler, *, sample_links=()):
+    http = make_server("127.0.0.1", port, None, ReviewerServer, handler)
+    try:
+        http.live_reader_lock = Lock()
+        http.live_reader = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, check_same_thread=False)
+        http.request_pool = ThreadPoolExecutor(max_workers=32, thread_name_prefix="reviewer")
+        http.set_app(partial(respond, path, default_id, examples=examples, sample_links=sample_links,
+                             poll_version=http.poll_version))
+    except BaseException:
+        http.server_close()
+        raise
+    return http

@@ -50,11 +50,11 @@ def fragment(feed: dict) -> str:
 def live_page(feed: dict, style: str, examples=()) -> bytes:
     route = "/api/live/" + quote(feed["call_id"], safe="")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Live call audit · Yubi</title><link rel="icon" href="data:,"><style>{style}
+<title>Live call audit · CallLedger</title><link rel="icon" href="data:,"><style>{style}
 article {{background:white;border-left:.25rem solid #33665d;padding:.7rem 1.25rem;margin:.8rem 0}}
 article p,article h3 {{margin:.4rem 0}} blockquote {{margin:.6rem 0}} mark {{background:#fff0ba}}
 li:target {{outline:2px solid #33665d;outline-offset:-2px}} a {{color:#17544d}}
-</style></head><body><header><strong>Yubi</strong>{NAV}</header>
+</style></head><body><header><strong>CallLedger</strong>{NAV}</header>
 <main><h1>Live call audit</h1><p role="status" id="connection"></p>
 <div id="feed" data-url="{escape(route)}">{fragment(feed)}</div>{navigation(examples)}</main>
 <script>

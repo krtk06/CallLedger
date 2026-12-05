@@ -11,18 +11,26 @@ from threading import Event, Thread
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from unittest.mock import patch
-from wsgiref.simple_server import make_server
+from wsgiref.simple_server import WSGIRequestHandler, make_server
 
 from src.live_samples import conversation
 from src.playback import run_live
 from src.live_view import live_page
 from src.final_worker import review_due
 from src.review_demo import review_example
-from src.reviewer import ReviewerServer, final_response, respond
+from src.reviewer import ReviewerRequestHandler, ReviewerServer, final_response, respond
 from src.storage import journal
 
 
 class ReviewerTests(unittest.TestCase):
+    def test_idle_browser_timeout_closes_without_hiding_other_errors(self):
+        handler = object.__new__(ReviewerRequestHandler)
+        with patch.object(WSGIRequestHandler, "handle", side_effect=TimeoutError):
+            handler.handle()
+        with patch.object(WSGIRequestHandler, "handle", side_effect=RuntimeError("unexpected")):
+            with self.assertRaisesRegex(RuntimeError, "unexpected"):
+                handler.handle()
+
     def chromium(self):
         windows = [Path(os.environ.get(var, ".")) / suffix
                    for var in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")

@@ -9,7 +9,7 @@ import wave
 from unittest.mock import patch
 
 from src.contracts import Receipt, Turn, Verification
-from src.final_assessment import reconcile
+from src.final_assessment import assess_turns, reconcile
 from src.final_queue import attach_recording, final_document
 from src.final_worker import retry_recording, review_due, review_worker, worker_loop
 from src.fixtures import ROOT, scenario
@@ -27,6 +27,36 @@ class FinalTests(unittest.TestCase):
         self.path = Path(folder.name) / "review.db"
         self.model = Path(folder.name) / "unconfigured-model"
         self.now = 10**14
+
+    def test_concurrent_evidence_invalidates_snapshot_and_publishes_once(self):
+        fixture = scenario("a", "absent", "on-time", audit_version=RULE_VERSION)
+        key = fixture.call.call_id
+        late = Receipt("during-review", key, len(fixture.events)+1, "verification", 3000, 11000,
+                       Verification(True, 3000, "test/ivr", True))
+        with journal(self.path) as publisher, journal(self.path) as intake:
+            for event in fixture.events:
+                accept(intake, fixture.call, event)
+
+            def evidence_during_review(db, call_id, turns, known):
+                self.assertFalse(any(event.event_id == late.event_id for event in known))
+                accept(intake, fixture.call, late)
+                return assess_turns(db, call_id, turns, known)
+
+            with patch("src.final_worker.assess_turns", side_effect=evidence_during_review):
+                self.assertEqual(review_due(publisher, self.model, now=self.now), 0)
+            self.assertEqual(final_document(publisher, key)["status"], "pending")
+
+            def competing_publish(transcript, recorded, potential, audio, alerts):
+                with patch("src.final_worker.reconcile", wraps=reconcile):
+                    self.assertEqual(review_due(intake, self.model, now=self.now), 1)
+                return reconcile(transcript, recorded, potential, audio, alerts)
+
+            with patch("src.final_worker.reconcile", side_effect=competing_publish):
+                self.assertEqual(review_due(publisher, self.model, now=self.now), 0)
+            report = final_document(publisher, key)
+            self.assertEqual(report["revisions"], [1])
+            self.assertEqual(report["through_sequence"], late.sequence)
+            self.assertEqual(report["policies"]["disclosure"]["outcome"], "permitted")
 
     def test_wait_late_evidence_and_permanent_case(self):
         fixture = scenario("a", "absent", "on-time", audit_version=RULE_VERSION)
@@ -229,6 +259,26 @@ class FinalTests(unittest.TestCase):
             self.assertEqual(current["revisions"], [1, 2])
             self.assertEqual(current["audio"]["digest"], original["audio"]["digest"])
             self.assertEqual(current["audio"]["settings"]["revision"], "new")
+
+    def test_recording_retry_invalidates_in_flight_report(self):
+        old = {"status": "transcribed", "settings": {"revision": "old"}, "segments": [], "digital_gaps": []}
+        new = {**old, "settings": {"revision": "new"}}
+        with journal(self.path) as publisher, journal(self.path) as reviewer:
+            key = review_example(publisher, "clean", 31)
+
+            def retry_during_reconciliation(*args):
+                self.assertTrue(retry_recording(reviewer, key, allow_success=True))
+                return reconcile(*args)
+
+            with patch("src.final_worker.transcribe_recording", side_effect=[old, new]) as transcribe:
+                with patch("src.final_worker.reconcile", side_effect=retry_during_reconciliation):
+                    self.assertEqual(review_due(publisher, self.model, now=self.now), 0)
+                self.assertEqual(final_document(publisher, key)["status"], "pending")
+                self.assertEqual(review_due(publisher, self.model, now=self.now), 1)
+                self.assertEqual(transcribe.call_count, 2)
+            report = final_document(publisher, key)
+            self.assertEqual(report["revisions"], [1])
+            self.assertEqual(report["audio"]["settings"], new["settings"])
 
     def test_unattributed_recording_cannot_establish_speaker(self):
         with journal(self.path) as db:

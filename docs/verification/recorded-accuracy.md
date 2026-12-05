@@ -36,7 +36,7 @@ Five new WAVs and their policy labels were committed at `9d5a7d9` before either 
 | Borrower names OTP in Hindi, agent asks for code in English | Detected request | Detected request with both turns recognized |
 | English borrower, agent warns in Hindi against sharing a PIN | Incorrectly flagged a violation | Correctly cleared |
 
-The fresh check improved from 11 to 15 correct decisions out of 15. These five clean synthetic calls share voice engines with the diagnostic corpus. Performance on new human speakers, continuous code-switching inside one breath and production telephone audio remains unmeasured. The published throughput and cold-start measurements were taken on the Phase 8 pipeline.
+The fresh check improved from 11 to 15 correct decisions out of 15. These five clean synthetic calls share voice engines with the diagnostic corpus. Performance on new human speakers, continuous code-switching inside one breath and production telephone audio remains unmeasured. The final release reran the workload and offline startup using this recording pipeline. [Final release measurements](submission.md#final-release-verification)
 
 ## Reproduce and inspect
 

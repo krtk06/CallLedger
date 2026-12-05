@@ -4,6 +4,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+BROWSER_FUNCTION = re.compile(
+    r"^\s*(?:async\s+)?function\s+(\w+)\s*\("
+    r"|^\s*(?:const|let)\s+(\w+)\s*=\s*\([^\n]*?\)\s*=>",
+    re.M,
+)
 
 
 def functions(node, prefix):
@@ -19,12 +24,18 @@ def functions(node, prefix):
 class InventoryTests(unittest.TestCase):
     def test_inventory_maps_every_application_function_to_existing_tests(self):
         application = set()
-        for path in (ROOT / "src").rglob("*.py"):
+        paths = [*(ROOT / "src").rglob("*.py"), ROOT / "release/build.py"]
+        for path in paths:
             module = ".".join(path.relative_to(ROOT).with_suffix("").parts)
-            application.update(functions(ast.parse(path.read_text(encoding="utf-8")), module))
+            source = path.read_text(encoding="utf-8")
+            application.update(functions(ast.parse(source), module))
+            application.update(f"Browser `{name or arrow}()` in {path.name}"
+                               for name, arrow in BROWSER_FUNCTION.findall(source))
         mappings = {}
         inventory = (ROOT / "docs" / "function-tests.md").read_text(encoding="utf-8")
-        for function, tests in re.findall(r"^\| `(src\.[^`]+)` \| ([^|]+)\|", inventory, re.M):
+        rows = re.findall(r"^\| (Browser [^|]+?|`(?:src|release)\.[^`]+`) \| ([^|]+)\|", inventory, re.M)
+        for function, tests in rows:
+            function = function.strip("`")
             self.assertNotIn(function, mappings)
             mappings[function] = re.findall(r"`(tests\.[^`]+)`", tests)
         self.assertEqual(set(mappings), application)

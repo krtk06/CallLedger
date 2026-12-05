@@ -3,19 +3,32 @@
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
+from threading import Lock
+from weakref import WeakValueDictionary
 
-from .journaling import append, legacy_call, legacy_receipt, register, timeline
+from .journaling import JournalConnection, WriteGate, append, legacy_call, legacy_receipt, register, timeline
 from .simulation import Event
+
+_gates = WeakValueDictionary()
+_gate_registry_lock = Lock()
 
 
 @contextmanager
-def journal(path: Path):
+def journal(path: Path, *, write_timings: list[tuple[float, float]] | None = None):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(path)) as db:
+    path = path.resolve()
+    with _gate_registry_lock:
+        gate = _gates.get(path)
+        if gate is None:
+            gate = WriteGate()
+            _gates[path] = gate
+    with closing(sqlite3.connect(path, factory=JournalConnection)) as db:
+        db.write_gate = gate
+        db.write_timings = write_timings
         db.execute("PRAGMA foreign_keys=ON")
-        if db.execute("PRAGMA user_version").fetchone() == (0,):
-            db.execute("PRAGMA journal_mode=WAL")
-        with db:
+        with gate.hold(), db:
+            if db.execute("PRAGMA user_version").fetchone() == (0,):
+                db.execute("PRAGMA journal_mode=WAL")
             db.execute("BEGIN IMMEDIATE")
             version, = db.execute("PRAGMA user_version").fetchone()
             if version > 7:

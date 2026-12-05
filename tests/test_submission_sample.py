@@ -4,11 +4,14 @@ from contextlib import redirect_stdout
 from hashlib import sha256
 from io import StringIO
 from pathlib import Path
+from subprocess import CompletedProcess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
+from release import build
 from src.__main__ import main
 from src.final_queue import final_document
 from src.reviewer import respond
@@ -18,6 +21,43 @@ from src.submission_sample import completed_sample
 
 
 class SubmissionSampleTests(unittest.TestCase):
+    def test_release_builder_packages_verified_assets_and_checksum(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            source = root / "README.md"
+            source.write_text("Sample instructions", encoding="utf-8")
+            (root / "private.db").write_bytes(b"local journal")
+            wheels = root / "wheelhouse"
+            wheels.mkdir()
+            (wheels / "example.whl").write_bytes(b"wheel")
+            model = root / "model"
+            model.mkdir()
+            (model / "weights").write_bytes(b"model")
+            archive = root / "dist" / "sample.zip"
+            tracked = CompletedProcess([], 0, stdout=b"README.md\0")
+            args = ["build", "--output", str(archive), "--wheelhouse", str(wheels)]
+            sources = ((model, "example/model", "revision", {"weights": sha256(b"model").hexdigest()}),)
+            with (patch.object(build.Path, "cwd", return_value=root),
+                  patch.object(build, "ROOT", root), patch.object(build, "MODEL_SOURCES", sources),
+                  patch.object(build, "run", return_value=tracked) as git,
+                  patch.object(build, "verify_wheelhouse") as verify,
+                  patch.object(sys, "argv", args), redirect_stdout(StringIO())):
+                verify.side_effect = ValueError("invalid wheel")
+                with self.assertRaisesRegex(ValueError, "invalid wheel"):
+                    build.main()
+                self.assertFalse(archive.exists())
+                verify.side_effect = None
+                build.main()
+                git.assert_called_with(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True)
+                verify.assert_called_with(wheels)
+            with ZipFile(archive) as output:
+                self.assertEqual(output.namelist(), [
+                    "README.md", "assets/wheelhouse/example.whl", "assets/models/model/weights",
+                ])
+                self.assertEqual(output.read("assets/models/model/weights"), b"model")
+            expected = sha256(archive.read_bytes()).hexdigest()
+            self.assertEqual(archive.with_suffix(".zip.sha256").read_text(), f"{expected}  sample.zip\n")
+
     def test_offline_setup_verifies_assets_and_publishes_runtime_once(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

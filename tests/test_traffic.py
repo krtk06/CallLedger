@@ -4,14 +4,18 @@ from fractions import Fraction
 from pathlib import Path
 from queue import Queue
 import tempfile
-from threading import Event
+from threading import Event, Thread
+from time import monotonic, sleep
 import unittest
 from unittest.mock import patch
 
 from src.contracts import Call, Receipt, Turn
 from src.fixtures import Replay
+from src.ingestion import accept
+from src.journaling import WriteGate
 from src.live import RULE_VERSION
-from src.traffic import offer, run_traffic
+from src.storage import journal
+from src.traffic import commit_batch, offer, run_traffic
 from src.traffic_inputs import PROFILES, TrafficCall, arrival_times, traffic_inputs
 from src.traffic_summary import alert_metrics, distribution, interval_results, reconcile_alerts, recovery
 
@@ -29,6 +33,65 @@ def miniature() -> TrafficCall:
 
 
 class TrafficTests(unittest.TestCase):
+    def test_writer_gate_gives_queued_writers_turns_after_failure(self):
+        gate = WriteGate()
+        observed = []
+        threads = []
+
+        def writer(name):
+            try:
+                with gate.hold():
+                    observed.append(name)
+                    if name == "first":
+                        raise RuntimeError("interrupted writer")
+            except RuntimeError:
+                observed.append("rolled back")
+
+        try:
+            with gate.hold():
+                for position, name in enumerate(("first", "second"), start=2):
+                    thread = Thread(target=writer, args=(name,))
+                    threads.append(thread)
+                    thread.start()
+                    deadline = monotonic() + 2
+                    while monotonic() < deadline:
+                        with gate.ready:
+                            if len(gate.waiting) == position:
+                                break
+                        sleep(.001)
+                    else:
+                        self.fail(f"{name} did not queue")
+                self.assertEqual(observed, [])
+        finally:
+            for thread in threads:
+                thread.join(timeout=2)
+        self.assertEqual([entry for entry in observed if entry != "rolled back"], ["first", "second"])
+        self.assertEqual(observed.count("rolled back"), 1)
+
+    def test_batch_rolls_back_only_invalid_receipt(self):
+        case = miniature()
+        first, middle, completed = case.replay.events
+        updates, timings = Queue(), []
+        fail_next_middle = True
+
+        def accept_with_failure(db, call, receipt):
+            nonlocal fail_next_middle
+            accept(db, call, receipt)
+            if receipt == middle and fail_next_middle:
+                fail_next_middle = False
+                raise RuntimeError("receipt interrupted after journaling")
+
+        with tempfile.TemporaryDirectory() as folder, journal(Path(folder) / "batch.db", write_timings=timings) as db:
+            with patch("src.traffic.accept", side_effect=accept_with_failure):
+                commit_batch(db, [(case, receipt) for receipt in (first, middle, middle, completed)],
+                             lambda: .25, updates, 0)
+            self.assertEqual(db.execute("SELECT count(*) FROM receipts").fetchone(), (3,))
+            self.assertEqual(db.execute("SELECT count(*) FROM commands").fetchone(), (2,))
+        outcomes = [updates.get_nowait()[4] for _ in range(4)]
+        self.assertEqual(outcomes, [(0, True, None), (0, False, "receipt interrupted after journaling"),
+                                   (0, True, None), (0, True, None)])
+        self.assertEqual(len(timings), 1)
+
     def test_rational_arrivals_and_identical_matched_calls(self):
         schedule = tuple(arrival_times((("before", Fraction(3, 2), 2), ("after", Fraction(2), 1))))
         self.assertEqual(schedule, (("before", 0), ("before", 2/3), ("before", 4/3), ("after", 2), ("after", 2.5)))
@@ -100,5 +163,13 @@ class TrafficTests(unittest.TestCase):
         self.assertGreaterEqual(result["http_and_intake"]["http_polls"], 2)
         self.assertEqual(result["samples"][-1]["final_backlog"], 0)
         self.assertEqual({r["trigger"] for r in result["expected_alerts"]}, {"t1", "t2"})
+        for alert in result["expected_alerts"]:
+            self.assertGreaterEqual(alert["receipt_to_commit_ms"], 0)
+            self.assertAlmostEqual(alert["receipt_to_commit_ms"] + alert["commit_to_observation_ms"],
+                                   alert["latency_ms"], delta=.002)
+        self.assertEqual(result["receipt_to_commit_ms"]["sample"], 2)
+        self.assertGreater(result["sqlite_writes"]["intake"]["hold"]["sample"], 0)
+        self.assertEqual(result["sqlite_writes"]["transcript"]["wait"]["sample"], 1)
+        self.assertEqual(result["sqlite_writes"]["recording"]["hold"]["sample"], 0)
         self.assertIsNone(result["audio"])
         self.assertEqual(result["audio_by_language"], {})

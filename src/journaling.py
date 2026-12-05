@@ -2,10 +2,45 @@
 
 import json
 import sqlite3
-from contextlib import contextmanager
+from collections import deque
+from contextlib import contextmanager, nullcontext
 from dataclasses import astuple
+from threading import Condition
+from time import perf_counter
 
 from .contracts import Call, Receipt, Turn
+
+
+class WriteGate:
+    """Give waiting writers a turn before admitting the next local transaction."""
+
+    def __init__(self):
+        self.ready = Condition()
+        self.waiting = deque()
+
+    @contextmanager
+    def hold(self):
+        ticket = object()
+        with self.ready:
+            self.waiting.append(ticket)
+            try:
+                while self.waiting[0] is not ticket:
+                    self.ready.wait()
+            except BaseException:
+                self.waiting.remove(ticket)
+                self.ready.notify_all()
+                raise
+        try:
+            yield
+        finally:
+            with self.ready:
+                self.waiting.popleft()
+                self.ready.notify_all()
+
+
+class JournalConnection(sqlite3.Connection):
+    write_gate: WriteGate
+    write_timings: list[tuple[float, float]] | None = None
 
 
 @contextmanager
@@ -13,10 +48,21 @@ def write_transaction(db: sqlite3.Connection):
     """Participate in live receipt ingestion or own a standalone write."""
     if db.in_transaction:
         yield
-    else:
-        with db:
-            db.execute("BEGIN IMMEDIATE")
-            yield
+        return
+    local = isinstance(db, JournalConnection)
+    timings = db.write_timings if local else None
+    started = perf_counter() if timings is not None else 0
+    acquired = None
+    with (db.write_gate.hold() if local else nullcontext()):
+        try:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                if timings is not None:
+                    acquired = perf_counter()
+                yield
+        finally:
+            if timings is not None and acquired is not None:
+                timings.append(((acquired - started) * 1000, (perf_counter() - acquired) * 1000))
 
 
 def legacy_call(call_id: str) -> Call:
@@ -38,9 +84,10 @@ def legacy_receipt(call_id, sequence, kind, at_ms, speaker, text) -> Receipt:
 
 def register(db: sqlite3.Connection, call: Call) -> None:
     values = astuple(call)
-    db.execute("INSERT INTO calls VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(call_id) DO NOTHING", values)
     saved = db.execute("SELECT * FROM calls WHERE call_id=?", (call.call_id,)).fetchone()
-    if saved != values:
+    if saved is None:
+        db.execute("INSERT INTO calls VALUES (?, ?, ?, ?, ?, ?, ?, ?)", values)
+    elif saved != values:
         raise ValueError("Conflicting call metadata")
 
 

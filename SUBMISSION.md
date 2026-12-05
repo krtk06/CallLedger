@@ -1,4 +1,4 @@
-# Yubi voice-agent safety audit
+# CallLedger
 
 ## Run the reviewer
 
@@ -12,13 +12,15 @@ After completion, the final worker allows 500 ms for evidence and reviews the ef
 
 ## Measured results
 
-The original CPU capacity run met the 95% live-alert target at 1.16 and 2.78 starts/s, with 100% and 99.28% within one second. Its independent calling-window repeat reached 99.52%. The revised 3× burst reached 73.04% and left seven recordings unfinished. The 10× probe reached 25.12% and located the first backlog in live intake. These are finite runs at the daily-rate equivalents. [Capacity report](docs/verification/capacity.md)
+On the Intel Core i5-1240P, the 1.16 and 2.78 starts/s steady replays delivered all 172 and 416 expected alerts within one second. In two 335-call trials at 8.33 starts/s during the 3× burst, all 664 expected alerts per trial arrived within one second, including recovery. Recovery p95 was 477 ms and 421 ms. The live queue peaked at five and three receipts. Both runs drained all report jobs. These finite, CPU-only replays use the 100,000-call daily-rate equivalents. [Burst and recovery](docs/verification/submission.md#burst-and-recovery)
 
-On the Phase 8 build, two 209-call windows at 2.78 starts/s delivered 96.15% and 99.52% of expected alerts within one second, with zero missed or extra alerts. All reports met the measured deadlines of **3 seconds for transcripts** and **45 seconds for recordings**. The first run's p95 was 1.57 seconds and 34.40 seconds respectively. These measurements cover the earlier recognition pipeline and 14 recorded calls per run. [Packaged benchmark](docs/verification/submission.md#packaged-recognition-and-deadlines)
+Each of two 209-call windows included 14 recordings and 13 matched transcript and recording pairs. All automated reports met deadlines of **3 seconds for transcripts** and **45 seconds for recordings**. The first window's p95 values were 0.82 and 31.29 seconds, and the repeat's were 0.83 and 24.23 seconds. [Steady traffic and deadlines](docs/verification/submission.md#steady-traffic-and-report-deadlines)
+
+The 10× probe delivered 90.38% of alerts within one second. Intake queue wait reached 1.35 seconds at p95, and 11 recording jobs remained at cutoff. Partition intake by call ID and scale recording workers separately. [Tenfold overload probe](docs/verification/submission.md#tenfold-overload-probe)
 
 On the 24-recording corpus used to diagnose errors, the updated auditor detected 26 of 27 supported violations, up from 12. Incorrect definitive judgments fell from 20 to three. The remaining three incorrectly cleared credential checks during mono overlap. On five fresh synthetic recordings, all 15 policy outcomes matched their labels, up from 11. The six transcript replays detected all nine supported live violations. [Recorded-call accuracy](docs/verification/recorded-accuracy.md)
 
-The Phase 8 offline extraction reached the ready review queue in **106.7 seconds**, including runtime installation and sample processing. Assembling and extracting that archive from already downloaded assets took another 14.1 seconds. The timed sample used Windows x64, CPython 3.12 and the bundled wheels and weights. [Sample verification](docs/verification/submission.md#cold-start-and-release-contents)
+A fresh offline extraction reached the ready review queue in **81.3 seconds**, including runtime installation and sample processing. Build, extraction, and startup took **87.2 seconds** together with the pinned assets already downloaded. The run used Windows x64 and CPython 3.12. [Sample verification](docs/verification/submission.md#offline-package-and-walkthrough)
 
 ## Limits
 
@@ -29,4 +31,5 @@ The test corpus is synthetic. The recognizer can mishear spoken terms or lose wo
 - Codex interpreted the implementation plan and drafted the data contracts, synthetic speech fixtures, policy rules and browser workflows. The implementation was checked against the bundled Fineract snapshot, labeled fixtures and replay tests.
 - Codex implemented the local handoff simulator, versioned reports and durable review state. Duplicate delivery, late evidence, lost acknowledgments, real playback and browser persistence were tested.
 - Codex built the held-out evaluator and capacity runner, compared CPU recognizers for the Hindi recording, and implemented the measured polling and worker changes. Original misses and overloaded runs remain in the verification records.
+- Codex shortened report writes, coordinated SQLite writers and isolated the HTTP reviewer. Repeated CPU replays checked the burst and recovery gate. The verification record includes the failed iterations and the successful runs.
 - Codex prepared the offline release and technical defense and tested a fresh extraction. The final regression, raw benchmark logs and timed startup accompany the package. [Detailed AI assistance log](docs/ai-assistance.md)

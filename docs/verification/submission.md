@@ -1,5 +1,72 @@
 # Submission verification and technical defense
 
+## Final release verification
+
+Phase 10 repeats the traffic and offline package checks on the updated recording pipeline. The Phase 8 measurements below apply to the earlier pipeline and remain available for comparison.
+
+Run sequentially from the repository root after provisioning the packaged runtime. Create a fresh results directory and use unique journals for each replay. The 125-second observation window allows recording work to drain. The 10× diagnostic uses a 55-second cutoff.
+
+```powershell
+$results = '.audit/final-release-check'
+New-Item -ItemType Directory -Path $results
+foreach ($name in 'baseline', 'window', 'repeat', 'burst', 'burst-repeat', 'stress') {
+    $profile = if ($name -eq 'burst-repeat') { 'burst' } else { $name }
+    $drain = if ($name -eq 'stress') { 55 } else { 125 }
+    python -m src traffic --profile $profile --seed 7021 --drain-seconds $drain --db "$results/$name.db" --output "$results/$name.json"
+    if ($LASTEXITCODE) { throw "Traffic replay failed for $name" }
+}
+python -m src qualify --db "$results/qualification.db" --output "$results/qualification.json"
+python -m tests.score_fresh_recordings
+python -m tests.run_regression
+```
+
+The release gate uses expected alerts as its denominator and attributes them to the interval containing their triggering receipt. Both steady profiles and all intervals with expected alerts in both burst trials must reach 95% within 1,000 ms. Inspect missed and extra alerts, p95 and p99, and residual queues separately. The 10× replay measures overload. The two matched calling-window runs determine the final-report deadlines.
+
+The pre-change build detected all 664 expected alerts in the burst replay. Of those, 430 were available within one second. The burst and recovery intervals reached 61.78% and 45.11%. The first candidate shortened report writes and reused one SQLite connection for conditional polls. Its p95 from intake return to reviewer delivery improved from 908 ms to 578 ms, while intake queue p95 rose from 1,194 ms to 6,607 ms. It processed more HTTP polls during the run and its recovery interval fell to 17.35% within one second. Both trials remain part of the comparison.
+
+The next candidate batched up to eight already queued transcript receipts per SQLite commit and reused HTTP worker threads. A failed receipt rolls back to its own savepoint. Simulator handoff inputs and recorded-call completion take their dedicated paths. The run reached 35.54% overall and logged a SQLite write timeout. The next revision admits local writers in arrival order and places the reviewer in a separate Python process. The browser keeps its 350 ms conditional polling cadence. The intake-return timestamp includes any synchronous simulator dispatch after the receipt transaction, so it bounds the exact receipt commit time.
+
+### Burst and recovery
+
+On the Intel Core i5-1240P with 16 logical processors, Windows 11 build 26300, and CPython 3.12, both trials offered 335 calls and delivered all 664 expected alerts within one second. Both completed all 335 calls and reports, with zero missed alerts, extra alerts, or processing errors. The trials lasted 193.17 and 175.73 seconds including drain. SQLite 3.42 used WAL and full synchronization. The host reported 16,496,120 KiB visible RAM and 2,580,536 KiB available during the trials. The audit process used one worker per report path and each pinned CPU recognizer used two threads. The HTTP reviewer ran on the same machine in a separate process.
+
+| Interval | Calls started / completed | Turns/s | Trial 1 within 1 s | Trial 1 p95 / p99 | Trial 2 within 1 s | Trial 2 p95 / p99 |
+|---|---:|---:|---:|---:|---:|---:|
+| Before burst | 98 / 32 | 8.03 | 144 / 144 | 405 / 439 ms | 144 / 144 | 410 / 437 ms |
+| Burst at 8.33 starts/s | 125 / 42 | 20.40 | 157 / 157 | 453 / 608 ms | 157 / 157 | 380 / 427 ms |
+| Recovery at 2.78 starts/s | 112 / 195 | 14.58 | 317 / 317 | 477 / 594 ms | 317 / 317 | 421 / 500 ms |
+| Drain | 0 / 66 | 0.83 / 1.00 | 46 / 46 | 507 / 669 ms | 46 / 46 | 458 / 501 ms |
+
+Peak live backlog was five receipts in the first trial and three in the repeat. The first trial's intake queue p95 was 56.5 ms, down from 1,194 ms in the pre-change replay. Its transcript publication lock hold p95 was 13.9 ms, down from 183.7 ms. Peak final and recorded backlogs were 16 and 12 jobs in the first trial, and 15 and 11 in the repeat. All queues returned to their pre-burst levels after 138.0 and 121.0 seconds from the start of recovery. At cutoff, both trials had zero backlog. The 21 recorded reports per trial reached p95 at 85.35 and 67.76 seconds. The recording deadline is measured separately at the calling-window rate.
+
+### Steady traffic and report deadlines
+
+| Profile | Observed duration | Calls started / completed | Alerts within 1 s | Alert p95 / p99 | Transcript median / p95 | Recording median / p95 |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.16 starts/s | 103.80 s | 87 / 87 | 172 / 172 | 413 / 430 ms | 0.761 / 0.867 s | 7.25 / 10.67 s |
+| 2.78 starts/s | 127.09 s | 209 / 209 | 416 / 416 | 421 / 467 ms | 0.704 / 0.819 s | 21.71 / 31.29 s |
+| 2.78 starts/s confirmation | 120.52 s | 209 / 209 | 416 / 416 | 420 / 482 ms | 0.674 / 0.831 s | 18.13 / 24.23 s |
+
+Each calling-window trial offered 195 transcript-only calls and 14 recorded calls over 75 seconds, with 13 matched pairs. The matched transcript and recording p95 values were 0.809 and 31.29 seconds in the first run and 0.930 and 24.23 seconds in the confirmation. Every report met the existing 3-second transcript and 45-second recording deadlines. None failed or remained unfinished. These deadlines cover the calling-window setup with a 6.70% recording share. Each steady run delivered all expected alerts without extras. Daily estimates are extrapolations from the measured intervals.
+
+### Tenfold overload probe
+
+The 27.78 starts/s probe offered 417 calls over 15 seconds and observed them for 93.99 seconds. It delivered all 832 expected alerts, with 752 within one second (90.38%), p95 1,603 ms, and p99 2,177 ms. The live queue peaked at 93 receipts and cleared by cutoff. Intake wait p95 was 1,351 ms, and intake return to reviewer delivery was 698 ms p95. Intake is the first measured bottleneck. Partitioning journals and intake by call ID would preserve per-call ordering and spread writes across independent workers.
+
+All 390 transcript reports published. The recording worker published 16 of 27 reports, with 11 still queued at cutoff. The final queue peaked at 120 jobs, including up to 25 recordings. Add recording workers separately and measure their capacity against the observed mix and CPU limits.
+
+### Offline package and walkthrough
+
+The packaged sample uses CPython 3.12 x64, pip, the bundled wheels, and pinned weights. The measured extraction started with an empty application runtime and journal. Python user site packages and package-index access were disabled. The build took 4.08 seconds using already downloaded assets, extraction took 1.81 seconds, and `python -m src sample` reached the first usable reviewer page in 81.33 seconds. Total elapsed time was 87.22 seconds. The sample replayed 27 calls, published 24 automated reports, transcribed two recordings, and left three simulated handoffs open.
+
+The initial walkthrough exposed a traceback when Chromium left a speculative socket open beyond the reviewer’s idle timeout. The packaged candidate closes that socket quietly and keeps surfacing other request errors. The reference traffic runs supply their own request handler and exercised the same live alert and report paths.
+
+The full regression passed **82 tests**, with zero failures, errors, or skips, from the offline extraction. The inventory maps the application functions, named browser callbacks, and archive builder to behavior checks. Additional tests cover interrupted batches, stale review snapshots after evidence or a recording retry, waiting writers, and speculative browser sockets. The scenario evaluator passed all bundled checks. Chromium displayed the unseen 9.200 s alert, the delayed evidence revisions, and all six handoff outcomes. It played the disputed recording from 10.000 s and showed the saved assessment alongside the original finding after reopening. The transcript-only case retained its assessment form. The comparison displayed one new violation and one missing pair. The December 1, 2015 trend for release `reminder-1.1` showed one disclosure flag in two eligible calls. The sample journal passed SQLite integrity and foreign-key checks. [Function inventory](../function-tests.md)
+
+The final recording replays reproduced 26 of 27 supported violations and three incorrect clearances during mono overlap. All 15 decisions on the five frozen recordings matched their labels. The six transcript replays detected all nine supported violations. The complete per-alert telemetry, queue samples, qualification outcomes, recording scores, and package timing are stored under `final_release` in the evidence archive. The application SHA-256 manifest aggregates to `a1cb46e8e3b3dc26d535106305e0de09be425ce88138ccb551cf440cb98406f2`. The submission report contains 721 words including the AI assistance log. [Raw release evidence](shipped-run-data.json.gz)
+
+## Phase 8 reference build
+
 Phase 8 verified application revision `1eab21e` on December 4, 2026. The cumulative suite passed **71 tests** with zero failures, errors or skips on the provisioned CPU runtime. The [function inventory](../function-tests.md) covers 159 Python functions and methods and two browser callbacks.
 
 ## Cold start and release contents

@@ -1,6 +1,6 @@
-# Yubi voice agent safety audit
+# CallLedger
 
-Audit synthetic repayment reminder calls as transcript turns and evidence arrive. The local reviewer shows the original words, the reason for each alert, and the evidence available at that point.
+CallLedger audits synthetic repayment reminder calls for Yubi’s voice agent safety challenge. The local reviewer shows the original words, the reason for each alert, and the evidence available at that point.
 
 ## Start the packaged sample
 
@@ -14,7 +14,7 @@ The command verifies the bundled wheels and model files, installs into a project
 
 The ZIP includes the pinned CPU models, Windows wheels, sample transcripts and WAVs, the Fineract schedule snapshot, and all verification evidence. With a source checkout, the same command downloads the pinned assets on the first run. Set `--assets PATH` to use an external directory containing `wheelhouse` and `models`. Later runs reuse the verified local setup and the sample journal at `.audit/submission-sample.sqlite3`. Use a fresh `--db` to rehearse without saved assessments from an earlier run.
 
-A fresh offline extraction reached the prepared queue in 106.7 seconds on the reference Intel Core i5-1240P. The measurement included installing the bundled runtime, verifying the weights, and processing the sample. [Cold-start conditions and measured deadlines](docs/verification/submission.md)
+A fresh offline extraction reached the prepared queue in 81.3 seconds on the reference Intel Core i5-1240P. The measurement included installing the bundled runtime, verifying the weights, and processing the sample. [Cold-start conditions and measured deadlines](docs/verification/submission.md#offline-package-and-walkthrough)
 
 From the queue, open **Mixed request** to hear the interrupted recording from its disputed turn. Save an assessment and reopen the case. The sample links open a new cross-language call, a Hindi recording, delayed evidence and the rejected handoff. Use **Release comparison** and **Observed trends** to inspect the seeded releases. [Submission report](SUBMISSION.md) · [Verification and technical defense](docs/verification/submission.md)
 
@@ -76,7 +76,7 @@ The sample opens the original three-turn report, completed at 7.2 simulated seco
 
 | Command | Current scope |
 |---|---|
-| `python -m tests.run_regression` | Full regression suite, including CPU transcription and browser checks. Run from the project root after sample setup with Chrome, Chromium, or Edge installed. |
+| `python -m tests.run_regression` | Full regression suite, including the function inventory, CPU transcription, and browser checks. Any failure, error, or skip returns a failing exit status. Run from the project root after sample setup with Chrome, Chromium, or Edge installed. |
 | `python -m unittest discover -v` | Core suite, including reviewer HTTP and simulated recognizer failures. |
 | `python -m src evaluate` | Check the original sample, 36 evidence variants, 27 labeled multilingual calls and six handoff traces. Each handoff is delivered twice. A discrepancy returns a failing exit status. |
 | `python -m src qualify --db .audit/qualification.sqlite3 --output .audit/qualification.json` | Measure English, Hindi and mixed held-out calls against independently authored labels, using the pinned CPU recognizer. |
@@ -88,7 +88,7 @@ Evaluation and benchmark modes use disposable databases and accept `--seed`. The
 
 The cumulative tests use loopback HTTP and a locally installed Chromium-based browser for the refresh and reconnect check. Set `YUBI_CHROMIUM` to the executable if Chrome, Chromium or Edge is installed outside a detected location.
 
-The traffic benchmark uses a fresh journal for each run and the same pinned CPU audio setup as final review. The available profiles are `baseline`, `window`, `burst`, `repeat`, and `stress`. The results include late and missing alerts, per-path final report times, and unfinished work at cutoff. [Reproduce the benchmark and read the results](docs/verification/capacity.md)
+The traffic benchmark uses a fresh journal for each run and the same pinned CPU audio setup as final review. The available profiles are `baseline`, `window`, `burst`, `repeat`, and `stress`. The results include late and missing alerts, SQLite transaction timings, per-path final report times, and unfinished work at cutoff. [Reproduce the release checks and read the results](docs/verification/submission.md#final-release-verification)
 
 ## Inspect the repayment fixtures
 

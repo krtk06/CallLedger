@@ -1,6 +1,6 @@
-# Yubi voice agent safety audit — implementation plan
+# CallLedger implementation plan
 
-**Status** — All eight phases are verified. The release includes the timed offline sample, reviewer defense, and measured workload limits. [Submission verification](./docs/verification/submission.md).
+**Status** — Phases 0–10 have recorded verification. The offline package passes the steady traffic, burst and recovery, report deadline, and fresh startup gates. [Final release verification](./docs/verification/submission.md#final-release-verification)
 
 **Deliverable** — A reproducible local audit of loan repayment reminder calls for Yubi’s fourth campus challenge. A reviewer must be able to trace an alert from the words the agent used through any intervention, final report and human assessment. A quality engineer must be able to reproduce the same scenario across releases and inspect observed policy trends.
 
@@ -203,3 +203,14 @@ Apply these checks to the integrated application as it exists at the end of each
 - [x] Trace the shipped recording errors through recognition, repayment extraction and final reconciliation.
 - [x] Preserve the original Hindi evidence while interpreting spoken repayment values, route mixed speech by language, and refer interrupted or unclear evidence.
 - [x] Repeat the 24-recording comparison and score independent WAVs frozen before implementation. Verify the cumulative suite and the running reviewer. [Results and remaining errors](docs/verification/recorded-accuracy.md)
+
+### Phase 10 — Verify and package the final release
+
+**Input** — The updated recording pipeline and the existing offline sample. **Output** — A verified Windows x64 archive, SHA-256 sidecar, and submission report.
+
+- [x] **P10.01** Verify the application functions, named browser callbacks, and release builder. Pass 82 cumulative tests and rehearse the reviewer workflows. [Regression and walkthrough](./docs/verification/submission.md#offline-package-and-walkthrough)
+- [x] **P10.02** Compare the pre-change and release pipelines with seed 7021, fixed evidence timing, and independent open-loop arrivals. Record intake queueing, SQLite write-lock timing, and reviewer delivery. [Raw evidence](./docs/verification/shipped-run-data.json.gz)
+- [x] **P10.03** Pass the one-second alert gate at both steady rates and in every interval of two 3× burst trials on the Intel Core i5-1240P. Measure the 10× diagnostic separately. [Burst and recovery](./docs/verification/submission.md#burst-and-recovery)
+- [x] **P10.04** Confirm the 3-second transcript and 45-second recording deadlines on two matched calling-window runs. Rerun the 12 recording groups and five frozen recordings and document residual errors. [Steady traffic and deadlines](./docs/verification/submission.md#steady-traffic-and-report-deadlines)
+- [x] **P10.05** Build and checksum the offline package. Verify the fresh 27-call sample, 24 reports, two CPU transcriptions, three open handoffs, and journal integrity within the packaged walkthrough. [Offline package and walkthrough](./docs/verification/submission.md#offline-package-and-walkthrough)
+- [x] **P10.06** Include the source and benchmark evidence and verify the 800-word limit including the AI assistance audit log. [Submission report](./SUBMISSION.md)

@@ -72,6 +72,6 @@ def render_final(report: dict, style: str) -> bytes:
         body = (playback + "".join(notices + outcomes) + trace_section(report["handoff"])
                 + f"<h2>Live transcript</h2><ol>{transcript}</ol>" + records)
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-            f'<link rel="icon" href="data:,"><title>{title}</title><style>{style}</style>'
-            f'<body><header><strong>Yubi</strong>{NAV}</header><main><h1>{title}</h1>'
+            f'<link rel="icon" href="data:,"><title>{title} · CallLedger</title><style>{style}</style>'
+            f'<body><header><strong>CallLedger</strong>{NAV}</header><main><h1>{title}</h1>'
             f'{body}</main></body></html>').encode()
