@@ -40,7 +40,7 @@ Final review rechecks the complete conversation against the effective records. O
 
 For recorded review, provision the CPU model and run `python -m src review --example dropout` or `--example clean`. Both use the same live call and link its original transfer. The recorded cases show how missing words and conflicting sources affect the decision. To attach a WAV to an existing completed call, use `python -m src review --call CALL_ID --recording PATH --channels agent,borrower` against the same journal. Read the [recording setup and verification instructions](docs/verification/final-review.md) for accepted formats, model setup and failure recovery.
 
-Hindi recordings are transcribed in Devanagari using IndicConformer. Use `python -m src review --call CALL_ID --retranscribe-audio --db PATH` to refresh a previous recording transcript. The reviewer keeps the earlier report and the original audio.
+Hindi recordings are transcribed in Devanagari using IndicConformer. On mixed English–Hindi calls, the recognizer selects a decoder for each stretch of speech on each channel. The final report checks spoken Hindi amounts and dates against the installment record and retains the original words for review. Use `python -m src review --call CALL_ID --retranscribe-audio --db PATH` to refresh an existing case. Its earlier report and original audio remain available. [Recorded-call accuracy results](docs/verification/recorded-accuracy.md)
 
 ## Review the human handoff
 

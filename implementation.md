@@ -197,3 +197,9 @@ Apply these checks to the integrated application as it exists at the end of each
 **Exit check:** A fresh evaluator can run one command, observe the sample results, review a case, rerun the tests and locate the benchmark evidence. Verify the submission word count including the AI log. Close the plan only when the two measured deadlines, sample runtime and remaining limitations are recorded.
 
 - [x] **P8.05** Complete the [end-of-phase verification](#verification-required-at-the-end-of-every-phase) and link the [passing results for this revision](./docs/verification/submission.md).
+
+### Phase 9 — Improve recorded-call accuracy
+
+- [x] Trace the shipped recording errors through recognition, repayment extraction and final reconciliation.
+- [x] Preserve the original Hindi evidence while interpreting spoken repayment values, route mixed speech by language, and refer interrupted or unclear evidence.
+- [x] Repeat the 24-recording comparison and score independent WAVs frozen before implementation. Verify the cumulative suite and the running reviewer. [Results and remaining errors](docs/verification/recorded-accuracy.md)
