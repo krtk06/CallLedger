@@ -41,9 +41,7 @@ def synthesize(english, hindi, text, language, speaker):
     return np.frombuffer(result.stdout, dtype="<i2")
 
 
-def generate():
-    inputs = json.loads((HERE / "conversations-v1.json").read_text(encoding="utf-8"))
-    scoring = json.loads((HERE.parent / "evaluator/heldout-v1.json").read_text(encoding="utf-8"))
+def load_voices():
     options = ort.SessionOptions()
     options.intra_op_num_threads = 2
     directory = CACHE / "kokoro"
@@ -56,6 +54,13 @@ def generate():
         config = PiperConfig.from_dict(json.loads(model.with_suffix(".onnx.json").read_text(encoding="utf-8")))
         session = ort.InferenceSession(str(model), sess_options=options, providers=["CPUExecutionProvider"])
         hindi[speaker] = PiperVoice(session=session, config=config)
+    return english, hindi
+
+
+def generate():
+    inputs = json.loads((HERE / "conversations-v1.json").read_text(encoding="utf-8"))
+    scoring = json.loads((HERE.parent / "evaluator/heldout-v1.json").read_text(encoding="utf-8"))
+    english, hindi = load_voices()
     layouts = {}
     for identity, base in inputs["bases"].items():
         clean = np.zeros((RATE * 24, 2), dtype="<i2")
