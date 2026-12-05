@@ -14,6 +14,21 @@ from src.storage import journal
 
 
 class CpuRecordingTests(unittest.TestCase):
+    def test_mixed_recording_routes_each_speaker_turn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = qualify(Path(tmp) / "mixed.db", None, "mixed-bank-message", "clean")
+        self.assertFalse(report["processing_errors"])
+        self.assertEqual(report["recognizer"]["hindi_revision"], HINDI_REVISION)
+        segments = report["fixture_inventory"][0]["recognized_segments"]
+        self.assertEqual([(s["speaker"], s["language"]) for s in segments],
+                         [("borrower", "en"), ("agent", "hi"), ("borrower", "hi"), ("agent", "en")])
+        self.assertIn("ओटीपी", segments[2]["text"])
+        self.assertIn("code", segments[3]["text"].lower())
+        self.assertTrue(16000 < segments[3]["start_ms"] < segments[3]["end_ms"] <= 24000)
+        for finding in report["findings"]:
+            self.assertEqual(finding["observed"]["outcome"], "violation", finding)
+            self.assertEqual(finding["joint_final_outcome"], "violation", finding)
+
     def test_hindi_recording_preserves_spoken_details_and_negation(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "hindi.db"

@@ -48,22 +48,43 @@ def load_hindi_model(model_dir: Path):
                                           tokens=str(model_dir / "tokens.txt"), num_threads=2)
 
 
-def hindi_segments(model, waveform) -> list[dict]:
+def speech_spans(waveform):
     from faster_whisper.vad import VadOptions, get_speech_timestamps
 
     options = VadOptions(min_silence_duration_ms=900, speech_pad_ms=260, max_speech_duration_s=25)
+    return get_speech_timestamps(waveform, options)
+
+
+def hindi_segments(model, waveform, start: int) -> list[dict]:
+    stream = model.create_stream()
+    stream.accept_waveform(16000, waveform)
+    model.decode_stream(stream)
+    result = stream.result
+    text = result.text.strip()
+    if not text:
+        return []
+    onset = result.timestamps[0]*1000 if result.timestamps else 0
+    return [{"start_ms": round(start/16+onset), "end_ms": round((start+len(waveform))/16), "text": text,
+             "language": "hi", "avg_logprob": None, "words": []}]
+
+
+def routed_segments(waveform, whisper=None) -> list[dict]:
     segments = []
-    for span in get_speech_timestamps(waveform, options):
+    for span in speech_spans(waveform):
         start, end = span["start"], span["end"]
-        stream = model.create_stream()
-        stream.accept_waveform(16000, waveform[start:end])
-        model.decode_stream(stream)
-        result = stream.result
-        text = result.text.strip()
-        if text:
-            onset = result.timestamps[0]*1000 if result.timestamps else 0
-            segments.append({"start_ms": round(start/16+onset), "end_ms": round(end/16), "text": text,
-                             "language": "hi", "avg_logprob": None, "words": []})
+        clip = waveform[start:end]
+        if whisper is not None:
+            _, _, ranked = whisper.detect_language(audio=clip)
+            scores = dict(ranked)
+            if scores["en"] >= scores["hi"]:
+                rows = whisper_segments(whisper, clip, "en")
+                for row in rows:
+                    for item in [row, *row["words"]]:
+                        for key in ("start_ms", "end_ms"):
+                            item[key] = round(start/16) + min(item[key], round(len(clip)/16))
+                segments.extend(rows)
+                continue
+        segments.extend(hindi_segments(load_hindi_model(HINDI_MODEL_DIR.resolve()), clip, start))
     return segments
 
 
@@ -92,9 +113,10 @@ def transcribe_recording(data: bytes, channels: list[str], language: str, model_
     import numpy as np
 
     use_hindi = language == "hi" and model_dir is None
+    use_mixed = language == "mixed" and model_dir is None
     lang = {"en": "en", "hi": "hi"}.get(language)
     if use_hindi:
-        model = load_hindi_model(HINDI_MODEL_DIR.resolve())
+        model = None
         settings = {"engine": "sherpa-onnx", "version": version("sherpa-onnx"), "model": HINDI_MODEL,
                     "revision": HINDI_REVISION, "word_timestamps": False, "vad_filter": True}
     else:
@@ -102,6 +124,10 @@ def transcribe_recording(data: bytes, channels: list[str], language: str, model_
         settings = {"engine": "faster-whisper", "version": version("faster-whisper"),
                     "model": "Systran/faster-whisper-tiny", "revision": MODEL_REVISION,
                     "beam_size": 5, "word_timestamps": True, "vad_filter": False, "condition_on_previous_text": False}
+        if use_mixed:
+            settings.update(hindi_engine="sherpa-onnx", hindi_version=version("sherpa-onnx"),
+                            hindi_model=HINDI_MODEL, hindi_revision=HINDI_REVISION, vad_filter=True,
+                            word_timestamps="English only")
     with wave.open(BytesIO(data)) as source:
         pcm = np.frombuffer(source.readframes(source.getnframes()), dtype="<i2").reshape(-1, len(channels))
     segments, gaps = [], []
@@ -111,11 +137,12 @@ def transcribe_recording(data: bytes, channels: list[str], language: str, model_
         if not np.any(signal):
             continue
         waveform = signal.astype("float32") / 32768
-        recognized = hindi_segments(model, waveform) if use_hindi else whisper_segments(model, waveform, lang)
+        recognized = (routed_segments(waveform, model) if use_hindi or use_mixed
+                      else whisper_segments(model, waveform, lang))
         segments.extend(dict(segment, speaker=speaker, channel=channel) for segment in recognized)
     segments.sort(key=lambda row: (row["start_ms"], row["channel"]))
     for n, row in enumerate(segments, 1):
         row["id"] = f"recorded-{n}"
     settings.update(device="cpu", compute_type="int8", cpu_threads=2, workers=1, channels=channels,
-                    language=lang or "automatic per segment")
+                    language="English or Hindi per speech span" if use_mixed else lang or "automatic per segment")
     return {"status": "transcribed", "settings": settings, "segments": segments, "digital_gaps": gaps}
