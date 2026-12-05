@@ -1,4 +1,5 @@
 import ast
+from csv import DictReader
 import re
 import unittest
 from pathlib import Path
@@ -29,15 +30,15 @@ class InventoryTests(unittest.TestCase):
             module = ".".join(path.relative_to(ROOT).with_suffix("").parts)
             source = path.read_text(encoding="utf-8")
             application.update(functions(ast.parse(source), module))
-            application.update(f"Browser `{name or arrow}()` in {path.name}"
+            application.update(f"Browser {name or arrow}() in {path.name}"
                                for name, arrow in BROWSER_FUNCTION.findall(source))
         mappings = {}
-        inventory = (ROOT / "docs" / "function-tests.md").read_text(encoding="utf-8")
-        rows = re.findall(r"^\| (Browser [^|]+?|`(?:src|release)\.[^`]+`) \| ([^|]+)\|", inventory, re.M)
-        for function, tests in rows:
-            function = function.strip("`")
-            self.assertNotIn(function, mappings)
-            mappings[function] = re.findall(r"`(tests\.[^`]+)`", tests)
+        with (ROOT / "tests" / "function-inventory.tsv").open(encoding="utf-8", newline="") as inventory:
+            for row in DictReader(inventory, delimiter="\t"):
+                function = row["function"]
+                self.assertNotIn(function, mappings)
+                self.assertTrue(row["behavior"])
+                mappings[function] = row["tests"].split(", ")
         self.assertEqual(set(mappings), application)
         for function, test_ids in mappings.items():
             with self.subTest(function=function):

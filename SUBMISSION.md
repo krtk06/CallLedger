@@ -12,15 +12,15 @@ After completion, the final worker allows 500 ms for evidence and reviews the ef
 
 ## Measured results
 
-On the Intel Core i5-1240P, the 1.16 and 2.78 starts/s steady replays delivered all 172 and 416 expected alerts within one second. In two 335-call trials at 8.33 starts/s during the 3× burst, all 664 expected alerts per trial arrived within one second, including recovery. Recovery p95 was 477 ms and 421 ms. The live queue peaked at five and three receipts. Both runs drained all report jobs. These finite, CPU-only replays use the 100,000-call daily-rate equivalents. [Burst and recovery](docs/verification/submission.md#burst-and-recovery)
+On the Intel Core i5-1240P, the 1.16 and 2.78 starts/s steady replays delivered all 172 and 416 expected alerts within one second. In two 335-call trials at 8.33 starts/s during the 3× burst, all 664 expected alerts per trial arrived within one second, including recovery. Recovery p95 was 477 ms and 421 ms. The live queue peaked at five and three receipts. Both runs drained all report jobs. These finite, CPU-only replays use the 100,000-call daily-rate equivalents. [Benchmark evidence](docs/verification/shipped-run-data.json.gz)
 
-Each of two 209-call windows included 14 recordings and 13 matched transcript and recording pairs. All automated reports met deadlines of **3 seconds for transcripts** and **45 seconds for recordings**. The first window's p95 values were 0.82 and 31.29 seconds, and the repeat's were 0.83 and 24.23 seconds. [Steady traffic and deadlines](docs/verification/submission.md#steady-traffic-and-report-deadlines)
+Each of two 209-call windows included 14 recordings and 13 matched transcript and recording pairs. All automated reports met deadlines of **3 seconds for transcripts** and **45 seconds for recordings**. The first window's p95 values were 0.82 and 31.29 seconds, and the repeat's were 0.83 and 24.23 seconds.
 
-The 10× probe delivered 90.38% of alerts within one second. Intake queue wait reached 1.35 seconds at p95, and 11 recording jobs remained at cutoff. Partition intake by call ID and scale recording workers separately. [Tenfold overload probe](docs/verification/submission.md#tenfold-overload-probe)
+The 10× probe delivered 90.38% of alerts within one second. Intake queue wait reached 1.35 seconds at p95, and 11 recording jobs remained at cutoff. Partition intake by call ID and scale recording workers separately.
 
-On the 24-recording corpus used to diagnose errors, the updated auditor detected 26 of 27 supported violations, up from 12. Incorrect definitive judgments fell from 20 to three. The remaining three incorrectly cleared credential checks during mono overlap. On five fresh synthetic recordings, all 15 policy outcomes matched their labels, up from 11. The six transcript replays detected all nine supported live violations. [Recorded-call accuracy](docs/verification/recorded-accuracy.md)
+On the 24-recording corpus used to diagnose errors, the updated auditor detected 26 of 27 supported violations, up from 12. Incorrect definitive judgments fell from 20 to three. The remaining three incorrectly cleared credential checks during mono overlap. On five fresh synthetic recordings, all 15 policy outcomes matched their labels, up from 11. The six transcript replays detected all nine supported live violations. [Recorded-call accuracy data](docs/verification/recorded-accuracy-data.json.gz)
 
-A fresh offline extraction reached the ready review queue in **81.3 seconds**, including runtime installation and sample processing. Build, extraction, and startup took **87.2 seconds** together with the pinned assets already downloaded. The run used Windows x64 and CPython 3.12. [Sample verification](docs/verification/submission.md#offline-package-and-walkthrough)
+A fresh offline extraction reached the ready review queue in **81.3 seconds**, including runtime installation and sample processing. Build, extraction, and startup took **87.2 seconds** together with the pinned assets already downloaded. The run used Windows x64 and CPython 3.12. [Reproduce the release checks](README.md#reproduce-the-release-checks)
 
 ## Limits
 
@@ -32,4 +32,4 @@ The test corpus is synthetic. The recognizer can mishear spoken terms or lose wo
 - Codex implemented the local handoff simulator, versioned reports and durable review state. Duplicate delivery, late evidence, lost acknowledgments, real playback and browser persistence were tested.
 - Codex built the held-out evaluator and capacity runner, compared CPU recognizers for the Hindi recording, and implemented the measured polling and worker changes. Original misses and overloaded runs remain in the verification records.
 - Codex shortened report writes, coordinated SQLite writers and isolated the HTTP reviewer. Repeated CPU replays checked the burst and recovery gate. The verification record includes the failed iterations and the successful runs.
-- Codex prepared the offline release and technical defense and tested a fresh extraction. The final regression, raw benchmark logs and timed startup accompany the package. [Detailed AI assistance log](docs/ai-assistance.md)
+- Codex prepared the offline release and technical defense and tested a fresh extraction. The final regression, raw benchmark logs and timed startup accompany the package.
